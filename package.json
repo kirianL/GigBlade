@@ -44,6 +44,7 @@
     "rehype-slug": "^6.0.0",
     "remark-frontmatter": "^5.0.0",
     "server-only": "0.0.1",
+    "sharp": "^0.35.6",
     "skullet": "^0.0.3",
     "slot-text": "^0.3.4",
     "sonner": "^2.0.8",
