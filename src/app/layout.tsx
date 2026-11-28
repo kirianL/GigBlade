@@ -12,8 +12,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ECEBE7" },
-    { media: "(prefers-color-scheme: dark)", color: "#090908" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#131312" },
   ],
 };
 
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   applicationName: "GigBlades",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "GigBlades",
   },
   keywords: [

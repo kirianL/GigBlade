@@ -558,7 +558,7 @@ export function PanelMobileHeader() {
 
 	return (
 		<Dialog.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
-			<header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-grayscale-3/70 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md xl:hidden dark:border-white/[0.09] dark:bg-[#131312]/95">
+			<header className="pointer-events-none fixed inset-x-0 top-0 z-50 border-b border-grayscale-3/80 bg-white pt-[env(safe-area-inset-top)] xl:hidden dark:border-white/[0.09] dark:bg-[#131312]">
 				<div className="pointer-events-auto relative mx-auto flex h-14 w-full items-center justify-between px-4">
 					<Dialog.Trigger
 						aria-label="Abrir navegación"

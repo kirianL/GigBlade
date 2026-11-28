@@ -49,6 +49,11 @@ function applyThemeToDom(
 	}
 
 	root.classList.toggle("dark", resolved === "dark");
+	root.style.colorScheme = resolved;
+	const themeColor = resolved === "dark" ? "#131312" : "#ffffff";
+	document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+		meta.setAttribute("content", themeColor);
+	});
 
 	if (rafRef) {
 		void window.getComputedStyle(document.body).backgroundColor;
