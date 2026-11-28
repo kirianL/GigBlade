@@ -2,7 +2,6 @@
 
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { DiscIcon } from "@phosphor-icons/react";
 import { CR, US } from "country-flag-icons/react/3x2";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
@@ -27,8 +26,7 @@ import {
   TurnstileWidget,
   configuredTurnstileSiteKey,
 } from "@/lib/tenant/templates/turnstile-widget";
-import { useTheme } from "@/panel/ThemeProvider";
-import { ThemeToggle } from "@/panel/ThemeToggle";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import AppLink from "./app-link";
 import {
   TilopaySdkCheckout,
@@ -943,14 +941,27 @@ export default function AccesoForm({
   const totalSteps = paymentConfig.required
     ? QUESTIONS.length
     : QUESTIONS.length - 1;
-  const { resolvedTheme } = useTheme();
+  const resolvedTheme = "dark" as const;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const hadDark = root.classList.contains("dark");
+    const prevScheme = root.style.colorScheme;
+    root.classList.add("dark");
+    root.style.colorScheme = "dark";
+    return () => {
+      if (!hadDark) root.classList.remove("dark");
+      root.style.colorScheme = prevScheme;
+    };
+  }, []);
+
   const isPaymentStep =
     (status === "idle" || status === "submitting") &&
     step === 7 &&
     Boolean(tilopaySession);
 
   return (
-    <div className="app-canvas relative flex min-h-dvh flex-col overflow-hidden text-grayscale-12">
+    <div className="dark relative flex min-h-dvh flex-col overflow-hidden bg-black text-white">
       <div
         aria-hidden
         className="aurora-wrapper pointer-events-none fixed inset-0 overflow-hidden"
@@ -978,10 +989,10 @@ export default function AccesoForm({
         <header className="mx-auto flex h-14 w-full max-w-5xl shrink-0 items-center justify-between gap-3 px-5 pt-[env(safe-area-inset-top)] sm:h-16 sm:px-8">
           <AppLink
             href="/"
-            className="group inline-flex items-center gap-2 text-grayscale-12 transition-opacity duration-150 hover:opacity-80"
+            className="group inline-flex items-center gap-2 text-white transition-opacity duration-150 hover:opacity-80"
           >
-            <span className="icon-tile flex size-7 items-center justify-center rounded-lg">
-              <DiscIcon size={14} weight="bold" />
+            <span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.14] bg-[#141413]">
+              <GigbladeMark size={18} />
             </span>
             <span className="text-[13.5px] font-semibold tracking-[-0.02em]">
               GigBlades
@@ -989,9 +1000,9 @@ export default function AccesoForm({
           </AppLink>
           <div className="flex items-center gap-3 sm:gap-4">
             {!isPaymentStep && fields.referralCode ? (
-              <div className="hidden sm:flex items-center gap-1.5 rounded-md border border-grayscale-4 bg-grayscale-1 px-2.5 py-1 text-[11px] text-grayscale-10 select-none dark:bg-[#1b1b1a]">
+              <div className="hidden sm:flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#141413] px-2.5 py-1 text-[11px] text-zinc-300 select-none">
                 <span>Código:</span>
-                <span className="font-mono font-semibold tracking-wider text-grayscale-12">
+                <span className="font-mono font-semibold tracking-wider text-white">
                   {fields.referralCode}
                 </span>
               </div>
@@ -1005,7 +1016,6 @@ export default function AccesoForm({
                 live={introReady}
               />
             ) : null}
-            <ThemeToggle />
           </div>
         </header>
 
@@ -1385,7 +1395,7 @@ export default function AccesoForm({
                   <button
                     type="submit"
                     disabled={status === "submitting"}
-                    className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md border border-transparent bg-grayscale-12 px-5 text-[13.5px] font-medium text-grayscale-1 shadow-[0_1px_2px_rgba(28,22,16,0.14)] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-grayscale-11 active:scale-[0.96] disabled:cursor-wait disabled:opacity-50 sm:min-w-52 sm:flex-none"
+                    className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md border border-white/[0.16] bg-[#141413] px-5 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:border-white/[0.26] hover:bg-[#1c1c1a] active:scale-[0.96] disabled:cursor-wait disabled:opacity-50 sm:min-w-52 sm:flex-none"
                   >
                     <span className="whitespace-nowrap">
                       {status === "submitting"

@@ -1,7 +1,6 @@
 import { Inter, JetBrains_Mono } from "next/font/google";
 import AccesoForm from "@/components/acceso-form";
 import { pageSeo } from "@/lib/seo";
-import { ThemeProvider } from "@/panel/ThemeProvider";
 
 const inter = Inter({
 	variable: "--font-inter",
@@ -37,12 +36,10 @@ export default async function AccesoPage({
 			"tpt" in params);
 
 	return (
-		<ThemeProvider>
-			<div
-				className={`${inter.variable} ${jetbrainsMono.variable} app-canvas min-h-dvh overflow-x-hidden text-grayscale-12`}
-			>
-				<AccesoForm initialVerifying={initialVerifying} />
-			</div>
-		</ThemeProvider>
+		<div
+			className={`${inter.variable} ${jetbrainsMono.variable} dark min-h-dvh overflow-x-hidden bg-black text-white`}
+		>
+			<AccesoForm initialVerifying={initialVerifying} />
+		</div>
 	);
 }
