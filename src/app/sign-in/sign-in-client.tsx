@@ -2,10 +2,10 @@
 
 import {
 	ArrowRightIcon,
-	DiscIcon,
 	EyeIcon,
 	EyeSlashIcon,
 } from "@phosphor-icons/react";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -116,8 +116,8 @@ export default function SignInClient() {
 					href="/"
 					className="group inline-flex items-center gap-2 text-grayscale-12 transition-opacity duration-150 hover:opacity-80"
 				>
-					<span className="icon-tile flex size-7 items-center justify-center rounded-lg">
-						<DiscIcon size={14} weight="bold" />
+					<span className="flex size-7 items-center justify-center rounded-lg bg-white text-black">
+						<GigbladeMark size={20} />
 					</span>
 					<span className="text-[13.5px] font-semibold tracking-[-0.02em]">
 						GigBlades

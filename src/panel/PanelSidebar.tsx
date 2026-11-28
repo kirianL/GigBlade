@@ -10,7 +10,6 @@ import {
 	CubeIcon,
 	CurrencyDollarIcon,
 	DesktopIcon,
-	DiscIcon,
 	GearIcon,
 	GlobeIcon,
 	IdentificationCardIcon,
@@ -34,6 +33,7 @@ import { prefetchPanelRoute } from "@/panel/prefetch";
 import { useDesktopInstall } from "@/panel/useDesktopInstall";
 import { usePlatformDjs } from "@/panel/usePlatformDjs";
 import { ThemeToggle } from "@/panel/ThemeToggle";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import { SlotNumber } from "@/panel/SlotNumber";
 import { cn } from "@/panel/cn";
 
@@ -202,7 +202,7 @@ function SidebarNavContent({
 						className="group flex min-w-0 items-center gap-2.5"
 					>
 						<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1 shadow-2xs transition-transform duration-150 ease-[var(--ease-out-soft)] group-hover:-rotate-3">
-							<DiscIcon size={14} weight="fill" />
+							<GigbladeMark size={20} />
 						</span>
 						{!colapsado ? (
 							<span className="truncate text-[14px] font-semibold tracking-[-0.02em] text-grayscale-12">
@@ -568,7 +568,7 @@ export function PanelMobileHeader() {
 					</Dialog.Trigger>
 					<Link href="/overview" className="flex items-center gap-2">
 						<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1">
-							<DiscIcon size={14} weight="fill" />
+							<GigbladeMark size={20} />
 						</span>
 						<span className="text-[13px] font-semibold tracking-[-0.01em] text-grayscale-12">
 							GigBlades
@@ -594,7 +594,7 @@ export function PanelMobileHeader() {
 						<Dialog.Title className="sr-only">Navegación</Dialog.Title>
 						<div className="flex items-center gap-2">
 							<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1">
-								<DiscIcon size={14} weight="fill" />
+								<GigbladeMark size={20} />
 							</span>
 							<span className="text-[13px] font-semibold text-grayscale-12">
 								GigBlades

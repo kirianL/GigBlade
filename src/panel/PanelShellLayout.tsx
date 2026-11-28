@@ -2,9 +2,9 @@
 
 import {
   CaretRightIcon,
-  DiscIcon,
   SidebarSimpleIcon,
 } from "@phosphor-icons/react";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -130,7 +130,7 @@ function PanelGuard({ children }: { children: ReactNode }) {
 					) : null}
 
           <div className="flex items-center gap-1.5">
-            <DiscIcon size={13} className="text-grayscale-8" />
+            <GigbladeMark size={13} boxed className="text-grayscale-9" />
             <span className="font-medium text-grayscale-10">GigBlades</span>
             <CaretRightIcon size={11} className="text-grayscale-7" />
             <span className="font-medium text-grayscale-12">
