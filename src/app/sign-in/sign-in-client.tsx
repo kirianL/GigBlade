@@ -10,7 +10,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { authClient, useSession } from "@/panel/auth-client";
-import { ThemeToggle } from "@/panel/ThemeToggle";
 import { cn } from "@/panel/cn";
 
 const emailRegex = /^[^@]+@[^@]+\.[^@]+$/;
@@ -101,7 +100,7 @@ export default function SignInClient() {
 	};
 
 	return (
-		<div className="app-canvas relative flex min-h-dvh w-full flex-col justify-between overflow-hidden px-5 py-4 text-grayscale-12 sm:px-8 sm:py-8">
+		<div className="dark relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-black px-5 py-4 text-grayscale-12 sm:px-8 sm:py-8">
 			{/* Auroras ambientales arriba y abajo estilo base-main */}
 			<div
 				aria-hidden
@@ -124,8 +123,6 @@ export default function SignInClient() {
 						GigBlades
 					</span>
 				</Link>
-
-				<ThemeToggle />
 			</header>
 
 			{/* Bloque central abierto (identico a base-main/app/(app)/login/page.tsx) */}

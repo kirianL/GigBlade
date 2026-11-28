@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "@/panel/ThemeProvider";
 import SignInClient from "./sign-in-client";
 
 const inter = Inter({
@@ -24,21 +23,11 @@ export const metadata: Metadata = {
 export default function SignInPage() {
 	return (
 		<div
-			className={`${inter.variable} ${jetbrainsMono.variable} app-canvas min-h-dvh text-grayscale-12 antialiased`}
+			className={`${inter.variable} ${jetbrainsMono.variable} dark min-h-dvh bg-black text-grayscale-12 antialiased`}
 		>
-			<ThemeProvider>
-				<Suspense
-					fallback={
-						<main className="app-canvas flex min-h-dvh items-center justify-center p-6">
-							<div className="size-8 rounded-lg bg-grayscale-12 text-grayscale-1 flex items-center justify-center font-mono font-bold text-xs animate-pulse">
-								GB
-							</div>
-						</main>
-					}
-				>
-					<SignInClient />
-				</Suspense>
-			</ThemeProvider>
+			<Suspense fallback={<main className="min-h-dvh bg-black" />}>
+				<SignInClient />
+			</Suspense>
 		</div>
 	);
 }
