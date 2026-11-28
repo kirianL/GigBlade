@@ -201,8 +201,8 @@ function SidebarNavContent({
 						title={colapsado ? "GigBlades" : undefined}
 						className="group flex min-w-0 items-center gap-2.5"
 					>
-						<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1 shadow-2xs transition-transform duration-150 ease-[var(--ease-out-soft)] group-hover:-rotate-3">
-							<GigbladeMark size={20} />
+						<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-grayscale-12 dark:bg-[#191917] dark:border dark:border-white/[0.12] shadow-2xs transition-transform duration-150 ease-[var(--ease-out-soft)] group-hover:-rotate-3">
+							<GigbladeMark size={18} />
 						</span>
 						{!colapsado ? (
 							<span className="truncate text-[14px] font-semibold tracking-[-0.02em] text-grayscale-12">
@@ -567,8 +567,8 @@ export function PanelMobileHeader() {
 						<ListIcon size={18} weight="bold" />
 					</Dialog.Trigger>
 					<Link href="/overview" className="flex items-center gap-2">
-						<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1">
-							<GigbladeMark size={20} />
+						<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 dark:bg-[#191917] dark:border dark:border-white/[0.12]">
+							<GigbladeMark size={18} />
 						</span>
 						<span className="text-[13px] font-semibold tracking-[-0.01em] text-grayscale-12">
 							GigBlades
@@ -593,8 +593,8 @@ export function PanelMobileHeader() {
 					<div className="mb-4 flex items-center justify-between border-b border-grayscale-3/80 pb-3 dark:border-white/[0.08]">
 						<Dialog.Title className="sr-only">Navegación</Dialog.Title>
 						<div className="flex items-center gap-2">
-							<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 text-grayscale-1">
-								<GigbladeMark size={20} />
+							<span className="flex size-7 items-center justify-center rounded-lg bg-grayscale-12 dark:bg-[#191917] dark:border dark:border-white/[0.12]">
+								<GigbladeMark size={18} />
 							</span>
 							<span className="text-[13px] font-semibold text-grayscale-12">
 								GigBlades

@@ -116,8 +116,8 @@ export default function SignInClient() {
 					href="/"
 					className="group inline-flex items-center gap-2 text-grayscale-12 transition-opacity duration-150 hover:opacity-80"
 				>
-					<span className="flex size-7 items-center justify-center rounded-lg bg-white text-black">
-						<GigbladeMark size={20} />
+					<span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.14] bg-[#141413]">
+						<GigbladeMark size={18} />
 					</span>
 					<span className="text-[13.5px] font-semibold tracking-[-0.02em]">
 						GigBlades

@@ -130,7 +130,7 @@ function PanelGuard({ children }: { children: ReactNode }) {
 					) : null}
 
           <div className="flex items-center gap-1.5">
-            <GigbladeMark size={13} boxed className="text-grayscale-9" />
+            <GigbladeMark size={14} />
             <span className="font-medium text-grayscale-10">GigBlades</span>
             <CaretRightIcon size={11} className="text-grayscale-7" />
             <span className="font-medium text-grayscale-12">
