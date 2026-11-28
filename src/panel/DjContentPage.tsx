@@ -880,7 +880,7 @@ export default function DjContentPage() {
 								</p>
 							</div>
 
-							<div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+							<div className="flex flex-wrap items-start gap-x-6 gap-y-4">
 								<div className="space-y-2">
 									<span className="section-label block">Estilo de portada</span>
 									<SegmentedControl
@@ -909,22 +909,22 @@ export default function DjContentPage() {
 										]}
 									/>
 								</div>
-							</div>
 
-							<div className="space-y-2">
-								<span className="section-label block">Encuadre de foto</span>
-								<SegmentedControl
-									value={draft.heroPosition}
-									onChange={(val) => patch("heroPosition", val)}
-									ariaLabel="Encuadre de portada"
-									options={[
-										{ value: "center", label: "Centro" },
-										{ value: "top", label: "Arriba" },
-										{ value: "bottom", label: "Abajo" },
-										{ value: "left", label: "Izquierda" },
-										{ value: "right", label: "Derecha" },
-									]}
-								/>
+								<div className="space-y-2">
+									<span className="section-label block">Encuadre de foto</span>
+									<SegmentedControl
+										value={draft.heroPosition}
+										onChange={(val) => patch("heroPosition", val)}
+										ariaLabel="Encuadre de portada"
+										options={[
+											{ value: "center", label: "Centro" },
+											{ value: "top", label: "Arriba" },
+											{ value: "bottom", label: "Abajo" },
+											{ value: "left", label: "Izquierda" },
+											{ value: "right", label: "Derecha" },
+										]}
+									/>
+								</div>
 							</div>
 						</section>
 
@@ -939,7 +939,7 @@ export default function DjContentPage() {
 								</p>
 							</div>
 
-							<div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+							<div className="flex flex-wrap items-start gap-x-6 gap-y-4">
 								<div className="space-y-2">
 									<span className="section-label block">Tipografía del nombre</span>
 									<SegmentedControl
@@ -994,7 +994,7 @@ export default function DjContentPage() {
 								</p>
 							</div>
 
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+							<div className="flex flex-wrap items-start gap-x-6 gap-y-4">
 								<div className="space-y-2">
 									<span className="section-label block">Fechas / Agenda</span>
 									<SegmentedControl
