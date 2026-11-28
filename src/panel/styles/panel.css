@@ -67,6 +67,39 @@
   -ms-overflow-style: none;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.tab,
+.chip {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 .app-canvas {
   background-color: var(--canvas);
   color: var(--sand-12);
@@ -332,8 +365,11 @@
 
 .menu-pop {
   animation: menu-pop 150ms var(--ease-out-soft) both;
-  transform-origin: top center;
   will-change: transform, opacity;
+}
+
+.menu-pop:not([class*="origin-"]) {
+  transform-origin: top center;
 }
 
 .num {
@@ -525,4 +561,32 @@
 .drawer-panel[data-starting-style],
 .drawer-panel[data-ending-style] {
   transform: translate3d(-100%, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-top,
+  .aurora-bottom {
+    animation: none;
+  }
+
+  .menu-pop,
+  .login-enter,
+  .shake {
+    animation: none;
+  }
+
+  .card-shell-hover:hover {
+    transform: none;
+  }
+
+  .drawer-panel,
+  .drawer-backdrop {
+    transition: opacity 150ms ease;
+  }
+
+  .drawer-panel[data-starting-style],
+  .drawer-panel[data-ending-style] {
+    transform: none;
+    opacity: 0;
+  }
 }

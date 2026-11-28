@@ -620,7 +620,7 @@ export function DistributionBar({
               <div
                 key={seg.key}
                 style={{ width: `${seg.percent}%` }}
-                className={cn("rounded-full transition-all", seg.barClass)}
+                className={cn("rounded-full transition-[width] duration-200 ease-[var(--ease-out-soft)]", seg.barClass)}
                 title={`${seg.label}: ${seg.count}`}
               />
             ) : null,
@@ -828,7 +828,7 @@ export function OpenPublicPageButton({
       target="_blank"
       rel="noreferrer"
       className={cn(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-grayscale-4 bg-grayscale-1 px-3 text-[12px] font-medium text-grayscale-11 shadow-[0_1px_2px_rgba(28,22,16,0.04)] transition-all hover:border-grayscale-5 hover:bg-grayscale-2 hover:text-grayscale-12 dark:bg-grayscale-2 dark:hover:bg-grayscale-3 whitespace-nowrap",
+        "inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-grayscale-4 bg-grayscale-1 px-3 text-[12px] font-medium text-grayscale-11 shadow-[0_1px_2px_rgba(28,22,16,0.04)] transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out-soft)] hover:border-grayscale-5 hover:bg-grayscale-2 hover:text-grayscale-12 active:scale-[0.97] dark:bg-grayscale-2 dark:hover:bg-grayscale-3 whitespace-nowrap",
         className,
       )}
     >

@@ -352,7 +352,7 @@ export default function PlatformReferrals() {
 							return (
 								<div
 									key={aff.id}
-									className="p-5 card card-hover transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+									className="p-5 card card-hover transition-[border-color,box-shadow,transform] duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
 								>
 									<div className="space-y-1.5 min-w-0 flex-1">
 										<div className="flex items-center gap-2 flex-wrap">

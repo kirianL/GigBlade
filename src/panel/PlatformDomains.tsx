@@ -197,7 +197,7 @@ export default function PlatformDomains() {
 						return (
 							<div
 								key={row.slug}
-								className="p-6 card card-hover transition-all space-y-5"
+								className="p-6 card card-hover transition-[border-color,box-shadow,transform] duration-150 space-y-5"
 							>
 								{/* Header */}
 								<div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">

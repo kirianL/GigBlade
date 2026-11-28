@@ -11,7 +11,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ECEBE7" },
+    { media: "(prefers-color-scheme: dark)", color: "#090908" },
+  ],
 };
 
 const geistSans = Geist({

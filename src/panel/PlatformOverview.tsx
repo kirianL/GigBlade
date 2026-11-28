@@ -47,7 +47,7 @@ export default function PlatformOverview() {
       >
         <Link
           href="/djs"
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-transparent bg-grayscale-12 px-3.5 text-[12.5px] font-medium text-grayscale-1 shadow-[0_1px_2px_rgba(28,22,16,0.14)] transition-all hover:bg-grayscale-11 active:scale-[0.97]"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-transparent bg-grayscale-12 px-3.5 text-[12.5px] font-medium text-grayscale-1 shadow-[0_1px_2px_rgba(28,22,16,0.14)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-grayscale-11 active:scale-[0.97]"
         >
           <span>{t("action.viewAll", "Ver todos los DJs")}</span>
         </Link>

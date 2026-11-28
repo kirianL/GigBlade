@@ -25,7 +25,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { gigbladeMarketingSiteUrl } from "@/panel/concept";
 import { authClient, useSession } from "@/panel/auth-client";
@@ -494,6 +494,67 @@ export function PanelSidebar({
 
 export function PanelMobileHeader() {
 	const [open, setOpen] = useState(false);
+	const drawerRef = useRef<HTMLDivElement>(null);
+	const dragRef = useRef<{
+		active: boolean;
+		pointerId: number;
+		startX: number;
+		startY: number;
+		startTime: number;
+		currentDx: number;
+		locked: boolean;
+	} | null>(null);
+
+	const onDrawerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+		if (e.pointerType === "mouse" && e.button !== 0) return;
+		dragRef.current = {
+			active: true,
+			pointerId: e.pointerId,
+			startX: e.clientX,
+			startY: e.clientY,
+			startTime: performance.now(),
+			currentDx: 0,
+			locked: false,
+		};
+	};
+
+	const onDrawerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+		const drag = dragRef.current;
+		const el = drawerRef.current;
+		if (!drag || !drag.active || drag.pointerId !== e.pointerId || !el) return;
+		const dx = e.clientX - drag.startX;
+		const dy = e.clientY - drag.startY;
+		if (!drag.locked) {
+			if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+				drag.active = false;
+				return;
+			}
+			if (dx < -6) {
+				drag.locked = true;
+				el.style.transition = "none";
+			} else {
+				return;
+			}
+		}
+		const clamped = Math.min(0, dx);
+		drag.currentDx = clamped;
+		el.style.transform = `translate3d(${clamped}px, 0, 0)`;
+	};
+
+	const finishDrawerDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+		const drag = dragRef.current;
+		const el = drawerRef.current;
+		if (!drag || drag.pointerId !== e.pointerId) return;
+		dragRef.current = null;
+		if (!el || !drag.locked) return;
+		el.style.transition = "";
+		el.style.transform = "";
+		const elapsed = Math.max(1, performance.now() - drag.startTime);
+		const velocity = Math.abs(drag.currentDx) / elapsed;
+		if (drag.currentDx < -90 || velocity > 0.35) {
+			setOpen(false);
+		}
+	};
 
 	return (
 		<Dialog.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
@@ -521,7 +582,14 @@ export function PanelMobileHeader() {
 
 			<Dialog.Portal>
 				<Dialog.Backdrop className="drawer-backdrop fixed inset-0 z-50 bg-black/50 backdrop-blur-xs xl:hidden" />
-				<Dialog.Popup className="drawer-panel fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overscroll-contain border-r border-grayscale-3 bg-grayscale-1 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl outline-none xl:hidden dark:border-white/[0.1] dark:bg-[#0e0e0d]">
+				<Dialog.Popup
+					ref={drawerRef}
+					onPointerDown={onDrawerPointerDown}
+					onPointerMove={onDrawerPointerMove}
+					onPointerUp={finishDrawerDrag}
+					onPointerCancel={finishDrawerDrag}
+					className="drawer-panel touch-pan-y fixed inset-y-0 left-0 z-50 flex h-dvh w-72 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto overscroll-contain border-r border-grayscale-3 bg-grayscale-1 p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl outline-none xl:hidden dark:border-white/[0.1] dark:bg-[#0e0e0d]"
+				>
 					<div className="mb-4 flex items-center justify-between border-b border-grayscale-3/80 pb-3 dark:border-white/[0.08]">
 						<Dialog.Title className="sr-only">Navegación</Dialog.Title>
 						<div className="flex items-center gap-2">

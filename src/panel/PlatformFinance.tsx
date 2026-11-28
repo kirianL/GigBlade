@@ -648,11 +648,11 @@ export default function PlatformFinance() {
 						<div className="h-4 w-full bg-grayscale-3 rounded-full overflow-hidden flex p-0.5 gap-1">
 							<div
 								style={{ width: `${founderPercent}%` }}
-								className="bg-amber-400 rounded-full transition-all"
+								className="bg-amber-400 rounded-full transition-[width] duration-200 ease-[var(--ease-out-soft)]"
 							/>
 							<div
 								style={{ width: `${devPercent}%` }}
-								className="bg-sky-400 rounded-full transition-all"
+								className="bg-sky-400 rounded-full transition-[width] duration-200 ease-[var(--ease-out-soft)]"
 							/>
 						</div>
 
