@@ -100,8 +100,8 @@ export default function SignInClient() {
 	};
 
 	return (
-		<div className="dark relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-black px-5 py-4 text-grayscale-12 sm:px-8 sm:py-8">
-			{/* Auroras ambientales arriba y abajo estilo base-main */}
+		<div className="dark relative flex min-h-dvh w-full flex-col justify-between overflow-hidden bg-black px-5 py-4 text-white sm:px-8 sm:py-8">
+			{/* Auroras ambientales arriba y abajo */}
 			<div
 				aria-hidden
 				className="aurora-wrapper pointer-events-none fixed inset-0 overflow-hidden"
@@ -114,18 +114,18 @@ export default function SignInClient() {
 			<header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between">
 				<Link
 					href="/"
-					className="group inline-flex items-center gap-2 text-grayscale-12 transition-opacity duration-150 hover:opacity-80"
+					className="group inline-flex items-center gap-2 text-white transition-opacity duration-150 hover:opacity-80"
 				>
 					<span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.14] bg-[#141413]">
 						<GigbladeMark size={18} />
 					</span>
-					<span className="text-[13.5px] font-semibold tracking-[-0.02em]">
+					<span className="text-[13.5px] font-semibold tracking-[-0.02em] text-white">
 						GigBlades
 					</span>
 				</Link>
 			</header>
 
-			{/* Bloque central abierto (identico a base-main/app/(app)/login/page.tsx) */}
+			{/* Bloque central abierto */}
 			<main
 				className={cn(
 					"login-enter relative z-10 mx-auto my-auto w-full max-w-[400px] py-4 sm:py-8 transition-[opacity,transform] duration-150 ease-out",
@@ -134,10 +134,10 @@ export default function SignInClient() {
 			>
 				<div className="space-y-6">
 					<div className="space-y-1.5 text-center">
-						<h1 className="text-[26px] font-semibold tracking-[-0.03em] text-grayscale-12 sm:text-[28px]">
+						<h1 className="text-[26px] font-semibold tracking-[-0.03em] text-white sm:text-[28px]">
 							Iniciar sesión
 						</h1>
-						<p className="text-[13px] leading-relaxed text-grayscale-9">
+						<p className="text-[13px] leading-relaxed text-zinc-400">
 							Ingresá con tu cuenta de GigBlades para administrar la plataforma
 							o tu página DJ.
 						</p>
@@ -151,8 +151,8 @@ export default function SignInClient() {
 									className={cn(
 										"block text-[12px] font-medium transition-colors duration-150",
 										emailInvalid
-											? "text-red-11"
-											: "text-grayscale-11",
+											? "text-red-400"
+											: "text-zinc-300",
 									)}
 								>
 									Correo electrónico
@@ -172,12 +172,12 @@ export default function SignInClient() {
 									}}
 									placeholder="nombre@gigblades.com"
 									className={cn(
-										"campo w-full px-3.5 py-2.5 text-[16px] shadow-[0_1px_2px_rgba(28,22,16,0.03)] sm:text-[13.5px]",
+										"campo w-full px-3.5 py-2.5 text-[16px] text-white placeholder:text-zinc-500 shadow-[0_1px_2px_rgba(0,0,0,0.4)] sm:text-[13.5px]",
 										shaking && emailInvalid && "shake",
 									)}
 								/>
 								{error && errorField === "email" ? (
-									<p className="text-[11.5px] font-medium text-red-11">
+									<p className="text-[11.5px] font-medium text-red-400">
 										{error}
 									</p>
 								) : null}
@@ -189,8 +189,8 @@ export default function SignInClient() {
 									className={cn(
 										"block text-[12px] font-medium transition-colors duration-150",
 										passwordInvalid
-											? "text-red-11"
-											: "text-grayscale-11",
+											? "text-red-400"
+											: "text-zinc-300",
 									)}
 								>
 									Contraseña
@@ -210,13 +210,13 @@ export default function SignInClient() {
 											}
 										}}
 										placeholder="••••••••••••"
-										className="campo w-full py-2.5 pl-3.5 pr-10 text-[16px] shadow-[0_1px_2px_rgba(28,22,16,0.03)] sm:text-[13.5px]"
+										className="campo w-full py-2.5 pl-3.5 pr-10 text-[16px] text-white placeholder:text-zinc-500 shadow-[0_1px_2px_rgba(0,0,0,0.4)] sm:text-[13.5px]"
 									/>
 									<button
 										type="button"
 										onClick={() => setShowPassword(!showPassword)}
 										aria-label={showPassword ? "Ocultar" : "Mostrar"}
-										className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-grayscale-8 transition-colors duration-150 hover:text-grayscale-12"
+										className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-zinc-400 transition-colors duration-150 hover:text-white"
 									>
 										{showPassword ? (
 											<EyeSlashIcon size={15} />
@@ -226,7 +226,7 @@ export default function SignInClient() {
 									</button>
 								</div>
 								{error && (errorField === "password" || errorField === "both") ? (
-									<p className="text-[11.5px] font-medium text-red-11">
+									<p className="text-[11.5px] font-medium text-red-400">
 										{error}
 									</p>
 								) : null}
@@ -235,36 +235,36 @@ export default function SignInClient() {
 							<button
 								type="submit"
 								disabled={loading}
-								className="group mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-grayscale-4 bg-grayscale-1 px-4 py-2.5 text-[13.5px] font-medium text-grayscale-12 shadow-[0_1px_2px_rgba(28,22,16,0.05)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-grayscale-5 hover:bg-grayscale-2 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-55 dark:border-grayscale-4 dark:bg-grayscale-2 dark:hover:bg-grayscale-3"
+								className="group mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-white/[0.16] bg-[#141413] px-4 py-2.5 text-[13.5px] font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.45)] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-white/[0.26] hover:bg-[#1c1c1a] active:scale-[0.985] disabled:pointer-events-none disabled:opacity-55"
 							>
 								<span>{loading ? "Ingresando…" : "Continuar con correo"}</span>
 								<ArrowRightIcon
 									size={13.5}
 									weight="bold"
-									className="text-grayscale-9 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-grayscale-12"
+									className="text-zinc-400 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-white"
 								/>
 							</button>
 						</form>
 					}
 
 					<div className="flex items-center gap-3">
-						<span className="h-px flex-1 bg-grayscale-4/70 dark:bg-grayscale-4/45" />
-						<span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-grayscale-8">
+						<span className="h-px flex-1 bg-white/[0.1]" />
+						<span className="shrink-0 whitespace-nowrap font-mono text-[10.5px] text-zinc-500">
 							GigBlades
 						</span>
-						<span className="h-px flex-1 bg-grayscale-4/70 dark:bg-grayscale-4/45" />
+						<span className="h-px flex-1 bg-white/[0.1]" />
 					</div>
 
-					<div className="flex items-center justify-between text-[12.5px] text-grayscale-10">
+					<div className="flex items-center justify-between text-[12.5px] text-zinc-400">
 						<Link
 							href="/"
-							className="transition-colors hover:text-grayscale-12"
+							className="transition-colors hover:text-white"
 						>
 							← Volver al sitio
 						</Link>
 						<Link
 							href="/acceso"
-							className="font-medium text-grayscale-12 transition-opacity hover:opacity-80"
+							className="font-medium text-white transition-opacity hover:opacity-80"
 						>
 							Creá tu página →
 						</Link>
