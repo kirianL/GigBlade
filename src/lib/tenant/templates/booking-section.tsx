@@ -27,7 +27,7 @@ export function ContactoSection({ site }: SiteTemplateProps) {
     <section
       id="contacto"
       data-section="contacto"
-      className="relative w-full py-16 sm:py-24 md:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
+      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
         <SiteReveal className="lg:col-span-5 flex flex-col gap-6">

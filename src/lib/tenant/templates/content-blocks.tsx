@@ -97,13 +97,13 @@ function TicketCard({
 
         {/* Optional Event Photo */}
         {event.photo ? (
-          <div className="mt-4 overflow-hidden rounded-xl ring-1 ring-black/10">
+          <div className="mt-4 overflow-hidden rounded-xl bg-black/5 ring-1 ring-black/10">
             <img
               src={event.photo}
               alt={`Foto de ${event.venue}`}
               loading="lazy"
               decoding="async"
-              className="aspect-[16/10] w-full object-cover"
+              className="aspect-[16/10] w-full object-cover object-center"
             />
           </div>
         ) : null}
@@ -150,12 +150,14 @@ function TicketCard({
 
 export function BioSection({ site }: SiteTemplateProps) {
   const profile = site.profile;
+  const hasContact = Boolean(profile.email || profile.phone || profile.links.instagram);
+  const eventsCount = profile.events?.length ?? 0;
 
   return (
     <section
       id="bio"
       data-section="bio"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
+      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
         <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
@@ -170,7 +172,7 @@ export function BioSection({ site }: SiteTemplateProps) {
         className={
           profile.bioStyle === "columns"
             ? "mt-10 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
-            : "mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-16"
+            : "mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
         }
       >
         <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-8"}>
@@ -197,16 +199,52 @@ export function BioSection({ site }: SiteTemplateProps) {
           ) : null}
         </div>
 
-        {profile.city ? (
-          <div className={profile.bioStyle === "columns" ? undefined : "mt-4 lg:col-span-4 lg:mt-0"}>
+        {profile.city || hasContact ? (
+          <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-4"}>
             <SiteReveal delay={0.12} yOffset={20}>
-              <div className="inline-flex flex-col rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-4">
+              <div className="rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-5">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
-                  Base
+                  Press Kit
                 </p>
-                <p className="mt-1 text-lg sm:text-xl font-medium text-[var(--site-fg)] tracking-tight">
-                  {profile.city}
-                </p>
+                <dl className="mt-3 divide-y divide-[var(--site-card-border)]/70">
+                  {profile.city ? (
+                    <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                        Base
+                      </dt>
+                      <dd className="text-right text-sm font-medium text-[var(--site-fg)]">
+                        {profile.city}
+                      </dd>
+                    </div>
+                  ) : null}
+                  <div className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                      Agenda
+                    </dt>
+                    <dd className="text-right text-sm font-medium text-[var(--site-fg)] tabular-nums">
+                      {eventsCount > 0
+                        ? `${eventsCount} ${eventsCount === 1 ? "fecha activa" : "fechas activas"}`
+                        : "Fechas abiertas"}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                      Formato
+                    </dt>
+                    <dd className="text-right text-sm font-medium text-[var(--site-fg)]">
+                      Club / Festival / Privado
+                    </dd>
+                  </div>
+                </dl>
+                {hasContact ? (
+                  <a
+                    href="#contacto"
+                    className="pressable site-chip mt-4 inline-flex w-full min-h-10 items-center justify-between rounded-xl border border-[var(--site-card-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
+                  >
+                    <span>Solicitar rider o cotización</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                ) : null}
               </div>
             </SiteReveal>
           </div>
@@ -232,7 +270,7 @@ export function AgendaSection({ site }: SiteTemplateProps) {
     <section
       id="agenda"
       data-section="agenda"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
+      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">

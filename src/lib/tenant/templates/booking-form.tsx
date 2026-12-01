@@ -10,13 +10,13 @@ import { BookingCaptcha } from "@/lib/tenant/templates/booking-captcha";
 import { configuredTurnstileSiteKey } from "@/lib/tenant/templates/turnstile-widget";
 
 const panelClass =
-  "site-booking-panel rounded-3xl border border-[var(--site-fg)] bg-[var(--site-fg)] text-[var(--site-bg)] shadow-[0_20px_50px_rgba(0,0,0,0.28)] overflow-hidden w-full max-w-full";
+  "site-booking-panel rounded-[22px] border border-[var(--site-fg)] bg-[var(--site-fg)] text-[var(--site-bg)] shadow-[0_20px_50px_rgba(0,0,0,0.28)] overflow-hidden w-full max-w-full";
 
 const labelClass =
-  "text-[11px] font-mono uppercase tracking-wider text-[color-mix(in_srgb,var(--site-bg)_70%,var(--site-fg))]";
+  "text-[11px] font-mono uppercase tracking-wider text-[color-mix(in_srgb,var(--site-bg)_72%,var(--site-fg))]";
 
 const fieldClass =
-  "w-full max-w-full min-w-0 block rounded-xl border border-[color-mix(in_srgb,var(--site-bg)_22%,var(--site-fg))] bg-[color-mix(in_srgb,var(--site-bg)_8%,var(--site-fg))] px-3.5 py-2.5 text-base sm:text-sm text-[var(--site-bg)] placeholder:text-[color-mix(in_srgb,var(--site-bg)_45%,var(--site-fg))] outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus:border-[var(--site-bg)] transition-colors box-border";
+  "w-full max-w-full min-w-0 block rounded-xl border border-[color-mix(in_srgb,var(--site-bg)_18%,var(--site-fg))] bg-[color-mix(in_srgb,var(--site-bg)_7%,var(--site-fg))] px-3.5 py-2.5 text-base sm:text-sm text-[var(--site-bg)] placeholder:text-[color-mix(in_srgb,var(--site-bg)_42%,var(--site-fg))] outline-none focus-visible:border-[var(--site-bg)] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--site-bg)_28%,transparent)] transition-colors box-border";
 
 const emptySubscribe = () => () => {};
 
@@ -125,7 +125,7 @@ export function BookingForm({
   if (status === "success") {
     return (
       <div className={`${panelClass} p-6 sm:p-8 md:p-10 text-center flex flex-col items-center justify-center animate-fadeIn`}>
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--site-bg)] text-[var(--site-fg)]">
           <svg
             className="w-7 h-7"
             fill="none"
@@ -160,9 +160,9 @@ export function BookingForm({
       onSubmit={handleSubmit}
       className={`${panelClass} flex flex-col gap-5 p-5 text-left sm:p-8 md:p-10 w-full max-w-full box-border`}
     >
-      <div className="border-b border-[color-mix(in_srgb,var(--site-bg)_18%,var(--site-fg))] pb-4">
+      <div className="border-b border-dashed border-[color-mix(in_srgb,var(--site-bg)_20%,var(--site-fg))] pb-4">
         <span className="text-[10px] font-mono uppercase tracking-widest text-[color-mix(in_srgb,var(--site-bg)_70%,var(--site-fg))]">
-          Solicitud directa
+          Booking Pass / Solicitud directa
         </span>
         <h3 className="mt-1 font-display text-xl uppercase tracking-tight text-[var(--site-bg)] sm:text-2xl">
           Contratar / Solicitar fecha
@@ -251,30 +251,40 @@ export function BookingForm({
         </div>
       </div>
 
-      {/* Tipo de evento y Fecha */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-        <div className="flex flex-col gap-1.5 min-w-0 w-full">
-          <label
-            htmlFor="booking-event-type"
-            className={labelClass}
-          >
+      {/* Tipo de evento (pills segmentadas) y Fecha */}
+      <div className="flex flex-col gap-4 w-full">
+        <div className="flex flex-col gap-2 min-w-0 w-full">
+          <span id="booking-event-type-label" className={labelClass}>
             Tipo de evento *
-          </label>
-          <select
-            id="booking-event-type"
-            value={eventType}
-            onChange={(e) => setEventType(e.target.value as BookingEventType)}
-            className={fieldClass}
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="booking-event-type-label"
+            className="flex flex-wrap gap-1.5"
           >
-            {BOOKING_EVENT_TYPES.map((type) => (
-              <option key={type} value={type} className="bg-[var(--site-bg)] text-[var(--site-fg)]">
-                {BOOKING_EVENT_TYPE_LABELS[type]}
-              </option>
-            ))}
-          </select>
+            {BOOKING_EVENT_TYPES.map((type) => {
+              const selected = eventType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setEventType(type)}
+                  className={
+                    selected
+                      ? "pressable rounded-full bg-[var(--site-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--site-fg)] transition-colors"
+                      : "pressable rounded-full border border-[color-mix(in_srgb,var(--site-bg)_22%,var(--site-fg))] bg-[color-mix(in_srgb,var(--site-bg)_6%,var(--site-fg))] px-3.5 py-1.5 text-xs font-medium text-[color-mix(in_srgb,var(--site-bg)_85%,var(--site-fg))] transition-colors hover:border-[color-mix(in_srgb,var(--site-bg)_45%,var(--site-fg))]"
+                  }
+                >
+                  {BOOKING_EVENT_TYPE_LABELS[type]}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1.5 min-w-0 w-full">
+        <div className="flex flex-col gap-1.5 min-w-0 w-full sm:max-w-xs">
           <label
             htmlFor="booking-date"
             className={labelClass}

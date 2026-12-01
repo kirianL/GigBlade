@@ -94,10 +94,10 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
     <section
       id="enlaces"
       data-section="enlaces"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
+      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
               Plataformas
@@ -106,6 +106,11 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
               Redes & Música
             </h2>
           </div>
+          {hasLinks ? (
+            <span className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider tabular-nums">
+              {activeKeys.length} {activeKeys.length === 1 ? "canal" : "canales"}
+            </span>
+          ) : null}
         </div>
       </SiteReveal>
 
@@ -116,7 +121,7 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
           </div>
         </SiteReveal>
       ) : profile.linkStyle === "icons" ? (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0 sm:flex-row sm:flex-wrap">
+        <ul className="m-0 flex list-none flex-col gap-2.5 p-0 sm:flex-row sm:flex-wrap">
           {activeKeys.map((key) => {
             const href = profile.links[key];
             const platform = PLATFORMS[key];
@@ -128,7 +133,7 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
                   target="_blank"
                   rel="noreferrer"
                   data-link={key}
-                  className="pressable site-card flex min-h-11 w-full items-center gap-3 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-4 text-[var(--site-fg)] sm:w-auto"
+                  className="pressable site-card flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-4 text-[var(--site-fg)] sm:w-auto"
                 >
                   {platform.icon("h-5 w-5")}
                   <span className="text-sm font-medium">{platform.label}</span>
@@ -138,40 +143,40 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
           })}
         </ul>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {activeKeys.map((key, index) => {
             const href = profile.links[key];
             const platform = PLATFORMS[key];
             if (!href || !platform) return null;
 
             return (
-              <SiteReveal key={key} delay={index * 0.05} yOffset={16}>
+              <SiteReveal key={key} delay={index * 0.04} yOffset={14}>
                 <a
                   href={href}
                   target="_blank"
                   rel="noreferrer"
                   data-link={key}
-                  className="pressable site-card group relative flex flex-col justify-between p-6 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] backdrop-blur-md min-h-[144px]"
+                  className="pressable site-card group flex items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-4 text-[var(--site-fg)]"
                 >
-                  {/* Top Bar: Icon */}
-                  <div className="flex items-center justify-between">
-                    <div className="text-[var(--site-fg)] transition-colors duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[var(--site-accent)]">
-                      {platform.icon()}
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--site-card-border)] bg-[var(--site-surface)] text-[var(--site-fg)] transition-transform duration-200 group-hover:scale-105">
+                      {platform.icon("h-5 w-5")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-semibold tracking-tight text-[var(--site-fg)]">
+                        {platform.label}
+                      </h3>
+                      <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[var(--site-muted)]">
+                        {platform.action}
+                      </p>
                     </div>
                   </div>
-
-                  {/* Bottom Info: Name & Direct Action */}
-                  <div className="mt-6">
-                    <h3 className="text-lg font-semibold text-[var(--site-fg)] tracking-tight">
-                      {platform.label}
-                    </h3>
-                    <div className="mt-1 flex items-center justify-between text-xs font-mono text-[var(--site-muted)] transition-colors duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[var(--site-fg)]">
-                      <span>{platform.action}</span>
-                      <span className="transform transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1">
-                        →
-                      </span>
-                    </div>
-                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 font-mono text-xs text-[var(--site-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--site-fg)]"
+                  >
+                    ↗
+                  </span>
                 </a>
               </SiteReveal>
             );

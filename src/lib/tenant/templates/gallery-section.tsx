@@ -103,7 +103,7 @@ export function GallerySection({ site }: SiteTemplateProps) {
     <section
       id="galeria"
       data-component="gallery"
-      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto overflow-hidden"
+      className="relative w-full py-14 sm:py-20 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto overflow-hidden"
     >
       <SiteReveal>
         {/* Gallery Header with Navigation Controls and Index */}
@@ -167,9 +167,9 @@ export function GallerySection({ site }: SiteTemplateProps) {
         {items.map((item, index) => (
           <div
             key={index}
-            className="flex-none w-[78vw] sm:w-[50vw] md:w-[36vw] lg:w-[28vw] max-w-sm snap-start group"
+            className="flex-none w-[76vw] sm:w-[46vw] md:w-[34vw] lg:w-[27vw] max-w-sm snap-start group"
           >
-            <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[var(--site-surface)] border border-[var(--site-card-border)] transition-[border-color] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:border-[color-mix(in_srgb,var(--site-fg)_40%,transparent)]">
+            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-[var(--site-surface)] border border-[var(--site-card-border)] transition-[border-color] duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:border-[color-mix(in_srgb,var(--site-fg)_40%,transparent)]">
               <img
                 src={item.url}
                 alt={item.title}
@@ -178,19 +178,29 @@ export function GallerySection({ site }: SiteTemplateProps) {
                 draggable={false}
                 className="site-gallery-photo w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-white/90 tabular-nums backdrop-blur-md"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <button
                 type="button"
                 onClick={() => openPhoto(index)}
-                className="absolute inset-0 cursor-zoom-in rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+                className="absolute inset-0 cursor-zoom-in rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
                 aria-label={`Ampliar ${item.title}`}
               />
-
-              <div className="site-gallery-caption pointer-events-none absolute inset-x-0 bottom-0 px-4">
-                <p className="text-sm font-medium leading-5 text-white">
-                  {item.title}
-                </p>
-              </div>
+            </div>
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+              <p className="truncate text-xs font-medium text-[var(--site-fg)]/85">
+                {item.title}
+              </p>
+              <span
+                aria-hidden="true"
+                className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)] transition-colors group-hover:text-[var(--site-fg)]"
+              >
+                Ver +
+              </span>
             </div>
           </div>
         ))}
