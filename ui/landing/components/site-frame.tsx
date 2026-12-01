@@ -23,7 +23,7 @@ export default function SiteFrame({ children }: LayoutProps) {
 
 	return (
 		<div
-			className="min-h-dvh w-full overflow-x-clip bg-[#f9f9f8] text-[#1b1b18] selection:bg-[#1a56d6]/15 selection:text-[#1b1b18]"
+			className="paage-site min-h-dvh w-full overflow-x-clip selection:bg-[#0081f1]/15 selection:text-[#1b1b18]"
 			style={
 				{
 					"--page-pad": "max(2.5rem, calc((100vw - 1440px) / 2))",

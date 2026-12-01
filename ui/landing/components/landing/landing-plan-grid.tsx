@@ -102,10 +102,10 @@ export function LandingPlanGrid() {
 	return (
 		<section className="py-20 md:py-28 px-5 sm:px-6 max-w-[1128px] mx-auto">
 			<div className="mx-auto max-w-[620px] text-center">
-				<h2 className="text-[34px] sm:text-[42px] md:text-[48px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18]">
+				<h2 className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
 					Todo claro desde el día uno
 				</h2>
-				<p className="mt-4 text-[16px] leading-[1.55] text-[#706f6c]">
+				<p className="mt-4 text-[18px] leading-[28px] text-[#1b1b18]">
 					Un solo plan transparente: US$ 120 para dejar tu página lista y US$
 					30 al mes. El dominio lo comprás vos, aparte.
 				</p>
@@ -121,7 +121,7 @@ export function LandingPlanGrid() {
 							<article
 								key={card.key}
 								className={cn(
-									"rounded-[16px] bg-white p-6 ring-1 ring-[#eeeeec] flex flex-col justify-between gap-6 transition-opacity duration-200 motion-reduce:transition-none",
+									"rounded-[16px] border border-[#eeeeec] bg-white p-6 flex flex-col justify-between gap-6 transition-opacity duration-200 motion-reduce:transition-none",
 									!expanded && isTeaserRow && "opacity-60",
 								)}
 							>
@@ -135,11 +135,9 @@ export function LandingPlanGrid() {
 								</div>
 
 								<div className="flex items-center gap-2.5">
-									<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e8f2ff] text-[#1a56d6]">
-										<Icon className="h-3.5 w-3.5" aria-hidden="true" />
-									</span>
-									<span className="text-[13px] font-medium text-[#706f6c]">
-										{card.category}
+									<span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[11px] font-medium text-[#0081f1]">
+										<Icon className="h-3 w-3" aria-hidden="true" />
+										<span>{card.category}</span>
 									</span>
 								</div>
 							</article>
@@ -160,7 +158,7 @@ export function LandingPlanGrid() {
 					type="button"
 					onClick={() => setExpanded((prev) => !prev)}
 					aria-expanded={expanded}
-					className="cursor-pointer touch-manipulation rounded-full bg-white px-5 py-2 text-[14px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-[background-color,box-shadow] duration-150 hover:bg-[#f4f4f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] motion-reduce:transition-none"
+					className="paage-btn-secondary h-9 cursor-pointer touch-manipulation px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
 				>
 					{expanded ? "Ver menos" : "Ver todo"}
 				</button>

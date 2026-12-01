@@ -724,3 +724,179 @@ body {
 	padding-top: max(1rem, env(safe-area-inset-top, 0px));
 }
 
+/* ==========================================================================
+   PAAGE EDITORIAL SITE TOKENS & PRIMITIVES (scoped strictly to (site))
+   ========================================================================== */
+
+.paage-site {
+	--paage-bg: #f9f9f8;
+	--paage-card: #ffffff;
+	--paage-fg: #1b1b18;
+	--paage-fg-secondary: #706f6c;
+	--paage-fg-tertiary: #868682;
+	--paage-fg-quaternary: #90908c;
+	--paage-border: #e7e5e1;
+	--paage-border-card: #eeeeec;
+	--paage-border-hover: #d8d8d8;
+	--paage-muted: #f1f0ed;
+	--paage-subtle: rgba(41, 41, 5, 0.03);
+	--paage-interactive: #0081f1;
+	--paage-interactive-text: #006bc8;
+	--paage-badge-bg: #f7fbff;
+	--paage-badge-border: rgba(0, 129, 241, 0.1);
+	--paage-build: #ff954a;
+	--paage-sell: #c99eff;
+	--paage-grow: #79db88;
+	--paage-primary: #1b1b18;
+	--paage-primary-fg: #fdfdfc;
+	--dh-accent: #0081f1;
+	--dh-on-accent: #fdfdfc;
+	--dh-fg: #1b1b18;
+	--dh-bg: #f9f9f8;
+	--dh-muted: #706f6c;
+	--dh-faint: #90908c;
+	--dh-well: #f1f0ed;
+	--dh-raised: #ffffff;
+	--dh-edge: #e7e5e1;
+	font-family: var(--font-paage-sans), "Inter", sans-serif;
+	background-color: var(--paage-bg);
+	color: var(--paage-fg);
+}
+
+.dh-dark-surface {
+	--dh-accent: #0081f1;
+	--dh-on-accent: #fdfdfc;
+	--dh-fg: #ffffff;
+	--dh-bg: #05060a;
+	--dh-muted: rgba(255, 255, 255, 0.72);
+	--dh-faint: rgba(255, 255, 255, 0.45);
+	--dh-well: #1a1a1a;
+	--dh-raised: #222220;
+	--dh-edge: rgba(255, 255, 255, 0.12);
+}
+
+.paage-heading {
+	font-family: var(--font-paage-heading), var(--font-paage-sans), sans-serif;
+	font-weight: 500;
+}
+
+.paage-mono {
+	font-family: var(--font-paage-mono), monospace;
+}
+
+.paage-btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	border-radius: 8px;
+	border: 1px solid #2f3037;
+	color: #fdfdfc;
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 500;
+	background-image:
+		linear-gradient(rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 100%),
+		linear-gradient(90deg, #1b1b18 0%, #1b1b18 100%);
+	box-shadow:
+		0 2px 3px 0 rgba(34, 42, 53, 0.2),
+		inset 0 1px 1px 0 rgba(255, 255, 255, 0.03);
+	transition: filter 150ms ease, transform 150ms ease;
+}
+
+.paage-btn-primary:hover {
+	filter: brightness(1.08);
+}
+
+.paage-btn-primary:active {
+	transform: scale(0.985);
+}
+
+.paage-btn-secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	border-radius: 8px;
+	border: 1px solid rgba(27, 27, 24, 0.08);
+	background-color: #ffffff;
+	color: #1b1b18;
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 500;
+	box-shadow:
+		0 2px 3px -1px rgba(0, 0, 0, 0.08),
+		0 1px 0 0 rgba(0, 0, 0, 0.02);
+	transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.paage-btn-secondary:hover {
+	background-color: #fafaf9;
+	border-color: rgba(27, 27, 24, 0.14);
+}
+
+.paage-btn-secondary:active {
+	transform: scale(0.985);
+}
+
+.paage-eyebrow {
+	display: inline-flex;
+	height: 30px;
+	align-items: center;
+	gap: 5px;
+	border-radius: 9999px;
+	border: 1px solid rgba(0, 129, 241, 0.1);
+	background-color: #f7fbff;
+	padding: 0 10px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	letter-spacing: 0.1px;
+	color: #0081f1;
+}
+
+.paage-eyebrow-dark {
+	display: inline-flex;
+	height: 30px;
+	align-items: center;
+	gap: 6px;
+	border-radius: 9999px;
+	border: 1px solid rgba(43, 156, 255, 0.4);
+	background-color: rgba(43, 156, 255, 0.2);
+	padding: 0 10px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	letter-spacing: 0.1px;
+	color: #7ec4ff;
+}
+
+.paage-popular-badge {
+	display: inline-flex;
+	height: 20px;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 255, 255, 0.8);
+	background-color: rgba(255, 255, 255, 0.6);
+	padding: 0 6px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	letter-spacing: 0.1px;
+	color: #1b1b18;
+	backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.paage-btn-primary,
+	.paage-btn-secondary {
+		transition: none;
+	}
+	.paage-btn-primary:active,
+	.paage-btn-secondary:active {
+		transform: none;
+	}
+}
+

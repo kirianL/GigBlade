@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SlidersHorizontal } from "lucide-react";
+import { SegmentedControl } from "../designs-here/segmented-control";
 import { cn } from "@/lib/cn";
 
 type StudioTopic = {
@@ -134,16 +135,16 @@ export function LandingStudioShowcase() {
 			className="py-20 md:py-28 px-5 sm:px-6 max-w-[1128px] mx-auto scroll-mt-16"
 		>
 			<div className="max-w-[600px]">
-				<div className="bg-[#e8f2ff] text-[#1a56d6] rounded-full px-3 py-1 text-[13px] font-medium inline-flex items-center gap-1.5">
-					<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+				<div className="paage-eyebrow">
+					<SlidersHorizontal className="size-3.5" aria-hidden="true" />
 					<span>Panel DJ</span>
 				</div>
 
-				<h2 className="mt-4 text-[34px] sm:text-[42px] md:text-[48px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18]">
+				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
 					Tres temas listos, cero código
 				</h2>
 
-				<p className="mt-4 text-[16px] leading-[1.55] text-[#706f6c]">
+				<p className="mt-4 text-[18px] leading-[28px] text-[#1b1b18]/85">
 					Elegís entre Claro, Oscuro o Party, cargás tus fotos, bio, fechas y
 					sets, y publicás al instante. Hosting, SSL y optimización WebP
 					incluidos.
@@ -151,7 +152,7 @@ export function LandingStudioShowcase() {
 			</div>
 
 			<div
-				className="mt-12 relative overflow-hidden rounded-[22px] ring-1 ring-[#e7e5e1] min-h-[430px] sm:min-h-[480px] md:min-h-[520px] p-6 sm:p-10 flex flex-col items-center justify-center bg-[#f5f7ff]"
+				className="mt-12 relative overflow-hidden rounded-[20px] border border-[#e7e5e1] min-h-[430px] sm:min-h-[480px] md:min-h-[520px] p-4 sm:p-10 flex flex-col items-center justify-center bg-[#f5f7ff]"
 				onMouseEnter={() => setIsPaused(true)}
 				onMouseLeave={() => setIsPaused(false)}
 			>
@@ -196,8 +197,8 @@ export function LandingStudioShowcase() {
 				})}
 
 				{/* Center focus headline and topic switcher */}
-				<div className="relative z-10 mx-auto flex max-w-[360px] lg:max-w-[440px] flex-col items-center text-center">
-					<div className="min-h-[84px] sm:min-h-[104px] flex items-center justify-center">
+				<div className="relative z-10 mx-auto flex w-full min-w-0 max-w-[360px] lg:max-w-[440px] flex-col items-center text-center">
+					<div className="flex w-full min-w-0 min-h-[84px] sm:min-h-[104px] items-center justify-center px-1">
 						<AnimatePresence mode="wait" initial={false}>
 							<motion.h3
 								key={activeTopic.id}
@@ -217,41 +218,29 @@ export function LandingStudioShowcase() {
 										? { duration: 0 }
 										: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
 								}
-								className="text-[34px] sm:text-[44px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18]"
+								className="paage-heading text-[28px] sm:text-[42px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18] text-balance"
 							>
 								{activeTopic.headline}
 							</motion.h3>
 						</AnimatePresence>
 					</div>
 
-					<div
-						role="tablist"
-						aria-label="Secciones y temas disponibles en el panel"
-						className="mt-5 flex flex-wrap items-center justify-center gap-1.5 rounded-full bg-white/85 backdrop-blur-sm p-1.5 ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)]"
-					>
-						{STUDIO_TOPICS.map((topic, index) => {
-							const isActive = index === activeIndex;
-							return (
-								<button
-									key={topic.id}
-									type="button"
-									role="tab"
-									aria-selected={isActive}
-									onClick={() => {
-										setActiveIndex(index);
-										setIsPaused(true);
-									}}
-									className={cn(
-										"cursor-pointer touch-manipulation rounded-full px-3 py-1 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] motion-reduce:transition-none",
-										isActive
-											? "bg-[#1b1b18] text-white shadow-[0_1px_2px_rgba(0,0,0,0.14)]"
-											: "text-[#575652] hover:bg-[#f1f0ed] hover:text-[#1b1b18]",
-									)}
-								>
-									{topic.label}
-								</button>
-							);
-						})}
+					<div className="mt-5 max-w-full overflow-x-auto rounded-[12px] bg-white/75 p-1 text-[11px] backdrop-blur-sm ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+						<SegmentedControl
+							label="Secciones y temas disponibles en el panel"
+							options={STUDIO_TOPICS.map((t) => ({
+								value: t.id,
+								label: t.label,
+							}))}
+							value={activeTopic.id}
+							onChange={(nextId) => {
+								const idx = STUDIO_TOPICS.findIndex((t) => t.id === nextId);
+								if (idx >= 0) {
+									setActiveIndex(idx);
+									setIsPaused(true);
+								}
+							}}
+						/>
 					</div>
 				</div>
 

@@ -1,31 +1,47 @@
-import AppLink from "@/components/app-link";
+import { GridBeamsBackdrop } from "../designs-here/grid-beams";
+import { RimButtonLink } from "../designs-here/rim-button";
 
 export function LandingFinalCta() {
 	return (
-		<section className="py-24 md:py-32 px-5 sm:px-6 text-center bg-[#f9f9f8]">
-			<h2 className="text-[40px] sm:text-[52px] md:text-[61px] leading-[1.04] font-medium tracking-[-0.035em] text-[#1b1b18] max-w-[740px] mx-auto">
-				Publicá tu página de DJ hoy
-			</h2>
+		<section className="relative isolate overflow-hidden py-24 md:py-32 px-5 sm:px-6 text-center bg-[#f9f9f8]">
+			<GridBeamsBackdrop className="-z-10 opacity-90" />
 
-			<p className="mt-4 max-w-[480px] mx-auto text-[16px] sm:text-[17px] leading-[1.55] text-[#706f6c]">
-				US$ 120 para dejarla lista. US$ 30 al mes. El dominio lo comprás vos,
-				aparte.
-			</p>
+			<div className="relative z-10 mx-auto max-w-[760px]">
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute -inset-x-12 -inset-y-6 -z-10 rounded-full"
+					style={{
+						background:
+							"radial-gradient(closest-side, #f9f9f8 52%, transparent)",
+					}}
+				/>
 
-			<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-				<AppLink
-					href="/acceso"
-					className="inline-flex touch-manipulation items-center justify-center rounded-[10px] bg-[#1b1b18] px-5 py-2.5 text-[15px] font-medium text-[#fdfdfc] shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-150 hover:bg-[#2c2c28] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8] motion-reduce:transition-none motion-reduce:active:scale-100"
-				>
-					Agendar reunión
-				</AppLink>
+				<h2 className="paage-heading text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[64px] max-w-[740px] mx-auto">
+					Publicá tu página de DJ hoy
+				</h2>
 
-				<AppLink
-					href="/pricing"
-					className="inline-flex touch-manipulation items-center justify-center rounded-[10px] bg-white px-5 py-2.5 text-[15px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[background-color,transform] duration-150 hover:bg-[#f4f4f1] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8] motion-reduce:transition-none motion-reduce:active:scale-100"
-				>
-					Ver precios
-				</AppLink>
+				<p className="mt-4 max-w-[480px] mx-auto text-[18px] leading-[28px] text-[#1b1b18]">
+					US$ 120 para dejarla lista. US$ 30 al mes. El dominio lo comprás vos,
+					aparte.
+				</p>
+
+				<div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-[16px]">
+					<RimButtonLink
+						href="/acceso"
+						withArrow
+						className="touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
+					>
+						Agendar reunión
+					</RimButtonLink>
+
+					<RimButtonLink
+						href="/pricing"
+						white
+						className="touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
+					>
+						Ver precios
+					</RimButtonLink>
+				</div>
 			</div>
 		</section>
 	);

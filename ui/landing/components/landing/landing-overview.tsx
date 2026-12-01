@@ -36,19 +36,19 @@ const OVERVIEW_TABS: readonly OverviewTab[] = [
 	{
 		id: "disena",
 		label: "Diseñá",
-		iconBoxClassName: "bg-[#1a56d6]/12 text-[#1a56d6]",
+		iconBoxClassName: "bg-[#ff954a] text-[#1b1b18]",
 		icon: <Palette className="h-3.5 w-3.5" aria-hidden="true" />,
 	},
 	{
 		id: "contrataciones",
 		label: "Contrataciones",
-		iconBoxClassName: "bg-[#7c3aed]/12 text-[#7c3aed]",
+		iconBoxClassName: "bg-[#c99eff] text-[#1b1b18]",
 		icon: <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />,
 	},
 	{
 		id: "crece",
 		label: "Crecé",
-		iconBoxClassName: "bg-[#0f172a]/10 text-[#1b1b18]",
+		iconBoxClassName: "bg-[#79db88] text-[#1b1b18]",
 		icon: <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />,
 	},
 ] as const;
@@ -124,7 +124,7 @@ function MiniPanelCard() {
 					<span className="text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
 						Panel de gestión
 					</span>
-					<span className="inline-flex items-center gap-1 rounded-full bg-[#e8f2ff] px-2.5 py-0.5 text-[11px] font-medium text-[#1a56d6]">
+					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[11px] font-medium text-[#0081f1]">
 						<Check className="h-3 w-3 stroke-[2.25]" aria-hidden="true" />
 						<span>Publicado</span>
 					</span>
@@ -161,7 +161,7 @@ function DomainsCard() {
 					<span className="text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
 						Dominios conectados
 					</span>
-					<span className="inline-flex items-center gap-1 rounded-full bg-[#e8f2ff] px-2.5 py-0.5 text-[11px] font-medium text-[#1a56d6]">
+					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[11px] font-medium text-[#0081f1]">
 						<ShieldCheck className="h-3 w-3" aria-hidden="true" />
 						<span>SSL activo</span>
 					</span>
@@ -187,7 +187,7 @@ function DomainsCard() {
 								</div>
 							</div>
 
-							<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e8f2ff] px-2 py-0.5 text-[11px] font-medium text-[#1a56d6]">
+							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[11px] font-medium text-[#0081f1]">
 								<Lock className="h-2.5 w-2.5" aria-hidden="true" />
 								<span>HTTPS</span>
 							</span>
@@ -285,16 +285,16 @@ export function LandingOverview() {
 		>
 			{/* Centered header */}
 			<div className="mx-auto flex max-w-[680px] flex-col items-center text-center">
-				<span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f2ff] px-3 py-1 text-[13px] font-medium text-[#1a56d6]">
-					<LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+				<span className="paage-eyebrow">
+					<LayoutGrid className="size-3.5" aria-hidden="true" />
 					<span>Resumen</span>
 				</span>
 
-				<h2 className="mt-4 text-[34px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18] sm:text-[42px] md:text-[48px]">
+				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-balance text-[#1b1b18] md:text-[48px]">
 					Todo lo que necesitás está aquí
 				</h2>
 
-				<p className="mx-auto mt-3 max-w-[520px] text-[16px] leading-[1.5] text-[#706f6c]">
+				<p className="mx-auto mt-3 max-w-[540px] text-[18px] leading-[28px] text-[#1b1b18]">
 					Diseñá tu sitio, recibí bookings y gestioná tu contenido desde un
 					solo panel.
 				</p>
@@ -317,15 +317,15 @@ export function LandingOverview() {
 								aria-controls={`overview-panel-${tab.id}`}
 								onClick={() => setActiveTab(tab.id)}
 								className={cn(
-									"inline-flex cursor-pointer touch-manipulation items-center gap-2 rounded-[10px] px-3 py-2 text-[14px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]",
+									"inline-flex cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-[10px] py-[8px] text-sm font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]",
 									isActive
-										? "bg-white text-[#1b1b18] ring-1 ring-[#d8d8d8] shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
-										: "text-[#706f6c] hover:bg-[#f1f0ed] hover:text-[#1b1b18]",
+										? "border border-[#d8d8d8] bg-white text-[#1b1b18] shadow-[0px_2px_1px_0px_rgba(0,0,0,0.05)]"
+										: "border border-transparent text-[#1b1b18] hover:bg-[#f1f0ed]",
 								)}
 							>
 								<span
 									className={cn(
-										"flex h-6 w-6 items-center justify-center rounded-[6px]",
+										"flex size-5 items-center justify-center rounded-[5px]",
 										tab.iconBoxClassName,
 									)}
 								>
@@ -362,7 +362,7 @@ export function LandingOverview() {
 					{activeCards.map((card) => (
 						<article
 							key={card.id}
-							className="group rounded-[18px] bg-white p-3 ring-1 ring-[#eeeeec] transition-[box-shadow,border-color] duration-200 hover:ring-[#d8d8d8] hover:shadow-[0_10px_28px_rgba(0,0,0,0.06)]"
+							className="group rounded-[16px] border border-[#eeeeec] bg-white p-3 transition-[box-shadow,border-color] duration-200 hover:border-[#d8d8d8] hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)]"
 						>
 							<div className="relative aspect-[554/400] overflow-hidden rounded-[12px] bg-[#f4f4f2]">
 								<img

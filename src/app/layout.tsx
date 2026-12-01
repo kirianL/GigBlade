@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, IBM_Plex_Mono, Inter, Inter_Tight } from "next/font/google";
 
 import "./globals.css";
 import RouteTransition from "@/components/route-transition";
@@ -30,6 +30,30 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "optional",
   preload: true,
+  adjustFontFallback: true,
+});
+
+const interSans = Inter({
+  variable: "--font-paage-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+const interTightHeading = Inter_Tight({
+  variable: "--font-paage-heading",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-paage-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
   adjustFontFallback: true,
 });
 
@@ -126,6 +150,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={cn(
         geistSans.variable,
         geistMono.variable,
+        interSans.variable,
+        interTightHeading.variable,
+        ibmPlexMono.variable,
         "h-full max-w-full overscroll-x-none bg-black antialiased",
       )}
     >

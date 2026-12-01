@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check } from "lucide-react";
-import AppLink from "@/components/app-link";
+import { RimButtonLink } from "../designs-here/rim-button";
 import { cn } from "@/lib/cn";
 
 const ROTATING_PHRASES = [
@@ -106,7 +106,7 @@ export function LandingHero() {
 			<div className="mx-auto max-w-[1096px]">
 				{/* Centered top content */}
 				<div className="mx-auto flex max-w-[820px] flex-col items-center text-center">
-					<div className="inline-flex items-center gap-2.5 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+					<div className="inline-flex h-9 items-center gap-2 rounded-[40px] border border-[#e7e5e1] bg-white py-1.5 pr-3 pl-2 text-sm text-[#1b1b18]">
 						<span className="flex items-center -space-x-1.5" aria-hidden="true">
 							{SHOWCASE_ARTISTS.map((artist) => (
 								<img
@@ -122,7 +122,7 @@ export function LandingHero() {
 						<span>Páginas en vivo para DJs en Costa Rica</span>
 					</div>
 
-					<h1 className="mt-6 text-[40px] leading-[1.03] font-medium tracking-[-0.035em] text-[#1b1b18] sm:text-[52px] md:text-[61px]">
+					<h1 className="paage-heading mt-6 text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[61px]">
 						<span className="block">La forma más rápida de</span>
 						<span className="relative mt-1 grid min-h-[2.12em] place-items-center sm:min-h-[1.12em]">
 							<span className="sr-only">{ROTATING_PHRASES[0]}</span>
@@ -158,18 +158,24 @@ export function LandingHero() {
 						</span>
 					</h1>
 
-					<p className="mx-auto mt-5 max-w-[520px] text-[16px] leading-[1.5] text-[#706f6c] sm:text-[17px]">
+					<p className="mx-auto mt-5 max-w-[480px] text-[18px] leading-[28px] text-[#1b1b18]">
 						Tu página oficial, bookings y panel en un solo lugar. US$ 120 para
 						dejarla lista y US$ 30 al mes.
 					</p>
 
-					<div className="mt-7">
-						<AppLink
+					<div className="mt-7 text-[16px]">
+						<RimButtonLink
 							href="/acceso"
-							className="inline-flex touch-manipulation items-center justify-center rounded-[10px] bg-[#1b1b18] px-5 py-2.5 text-[15px] font-medium text-[#fdfdfc] shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-150 hover:bg-[#2c2c28] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8] motion-reduce:active:scale-100"
+							withArrow
+							className="touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
+							style={
+								{
+									"--dh-rim-button-colour": "#1b1b18",
+								} as CSSProperties
+							}
 						>
 							Creá tu página
-						</AppLink>
+						</RimButtonLink>
 					</div>
 				</div>
 
@@ -224,7 +230,7 @@ export function LandingHero() {
 							</div>
 
 							<div className="flex items-center gap-2">
-								<span className="inline-flex items-center gap-1 rounded-full bg-[#e8f2ff] px-2.5 py-0.5 text-[12px] font-medium text-[#1a56d6]">
+								<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[12px] font-medium text-[#0081f1]">
 									<Check
 										className="h-3.5 w-3.5 stroke-[2.25]"
 										aria-hidden="true"

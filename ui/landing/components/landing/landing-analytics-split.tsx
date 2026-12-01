@@ -1,7 +1,8 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { BarChart3, CalendarCheck, Disc3, MousePointerClick } from "lucide-react";
-import AppLink from "@/components/app-link";
+import { DitherButtonLink } from "../designs-here/dither-button";
 
 type GlobeDot = {
 	cx: number;
@@ -81,26 +82,31 @@ export function LandingAnalyticsSplit() {
 		>
 			<div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 				<div className="lg:col-span-5">
-					<div className="bg-[#e8f2ff] text-[#1a56d6] rounded-full px-3 py-1 text-[13px] font-medium inline-flex items-center gap-1.5">
-						<BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+					<div className="paage-eyebrow">
+						<BarChart3 className="size-3.5" aria-hidden="true" />
 						<span>Bookings y visitas</span>
 					</div>
 
-					<h2 className="mt-4 text-[32px] sm:text-[38px] md:text-[40px] leading-[1.15] font-medium tracking-[-0.03em] text-[#1b1b18]">
+					<h2 className="paage-heading mt-4 text-[32px] leading-[1.15] font-medium tracking-[-1.2px] text-[#1b1b18] md:text-[40px]">
 						Visitas en vivo, bookings al instante
 					</h2>
 
-					<p className="mt-4 text-[16px] leading-[1.55] text-[#706f6c]">
+					<p className="mt-4 text-[18px] leading-[28px] text-[#706f6c]">
 						Mirá quién entra a tu página y recibí cada solicitud de
 						contratación directo en tu panel, junto a WhatsApp y correo.
 					</p>
 
-					<AppLink
+					<DitherButtonLink
 						href="/acceso"
-						className="mt-7 inline-flex touch-manipulation items-center justify-center bg-[#1b1b18] text-[#fdfdfc] rounded-[10px] px-5 py-2.5 text-[15px] font-medium shadow-[0_1px_2px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-[#2c2c28] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8] motion-reduce:transition-none"
+						className="mt-7 text-[14px] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
+						style={
+							{
+								"--dh-dbutton-colour": "#1b1b18",
+							} as CSSProperties
+						}
 					>
 						Empezá ahora
-					</AppLink>
+					</DitherButtonLink>
 				</div>
 
 				<div className="lg:col-span-7 relative min-h-[420px] sm:min-h-[460px] flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 sm:gap-0">
@@ -147,7 +153,7 @@ export function LandingAnalyticsSplit() {
 										cx={marker.cx}
 										cy={marker.cy}
 										r={4.2}
-										fill="#1a56d6"
+										fill="#0081f1"
 									/>
 									<circle
 										cx={marker.cx}
@@ -163,7 +169,7 @@ export function LandingAnalyticsSplit() {
 					<div className="flex flex-col gap-3 w-full max-w-[290px] sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2">
 						<div className="bg-white/95 backdrop-blur-sm rounded-[14px] p-3.5 ring-1 ring-[#e7e5e1] shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
 							<div className="flex items-center gap-2 text-[13px] font-medium text-[#1b1b18]">
-								<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e8f2ff] text-[#1a56d6]">
+								<span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] text-[#0081f1]">
 									<CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
 								</span>
 								<span>Nueva solicitud de booking</span>
@@ -180,7 +186,7 @@ export function LandingAnalyticsSplit() {
 
 						<div className="bg-white/95 backdrop-blur-sm rounded-[14px] p-3.5 ring-1 ring-[#e7e5e1] shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
 							<div className="flex items-center gap-2 text-[13px] font-medium text-[#1b1b18]">
-								<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e8f2ff] text-[#1a56d6]">
+								<span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] text-[#0081f1]">
 									<MousePointerClick
 										className="h-3.5 w-3.5"
 										aria-hidden="true"
@@ -200,7 +206,7 @@ export function LandingAnalyticsSplit() {
 
 						<div className="hidden sm:block opacity-60 bg-white/95 backdrop-blur-sm rounded-[14px] p-3.5 ring-1 ring-[#e7e5e1] shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
 							<div className="flex items-center gap-2 text-[13px] font-medium text-[#1b1b18]">
-								<span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#e8f2ff] text-[#1a56d6]">
+								<span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] text-[#0081f1]">
 									<Disc3 className="h-3.5 w-3.5" aria-hidden="true" />
 								</span>
 								<span>Set reproducido</span>
