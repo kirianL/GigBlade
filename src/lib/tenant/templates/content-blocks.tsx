@@ -160,9 +160,6 @@ export function BioSection({ site }: SiteTemplateProps) {
       className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
-          Biografía
-        </p>
         <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
           La narrativa sonora
         </h2>
@@ -202,36 +199,36 @@ export function BioSection({ site }: SiteTemplateProps) {
         {profile.city || hasContact ? (
           <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-4"}>
             <SiteReveal delay={0.12} yOffset={20}>
-              <div className="rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+              <div className="site-card rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-5 text-[var(--site-card-fg)]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-card-muted)]">
                   Press Kit
                 </p>
-                <dl className="mt-3 divide-y divide-[var(--site-card-border)]/70">
+                <dl className="mt-3 divide-y divide-[var(--site-card-border)]">
                   {profile.city ? (
                     <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0">
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
                         Base
                       </dt>
-                      <dd className="text-right text-sm font-medium text-[var(--site-fg)]">
+                      <dd className="text-right text-sm font-medium text-[var(--site-card-fg)]">
                         {profile.city}
                       </dd>
                     </div>
                   ) : null}
                   <div className="flex items-baseline justify-between gap-4 py-2.5">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
                       Agenda
                     </dt>
-                    <dd className="text-right text-sm font-medium text-[var(--site-fg)] tabular-nums">
+                    <dd className="text-right text-sm font-medium text-[var(--site-card-fg)] tabular-nums">
                       {eventsCount > 0
                         ? `${eventsCount} ${eventsCount === 1 ? "fecha activa" : "fechas activas"}`
                         : "Fechas abiertas"}
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-muted)]">
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
                       Formato
                     </dt>
-                    <dd className="text-right text-sm font-medium text-[var(--site-fg)]">
+                    <dd className="text-right text-sm font-medium text-[var(--site-card-fg)]">
                       Club / Festival / Privado
                     </dd>
                   </div>
@@ -239,7 +236,7 @@ export function BioSection({ site }: SiteTemplateProps) {
                 {hasContact ? (
                   <a
                     href="#contacto"
-                    className="pressable site-chip mt-4 inline-flex w-full min-h-10 items-center justify-between rounded-xl border border-[var(--site-card-border)] bg-[var(--site-surface)] px-3.5 text-xs font-medium text-[var(--site-fg)]"
+                    className="pressable mt-4 inline-flex w-full min-h-10 items-center justify-between rounded-xl border border-[var(--site-card-border)] bg-[var(--site-card-hover)] px-3.5 text-xs font-medium text-[var(--site-card-fg)] transition-colors hover:border-[color-mix(in_srgb,var(--site-card-fg)_25%,transparent)]"
                   >
                     <span>Solicitar rider o cotización</span>
                     <span aria-hidden="true">↗</span>
@@ -275,9 +272,6 @@ export function AgendaSection({ site }: SiteTemplateProps) {
       <SiteReveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
-              En vivo
-            </p>
             <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Próximas Fechas
             </h2>

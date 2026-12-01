@@ -10,7 +10,6 @@ export type SiteBrandCssVars = {
   "--site-muted": string;
   "--site-accent": string;
   "--site-card-border": string;
-  "--site-card-hover": string;
 };
 
 function parseRgb(hex: string): [number, number, number] {
@@ -64,10 +63,7 @@ export function brandColorCssVars(hex: string): SiteBrandCssVars {
     "--site-muted": light ? "rgba(0, 0, 0, 0.7)" : "rgba(255, 255, 255, 0.7)",
     "--site-accent": fg,
     "--site-card-border": light
-      ? "rgba(0, 0, 0, 0.2)"
-      : "rgba(255, 255, 255, 0.15)",
-    "--site-card-hover": light
-      ? "rgba(0, 0, 0, 0.1)"
-      : "rgba(255, 255, 255, 0.05)",
+      ? "rgba(0, 0, 0, 0.16)"
+      : "rgba(255, 255, 255, 0.14)",
   };
 }

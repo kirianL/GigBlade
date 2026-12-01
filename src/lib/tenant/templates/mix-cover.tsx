@@ -41,7 +41,7 @@ export function MixCover({ mix, fallbackSrc }: MixCoverProps) {
           setResolved({ url: mix.url, src: fallbackSrc });
         }
       }}
-      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+      className="absolute inset-0 h-full w-full object-cover"
     />
   );
 }

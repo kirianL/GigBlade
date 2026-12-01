@@ -99,9 +99,6 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
       <SiteReveal>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
-              Plataformas
-            </p>
             <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Redes & Música
             </h2>
@@ -133,7 +130,7 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
                   target="_blank"
                   rel="noreferrer"
                   data-link={key}
-                  className="pressable site-card flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-4 text-[var(--site-fg)] sm:w-auto"
+                  className="pressable site-card flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-4 text-[var(--site-card-fg)] sm:w-auto"
                 >
                   {platform.icon("h-5 w-5")}
                   <span className="text-sm font-medium">{platform.label}</span>
@@ -156,24 +153,24 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
                   target="_blank"
                   rel="noreferrer"
                   data-link={key}
-                  className="pressable site-card group flex items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-4 text-[var(--site-fg)]"
+                  className="pressable site-card group flex items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-4 text-[var(--site-card-fg)]"
                 >
                   <div className="flex min-w-0 items-center gap-3.5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--site-card-border)] bg-[var(--site-surface)] text-[var(--site-fg)] transition-transform duration-200 group-hover:scale-105">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--site-card-border)] bg-[var(--site-card-hover)] text-[var(--site-card-fg)] transition-transform duration-200 group-hover:scale-105">
                       {platform.icon("h-5 w-5")}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold tracking-tight text-[var(--site-fg)]">
+                      <h3 className="truncate text-base font-semibold tracking-tight text-[var(--site-card-fg)]">
                         {platform.label}
                       </h3>
-                      <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[var(--site-muted)]">
+                      <p className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-wider text-[var(--site-card-muted)]">
                         {platform.action}
                       </p>
                     </div>
                   </div>
                   <span
                     aria-hidden="true"
-                    className="shrink-0 font-mono text-xs text-[var(--site-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--site-fg)]"
+                    className="shrink-0 font-mono text-xs text-[var(--site-card-muted)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--site-card-fg)]"
                   >
                     ↗
                   </span>

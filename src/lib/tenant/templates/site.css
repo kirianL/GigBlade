@@ -41,20 +41,22 @@
 /* PISTA — Light / Editorial */
 [data-appearance="light"] {
   --site-bg: #f9f9f8;
-  --site-fg: #141413;
+  --site-fg: #1b1b18;
   --site-muted: #5c5b58;
-  --site-card-bg: rgba(255, 255, 255, 0.72);
-  --site-card-border: rgba(20, 20, 19, 0.10);
-  --site-card-hover: rgba(20, 20, 19, 0.04);
-  --site-accent: #141413;
-  --site-surface: #f1f0ed;
+  --site-card-bg: #ffffff;
+  --site-card-fg: #1b1b18;
+  --site-card-muted: #666560;
+  --site-card-border: #e7e5e1;
+  --site-card-hover: #f4f4f1;
+  --site-accent: #1b1b18;
+  --site-surface: #ffffff;
   --site-nav-bg: #f9f9f8;
   --site-badge-bg: transparent;
-  --site-badge-border: rgba(20, 20, 19, 0.9);
+  --site-badge-border: rgba(27, 27, 24, 0.9);
   --site-ticket-bg: #ffffff;
-  --site-ticket-fg: #141413;
+  --site-ticket-fg: #1b1b18;
   --site-ticket-muted: #666560;
-  --site-ticket-border: rgba(20, 20, 19, 0.09);
+  --site-ticket-border: #e7e5e1;
 }
 
 /* FESTIVAL — Dark / Editorial Midnight */
@@ -62,18 +64,20 @@
   --site-bg: #070709;
   --site-fg: #f5f5f7;
   --site-muted: #a1a1a8;
-  --site-card-bg: rgba(255, 255, 255, 0.03);
-  --site-card-border: rgba(255, 255, 255, 0.12);
-  --site-card-hover: rgba(255, 255, 255, 0.06);
+  --site-card-bg: #141418;
+  --site-card-fg: #f5f5f7;
+  --site-card-muted: #9c9ca5;
+  --site-card-border: rgba(255, 255, 255, 0.11);
+  --site-card-hover: #1b1b21;
   --site-accent: #f5f5f7;
-  --site-surface: #111114;
+  --site-surface: #141418;
   --site-nav-bg: #070709;
   --site-badge-bg: transparent;
   --site-badge-border: rgba(255, 255, 255, 0.9);
   --site-ticket-bg: #141418;
   --site-ticket-fg: #f5f5f7;
   --site-ticket-muted: #9c9ca5;
-  --site-ticket-border: rgba(255, 255, 255, 0.12);
+  --site-ticket-border: rgba(255, 255, 255, 0.11);
 }
 
 /* AFTER — Party / Editorial Club */
@@ -81,51 +85,54 @@
   --site-bg: #e52b20;
   --site-fg: #0d0d0c;
   --site-muted: rgba(13, 13, 12, 0.72);
-  --site-card-bg: rgba(255, 255, 255, 0.12);
-  --site-card-border: rgba(13, 13, 12, 0.16);
-  --site-card-hover: rgba(13, 13, 12, 0.08);
+  --site-card-bg: #ffffff;
+  --site-card-fg: #1b1b18;
+  --site-card-muted: #666560;
+  --site-card-border: rgba(27, 27, 24, 0.09);
+  --site-card-hover: #f5f5f3;
   --site-accent: #0d0d0c;
-  --site-surface: #d4261c;
+  --site-surface: #ffffff;
   --site-nav-bg: #e52b20;
   --site-badge-bg: transparent;
   --site-badge-border: rgba(13, 13, 12, 0.9);
-  --site-ticket-bg: #fffaf8;
-  --site-ticket-fg: #141413;
-  --site-ticket-muted: #665957;
-  --site-ticket-border: rgba(13, 13, 12, 0.10);
+  --site-ticket-bg: #ffffff;
+  --site-ticket-fg: #1b1b18;
+  --site-ticket-muted: #666560;
+  --site-ticket-border: rgba(27, 27, 24, 0.09);
 }
 
 [data-tenant-site][data-pattern="dots"] {
   --site-pattern: radial-gradient(
     circle,
-    color-mix(in srgb, var(--site-fg) 9%, transparent) 1px,
+    color-mix(in srgb, var(--site-fg) 6%, transparent) 1px,
     transparent 1.1px
   );
-  --site-pattern-size: 20px 20px;
+  --site-pattern-size: 22px 22px;
 }
 
 [data-tenant-site][data-pattern="grid"] {
   --site-pattern:
-    linear-gradient(color-mix(in srgb, var(--site-fg) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--site-fg) 6%, transparent) 1px, transparent 1px);
-  --site-pattern-size: 36px 36px, 36px 36px;
+    linear-gradient(color-mix(in srgb, var(--site-fg) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--site-fg) 4%, transparent) 1px, transparent 1px);
+  --site-pattern-size: 40px 40px, 40px 40px;
 }
 
 [data-tenant-site][data-pattern="diagonal"] {
-  --site-pattern: repeating-linear-gradient(
-    -32deg,
-    transparent 0 15px,
-    color-mix(in srgb, var(--site-fg) 6%, transparent) 15px 16px
+  --site-pattern: radial-gradient(
+    ellipse 85% 48% at 50% 0%,
+    rgba(255, 255, 255, 0.12),
+    transparent 72%
   );
+  --site-pattern-size: 100% 100%;
 }
 
 [data-tenant-site][data-pattern="grain"] {
   --site-pattern: radial-gradient(
     circle,
-    color-mix(in srgb, var(--site-fg) 10%, transparent) 0.55px,
+    color-mix(in srgb, var(--site-fg) 6%, transparent) 0.55px,
     transparent 0.65px
   );
-  --site-pattern-size: 6px 6px;
+  --site-pattern-size: 8px 8px;
 }
 
 [data-tenant-site] {
@@ -315,6 +322,9 @@ html.lenis body {
 
 /* Press + hover (color/border included so Tailwind transition-* is not overridden) */
 .pressable {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
   transition:
     transform 160ms var(--ease-out),
     opacity 160ms var(--ease-out),
@@ -350,6 +360,19 @@ html.lenis body {
 .site-ticket-bottom-notch-mask {
   -webkit-mask-image: radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
   mask-image: radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
+}
+
+@media (min-width: 640px) {
+  .site-mini-pass-mask {
+    -webkit-mask-image:
+      radial-gradient(circle 9px at calc(100% - 128px) 0, transparent 8.5px, #000 9.5px),
+      radial-gradient(circle 9px at calc(100% - 128px) 100%, transparent 8.5px, #000 9.5px);
+    mask-image:
+      radial-gradient(circle 9px at calc(100% - 128px) 0, transparent 8.5px, #000 9.5px),
+      radial-gradient(circle 9px at calc(100% - 128px) 100%, transparent 8.5px, #000 9.5px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
 }
 
 .site-ticket-card {
@@ -465,11 +488,9 @@ html.lenis body {
 .site-header.is-overlay .site-chip,
 .site-header.is-overlay .site-icon {
   color: #ffffff;
-  background-color: rgba(0, 0, 0, 0.42);
-  border-color: rgba(255, 255, 255, 0.48);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: #141418;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
 }
 
 .site-header.is-overlay .site-wordmark:focus-visible,
@@ -521,6 +542,12 @@ html.lenis body {
     border-color 220ms var(--ease-out),
     box-shadow 220ms var(--ease-out),
     filter 220ms var(--ease-out);
+}
+
+.site-card {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px -14px rgba(0, 0, 0, 0.14);
 }
 
 .site-gallery-photo {
@@ -651,9 +678,12 @@ html.lenis body {
   }
 
   .site-card:hover:not(:active) {
-    border-color: color-mix(in srgb, var(--site-fg) 45%, transparent);
-    background-color: var(--site-surface);
+    border-color: color-mix(in srgb, var(--site-card-fg) 22%, transparent);
+    background-color: var(--site-card-hover);
     transform: translateY(-2px);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.05),
+      0 12px 28px -12px rgba(0, 0, 0, 0.18);
   }
 
   .site-menu-item:hover {
@@ -662,13 +692,8 @@ html.lenis body {
   }
 
   .site-agenda-row:hover {
-    background-color: color-mix(in srgb, var(--site-surface) 70%, transparent);
+    background-color: var(--site-card-hover);
   }
-
-  .group:hover .site-gallery-photo {
-    transform: scale(1.04);
-  }
-
 }
 
 /* Hide scrollbar for gallery and clean scrollers */

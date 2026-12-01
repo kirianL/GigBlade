@@ -109,9 +109,6 @@ export function GallerySection({ site }: SiteTemplateProps) {
         {/* Gallery Header with Navigation Controls and Index */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
-              Galería
-            </p>
             <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Momentos & Cabina
             </h2>
@@ -132,7 +129,7 @@ export function GallerySection({ site }: SiteTemplateProps) {
                 onClick={() => scrollByAmount("left")}
                 disabled={!canScrollLeft}
                 aria-label="Foto anterior"
-                className="pressable site-icon w-9 h-9 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-fg)] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--site-fg)] disabled:hover:border-[var(--site-card-border)]"
+                className="pressable site-icon w-9 h-9 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-card-fg)] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -143,7 +140,7 @@ export function GallerySection({ site }: SiteTemplateProps) {
                 onClick={() => scrollByAmount("right")}
                 disabled={!canScrollRight}
                 aria-label="Foto siguiente"
-                className="pressable site-icon w-9 h-9 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-fg)] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--site-fg)] disabled:hover:border-[var(--site-card-border)]"
+                className="pressable site-icon w-9 h-9 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-card-fg)] flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -180,7 +177,7 @@ export function GallerySection({ site }: SiteTemplateProps) {
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-white/90 tabular-nums backdrop-blur-md"
+                className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/80 px-2.5 py-0.5 font-mono text-[10px] tracking-widest text-white tabular-nums"
               >
                 {String(index + 1).padStart(2, "0")}
               </span>

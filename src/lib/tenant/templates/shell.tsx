@@ -91,10 +91,10 @@ export function SiteShell({ site, children }: SiteShellProps) {
 
         {/* Floating Translucent Header */}
         <header
-          className={`site-header fixed top-0 left-0 right-0 z-50 py-4 transition-[background-color,backdrop-filter] duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`site-header fixed top-0 left-0 right-0 z-50 py-4 transition-[background-color,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             scrolled || mobileMenuOpen
-              ? "is-solid bg-[var(--site-nav-bg)]/95 backdrop-blur-md"
-              : "is-overlay bg-gradient-to-b from-black/55 via-black/20 to-transparent"
+              ? "is-solid bg-[var(--site-nav-bg)] border-b border-[var(--site-card-border)]"
+              : "is-overlay bg-gradient-to-b from-black/45 via-black/15 to-transparent"
           }`}
         >
           <div className="max-w-6xl mx-auto px-5 sm:px-8 md:px-12 flex items-center justify-between">
@@ -120,7 +120,7 @@ export function SiteShell({ site, children }: SiteShellProps) {
               {hasContact ? (
                 <a
                   href="#contacto"
-                  className="pressable site-chip px-4 py-2 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
+                  className="pressable site-chip px-4 py-2 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-xs font-mono uppercase tracking-wider text-[var(--site-card-fg)]"
                 >
                   Contacto
                 </a>
@@ -133,7 +133,7 @@ export function SiteShell({ site, children }: SiteShellProps) {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={mobileMenuOpen}
-              className="pressable site-icon md:hidden w-10 h-10 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] flex items-center justify-center text-[var(--site-fg)] relative z-10"
+              className="pressable site-icon md:hidden w-10 h-10 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] flex items-center justify-center text-[var(--site-card-fg)] relative z-10"
             >
               {mobileMenuOpen ? (
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

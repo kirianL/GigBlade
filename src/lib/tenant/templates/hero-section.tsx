@@ -158,7 +158,7 @@ function HeroActions({ site }: SiteTemplateProps) {
                   rel="noreferrer"
                   aria-label={platform.label}
                   data-link={key}
-                  className="pressable site-icon inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-fg)] backdrop-blur-md"
+                  className="pressable site-icon inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-[var(--site-card-fg)]"
                 >
                   {platform.icon("w-[18px] h-[18px]")}
                 </a>

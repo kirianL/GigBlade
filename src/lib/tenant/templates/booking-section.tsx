@@ -32,10 +32,7 @@ export function ContactoSection({ site }: SiteTemplateProps) {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
         <SiteReveal className="lg:col-span-5 flex flex-col gap-6">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--site-muted)]">
-              Contrataciones
-            </span>
-            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] uppercase leading-[0.98] tracking-tight text-[var(--site-fg)] mt-3">
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] uppercase leading-[0.98] tracking-tight text-[var(--site-fg)]">
               Booking
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--site-muted)] sm:text-base">
@@ -78,17 +75,17 @@ export function ContactoSection({ site }: SiteTemplateProps) {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Abrir WhatsApp al ${phone}`}
-                      className="pressable site-card flex min-h-[4rem] items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-3.5 text-[var(--site-fg)]"
+                      className="pressable site-card flex min-h-[4rem] items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-3.5 text-[var(--site-card-fg)]"
                     >
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-mono uppercase tracking-widest text-[var(--site-muted)]">
+                        <span className="block text-[10px] font-mono uppercase tracking-widest text-[var(--site-card-muted)]">
                           WhatsApp
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-medium sm:text-sm">
                           {phone}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-[var(--site-muted)]">
+                      <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-[var(--site-card-muted)]">
                         Chat <span aria-hidden="true">↗</span>
                       </span>
                     </a>
@@ -100,17 +97,17 @@ export function ContactoSection({ site }: SiteTemplateProps) {
                       href={instagram}
                       target="_blank"
                       rel="noreferrer"
-                      className="pressable site-card flex min-h-[4rem] items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-3.5 text-[var(--site-fg)]"
+                      className="pressable site-card flex min-h-[4rem] items-center justify-between gap-4 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-3.5 text-[var(--site-card-fg)]"
                     >
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-mono uppercase tracking-widest text-[var(--site-muted)]">
+                        <span className="block text-[10px] font-mono uppercase tracking-widest text-[var(--site-card-muted)]">
                           Instagram
                         </span>
                         <span className="mt-0.5 block truncate text-xs font-medium sm:text-sm">
                           {handle ?? "Enviar DM"}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-[var(--site-muted)]">
+                      <span className="shrink-0 text-[10px] font-mono uppercase tracking-widest text-[var(--site-card-muted)]">
                         Abrir <span aria-hidden="true">↗</span>
                       </span>
                     </a>
