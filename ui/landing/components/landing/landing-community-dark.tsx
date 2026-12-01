@@ -1,0 +1,144 @@
+"use client";
+
+import { ArrowUpRight, Radio } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+type LiveSiteCard = {
+	id: string;
+	title: string;
+	initials: string;
+	domain: string;
+	href: string;
+	img: string;
+	alt: string;
+	objectPositionClass: string;
+};
+
+const LIVE_SITE_CARDS: readonly LiveSiteCard[] = [
+	{
+		id: "hndrxx-mobile",
+		title: "Hndrxx",
+		initials: "HX",
+		domain: "itshndrxx.com",
+		href: "https://itshndrxx.com",
+		img: "/images/showcase/hndrxx-mobile.webp",
+		alt: "Página móvil de Hndrxx en producción",
+		objectPositionClass: "object-top",
+	},
+	{
+		id: "nico-mobile",
+		title: "Nico Rivas",
+		initials: "NR",
+		domain: "cr.kirian.dev",
+		href: "https://cr.kirian.dev",
+		img: "/images/showcase/nico-mobile.webp",
+		alt: "Página móvil de Nico Rivas en producción",
+		objectPositionClass: "object-top",
+	},
+	{
+		id: "kirian-desktop",
+		title: "Kirian",
+		initials: "KR",
+		domain: "dj.kirian.dev",
+		href: "https://dj.kirian.dev",
+		img: "/images/showcase/kirian-desktop.webp",
+		alt: "Página oficial de Kirian en producción",
+		objectPositionClass: "object-[12%_top]",
+	},
+	{
+		id: "hndrxx-sets",
+		title: "Hndrxx / Sets",
+		initials: "HX",
+		domain: "itshndrxx.com/#sets",
+		href: "https://itshndrxx.com/#sets",
+		img: "/images/showcase/hndrxx-sets.webp",
+		alt: "Sección de sets de Hndrxx en producción",
+		objectPositionClass: "object-[14%_top]",
+	},
+	{
+		id: "hndrxx-bookings",
+		title: "Hndrxx / Bookings",
+		initials: "HX",
+		domain: "itshndrxx.com/#contacto",
+		href: "https://itshndrxx.com/#contacto",
+		img: "/images/showcase/hndrxx-bookings.webp",
+		alt: "Sección de bookings de Hndrxx en producción",
+		objectPositionClass: "object-[18%_top]",
+	},
+] as const;
+
+export function LandingCommunityDark() {
+	return (
+		<section
+			id="djs"
+			className="w-full bg-[#0f0f0f] text-white py-24 md:py-28 overflow-hidden scroll-mt-16"
+		>
+			<div className="px-5 text-center">
+				<div className="bg-[#1a56d6]/20 text-[#7ebaff] ring-1 ring-[#5ba8ff]/25 rounded-full px-3.5 py-1 text-[13px] font-medium inline-flex items-center gap-1.5">
+					<Radio className="h-3.5 w-3.5" aria-hidden="true" />
+					<span>En vivo</span>
+				</div>
+
+				<h2 className="mt-4 text-[34px] sm:text-[42px] md:text-[48px] leading-[1.08] font-medium tracking-[-0.03em] text-white">
+					Páginas reales en producción
+				</h2>
+
+				<p className="mt-3 max-w-[500px] mx-auto text-[16px] leading-[1.55] text-white/65">
+					Explorá sitios reales creados con GigBlades y mirá cómo luce cada
+					tema en vivo.
+				</p>
+			</div>
+
+			<div className="mt-12 flex gap-5 overflow-x-auto pb-4 px-5 sm:px-8 max-w-[1360px] mx-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+				{LIVE_SITE_CARDS.map((card) => (
+					<a
+						key={card.id}
+						href={card.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="relative shrink-0 w-[268px] sm:w-[280px] h-[396px] rounded-[18px] overflow-hidden ring-1 ring-white/10 group snap-start bg-[#171717] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5ba8ff]"
+					>
+						<img
+							src={card.img}
+							alt={card.alt}
+							loading="lazy"
+							decoding="async"
+							className={cn(
+								"h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+								card.objectPositionClass,
+							)}
+						/>
+
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
+						/>
+
+						<div className="absolute inset-x-0 bottom-0 p-4 flex items-center justify-between gap-3">
+							<div className="flex min-w-0 items-center gap-3">
+								<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm ring-1 ring-white/20 text-[12px] font-medium text-white">
+									{card.initials}
+								</span>
+								<div className="min-w-0">
+									<div className="truncate text-[15px] font-medium text-white leading-tight">
+										{card.title}
+									</div>
+									<div className="truncate text-[12px] text-white/70 mt-0.5">
+										{card.domain}
+									</div>
+								</div>
+							</div>
+
+							<ArrowUpRight
+								className="h-4 w-4 shrink-0 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+								aria-hidden="true"
+							/>
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+	);
+}
+
+export default LandingCommunityDark;

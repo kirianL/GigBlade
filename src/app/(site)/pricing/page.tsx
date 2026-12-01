@@ -14,13 +14,6 @@ export default function PricingPage() {
 		<>
 			<JsonLd data={[organizationSchema(), websiteSchema(), faqPageSchema()]} />
 			<PricingSections />
-			<div className="mt-10.5 hidden w-full flex-col gap-2.5 md:flex">
-				<div className="w-full border-t border-[#292929]" />
-				<div className="w-full border-t border-[#292929]" />
-				<div className="w-full border-t border-[#292929]" />
-				<div className="w-full border-t border-[#292929]" />
-				<div className="w-full border-t border-[#292929]" />
-			</div>
 		</>
 	);
 }

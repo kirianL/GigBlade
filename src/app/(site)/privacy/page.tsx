@@ -14,47 +14,40 @@ export const metadata = pageSeo({
 
 export default function PrivacyPolicy() {
 	return (
-		<>
-			<div className="flex w-full flex-col border-b border-[#292929]">
-				<div className="flex w-full border-b border-[#292929]">
-					<div className="hidden w-1/8 border-r border-[#292929] bg-[#0F0F0F] md:block lg:w-1/6" />
-					<div className="flex-1 bg-[#0F0F0F] px-4 py-10 sm:px-8 md:py-16">
-						<h1 className="font-sans text-[40px] tracking-[-2%] text-white uppercase">
-							Privacy Policy
-						</h1>
-					</div>
-					<div className="hidden w-1/8 border-l border-[#292929] bg-[#0F0F0F] md:block lg:w-1/6" />
-				</div>
+		<div className="min-h-dvh w-full bg-[#f9f9f8] text-[#1b1b18]">
+			<article className="mx-auto w-full max-w-[820px] px-5 pt-28 pb-20 sm:px-6">
+				<p className="text-[12px] font-semibold tracking-[0.14em] text-[#1a56d6] uppercase">
+					Legal
+				</p>
+				<h1 className="mt-3 text-[34px] leading-[1.03] font-semibold tracking-[-0.04em] text-[#1b1b18] sm:text-[44px]">
+					Privacy Policy
+				</h1>
+				<p className="mt-3 text-[14px] leading-[1.6] text-[#706f6c]">
+					GigBlades, Effective Date: {PRIVACY_EFFECTIVE_DATE}
+				</p>
 
-				<div className="flex w-full">
-					<div className="hidden w-1/8 border-r border-[#292929] md:block lg:w-1/6" />
-					<div className="flex-1 px-4 py-12 pb-32 font-sans text-[16px] leading-[1.6] font-light tracking-[-2%] text-white sm:px-8 md:py-16">
-						<p className="mb-10">
-							GigBlades
-							<br />
-							Effective Date: {PRIVACY_EFFECTIVE_DATE}
-						</p>
+				<div className="mt-8 h-px w-full bg-[#e7e5e1]" aria-hidden="true" />
 
-						{privacyPolicySections.map((section) => (
-							<div key={section.title}>
-								<h3 className="mt-8 mb-2 text-[24px] leading-[30px] font-normal tracking-[-2%] text-white">
-									{section.title}
-								</h3>
-								<p
-									className={cn(
-										"mb-6 text-[16px] leading-[20px] font-light tracking-[-2%] md:leading-[24px]",
-										section.isUppercase && "uppercase",
-									)}
-								>
-									{section.content}
-								</p>
-							</div>
-						))}
-					</div>
-					<div className="hidden w-1/8 border-l border-[#292929] md:block lg:w-1/6" />
+				<div className="mt-8 flex flex-col gap-8">
+					{privacyPolicySections.map((section) => (
+						<section key={section.title}>
+							<h2 className="text-[19px] leading-[1.3] font-semibold tracking-[-0.02em] text-[#1b1b18]">
+								{section.title}
+							</h2>
+							<p
+								className={cn(
+									"mt-2.5 text-[15px] leading-[1.7] text-[#52524e]",
+									section.isUppercase &&
+										"tracking-[0.01em] uppercase",
+								)}
+							>
+								{section.content}
+							</p>
+						</section>
+					))}
 				</div>
-			</div>
+			</article>
 			<Footer />
-		</>
+		</div>
 	);
 }

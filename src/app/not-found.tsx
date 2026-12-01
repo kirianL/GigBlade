@@ -1,106 +1,34 @@
 "use client";
-import { motion } from "motion/react";
-import Image from "next/image";
-import { IconArrowRightSmall } from "@/app/constant";
+
+import { ArrowRight } from "lucide-react";
 import AppLink from "@/components/app-link";
 import AppScroll from "@/components/app-scroll";
 import SiteFrame from "@/components/site-frame";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 
 export default function NotFound() {
 	return (
 		<>
 			<AppScroll />
 			<SiteFrame>
-				<div className="relative flex min-h-[calc(100vh-100px)] w-full flex-1 flex-col items-center justify-center">
-					<div className="absolute inset-0 z-0 h-full w-full overflow-hidden">
-						<motion.div
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							transition={{ duration: 1, ease: "easeOut" }}
-							className="absolute inset-0 h-full w-full"
-						>
-							<Image
-								src="/images/404.svg"
-								alt="404 Background City Base"
-								fill
-								sizes="100vw"
-								className="object-cover object-center"
-								priority
-							/>
-						</motion.div>
+				<div className="flex min-h-[calc(100dvh-56px)] w-full flex-col items-center justify-center px-5 py-24 text-center sm:px-6">
+					<GigbladeMark size={48} className="rounded-[12px]" />
 
-						<motion.div
-							initial={{ opacity: 0, display: "none" }}
-							animate={{
-								opacity: [0, 1, 0.8, 1, 0.6, 0],
-								display: ["block", "block", "block", "block", "block", "none"],
-								x: [0, -15, 20, -10, 15, 0],
-								y: [0, 8, -15, 5, -5, 0],
-								filter: [
-									"brightness(3) contrast(200%) hue-rotate(90deg)",
-									"brightness(2) contrast(300%) invert(30%)",
-									"brightness(1.5) contrast(150%) hue-rotate(-45deg)",
-									"brightness(3) contrast(200%) hue-rotate(180deg)",
-									"brightness(2) contrast(150%)",
-									"brightness(1)",
-								],
-								clipPath: [
-									"inset(10% 0% 60% 0%)",
-									"inset(20% 0% 30% 0%)",
-									"inset(80% 0% 5% 0%)",
-									"inset(40% 0% 40% 0%)",
-									"inset(5% 0% 80% 0%)",
-									"inset(0% 0% 0% 0%)",
-								],
-							}}
-							transition={{
-								duration: 0.45,
-								ease: "easeInOut",
-								delay: 0.1,
-								times: [0, 0.2, 0.6, 0.75, 0.9, 1],
-							}}
-							className="pointer-events-none absolute inset-0 z-10 h-full w-full mix-blend-screen"
-						>
-							<Image
-								src="/images/404.svg"
-								alt="404 Background City Glitch"
-								fill
-								sizes="100vw"
-								className="scale-105 object-cover object-center"
-								priority
-							/>
-						</motion.div>
-					</div>
+					<h1 className="mt-8 text-[32px] leading-[1.05] font-semibold tracking-[-0.04em] text-[#1b1b18] sm:text-[44px]">
+						Página no encontrada
+					</h1>
 
-					<div className="relative z-10 mt-[-40px] flex w-full flex-col items-center justify-center px-4 text-center">
-						<Image
-							src="/images/autumn-notfound.svg"
-							alt="GigBlades Logo"
-							width={64}
-							height={64}
-							sizes="64px"
-							className="mb-6 h-[56px] w-[56px] md:h-[64px] md:w-[64px]"
-						/>
+					<p className="mt-3 max-w-[380px] text-[15px] leading-[1.6] text-[#706f6c] text-pretty sm:text-[16px]">
+						La página que buscás no existe o se movió.
+					</p>
 
-						<h1 className="mb-3 font-sans text-[48px] leading-[1.1] font-normal tracking-[-3%] text-white md:text-[64px]">
-							Página no encontrada
-						</h1>
-
-						<p className="mb-8 text-center text-[15px] font-light tracking-[-1%] text-[#FFFFFF99] md:text-[18px]">
-							La página que buscás no existe o se movió.
-						</p>
-
-						<AppLink href="/">
-							<button className="group relative flex h-[48px] w-[200px] items-stretch justify-between border border-brand bg-brand transition-colors duration-300 hover:bg-brand-hover md:h-[54px] md:w-[210px]">
-								<span className="flex items-center pl-6 font-sans text-[14px] tracking-[-1%] text-white md:text-[15px]">
-									Volver al inicio
-								</span>
-								<div className="m-1 flex w-[36px] shrink-0 items-center justify-center bg-white text-brand transition-colors duration-300 md:m-1.5 md:w-[40px]">
-									<IconArrowRightSmall className="h-4 w-4" />
-								</div>
-							</button>
-						</AppLink>
-					</div>
+					<AppLink
+						href="/"
+						className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#1b1b18] px-5 text-[14px] font-medium text-[#fdfdfc] shadow-[0_1px_2px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-200 ease-out motion-reduce:transition-none hover:bg-[#2c2c28] active:scale-[0.98]"
+					>
+						Volver al inicio
+						<ArrowRight className="h-4 w-4" aria-hidden="true" />
+					</AppLink>
 				</div>
 			</SiteFrame>
 		</>

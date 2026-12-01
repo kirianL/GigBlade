@@ -1,174 +1,113 @@
 "use client";
-import { motion } from "motion/react";
+
+import { ArrowRight, Check } from "lucide-react";
 import AppLink from "./app-link";
-import { IconArrowRightSmall, IconTick } from "@/app/constant";
-import { cn } from "@/lib/utils";
-import SlotLabel from "./slot-label";
 
 type PlanFeature = { label: string; note?: string };
 
-type Plan = {
-	name: string;
-	price: string;
-	description: string;
-	features: PlanFeature[];
-	buttonText: string;
-	href: string;
-};
-
-const plans: Plan[] = [
+const FEATURES: PlanFeature[] = [
+	{ label: "Página móvil con tu bio, fotos, agenda y sets" },
 	{
-		name: "PLAN",
-		price: "30",
-		description:
-			"US$ 120 para dejar tu página lista. Después US$ 30 al mes por hosting, seguridad y tu página. El dominio lo comprás vos.",
-		features: [
-			{ label: "Página personalizable" },
-			{ label: "Tres temas: claro, oscuro y party" },
-			{ label: "Bio, fotos, agenda y sets" },
-			{ label: "Bookings" },
-			{
-				label: "Redes",
-				note: "Instagram, TikTok, YouTube, Facebook, X, SoundCloud y Spotify",
-			},
-			{ label: "Panel para editar tu contenido" },
-			{ label: "Hosting y seguridad" },
-			{ label: "Tus datos van separados de los de otros DJs" },
-			{
-				label: "Para dejar tu página lista",
-				note: "US$ 120, una sola vez",
-			},
-			{
-				label: "Dominio",
-				note: "lo comprás vos, no va incluido",
-			},
-		],
-		buttonText: "Empezá ahora",
-		href: "/acceso",
+		label: "Tres temas",
+		note: "claro, oscuro y party",
+	},
+	{
+		label: "Bookings",
+		note: "correo, teléfono y enlace de WhatsApp",
+	},
+	{
+		label: "Tus redes en un solo lugar",
+		note: "Instagram, TikTok, YouTube, Facebook, X, SoundCloud y Spotify",
+	},
+	{ label: "Panel para editar tu contenido" },
+	{
+		label: "Hosting, SSL y seguridad",
+		note: "van incluidos en la mensualidad de US$ 30",
+	},
+	{ label: "Tus datos van separados de los de otros DJs" },
+	{
+		label: "Dominio",
+		note: "lo comprás vos, aparte",
 	},
 ];
 
 export default function Pricing() {
 	return (
-		<>
-			<section id="pricing" className="bg-[#000000] w-full scroll-mt-16">
-				<div className="flex flex-col px-4 sm:px-8 py-12 md:py-16 xl:px-22.75">
-					<div className="text-white flex flex-col gap-6 lg:gap-0">
-						<div className="mx-auto w-full max-w-2xl px-4 lg:px-8 pt-10 lg:pt-8 pb-16 lg:pb-18 text-center">
-							<h1 className="text-[30px] leading-[32px] md:leading-[40px] md:text-3xl lg:text-[40px] tracking-[-4%] text-white font-normal font-sans">
-								Un solo plan.
-							</h1>
-							<p className="mt-4 md:mt-5 text-[#FFFFFF99] text-pretty font-light leading-[18px] tracking-[-2%] md:font-extralight text-[16px] md:leading-[1.6]">
-								US$ 120 para dejar tu página lista. Después US$ 30 al mes
-								cubre hosting, seguridad y tu página. El dominio lo comprás
-								vos, aparte.
-							</p>
-						</div>
+		<section
+			id="pricing"
+			className="w-full scroll-mt-20 bg-[#f9f9f8] px-5 pt-28 pb-16 sm:px-6"
+		>
+			<div className="mx-auto flex w-full max-w-[1128px] flex-col items-center">
+				<p className="text-[12px] font-semibold tracking-[0.14em] text-[#1a56d6] uppercase">
+					Precios
+				</p>
 
-						{/* Pricing Columns */}
-						<div className="relative z-60 mx-auto grid w-full max-w-xl grid-cols-1">
-							{plans.map((plan) => {
-								const isHighlighted = plan.name === "PLAN";
-								const price = plan.price;
-								const opensExternally = plan.href.startsWith("http");
+				<h1 className="mt-3 text-center text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-[#1b1b18] sm:text-[52px]">
+					Un solo plan.
+				</h1>
 
-								return (
-									<div
-										key={plan.name}
-										className={cn(
-											"relative flex flex-col border lg:border-0 transition-colors duration-300",
-											isHighlighted ? "border-brand-glow" : "border-[#292929]",
-										)}
-									>
-										{isHighlighted && (
-											<div className="hidden lg:block absolute -inset-px z-20 pointer-events-none border border-transparent [border-image:linear-gradient(to_bottom,var(--color-brand-glow),#000000)_1]"></div>
-										)}
+				<p className="mt-4 max-w-[540px] text-center text-[15px] leading-[1.6] text-[#52524e] text-pretty sm:text-[16px]">
+					US$ 120 para dejar tu página lista. Después US$ 30 al mes por la
+					página, el panel, hosting y seguridad. El dominio lo comprás vos,
+					aparte.
+				</p>
 
-										<div
-											className={
-												"flex flex-col h-full px-4 md:px-5 lg:px-8 pt-10 md:pt-10 lg:pt-15 pb-6 md:pb-0 relative z-10 w-full overflow-hidden"
-											}
-										>
-											<div className="mb-6">
-												<span className="inline-block px-3 py-1 bg-brand-accent/20 text-brand-glow text-[12px] md:text-[13px] lg:text-[16px] font-mono tracking-[-2%] uppercase mb-3 md:mb-2">
-													{plan.name}
-												</span>
-												<div className="flex items-start gap-1 mb-2">
-													{price !== "Custom" && (
-														<span className="text-sm md:text-base lg:text-xl text-white mt-1.5 md:mt-0">
-															$
-														</span>
-													)}
-													<span className="text-[30px] md:text-[40px] leading-[44px] lg:text-5xl text-white font-normal tracking-[-2%] font-sans">
-														{price}
-													</span>
-													{price !== "Custom" && (
-														<span className="text-[#FFFFFF99] font-light self-end text-[13px] md:text-sm lg:text-base tracking-[-2%] mb-1.5 md:mb-0">
-															/mes
-														</span>
-													)}
-												</div>
-												<p className="md:text-white font-light md:font-extralight text-[13px] md:text-[16px] tracking-[-2%] leading-[18px] md:leading-5 w-full md:w-[95%] text-pretty">
-													{plan.description}
-												</p>
-											</div>
+				<div className="mt-10 w-full max-w-[520px] rounded-[20px] bg-white p-6 ring-1 ring-[#e7e5e1] shadow-[0_8px_24px_rgba(0,0,0,0.05)] sm:p-8">
+					<span className="inline-flex items-center rounded-full bg-[#eef3ff] px-3 py-1 text-[12px] font-medium text-[#1a56d6]">
+						US$ 120 pago inicial
+					</span>
 
-											<div className="border-t border-[#27272A] w-full mb-6"></div>
-
-											<ul className="flex flex-col gap-3 md:gap-4 grow mb-10 md:mb-16.5">
-												{plan.features.map((feature) => (
-													<li
-														key={feature.label}
-														className="flex items-start gap-3"
-													>
-														<IconTick className="w-4 h-4 mt-[3px] shrink-0" />
-														<span className="md:text-white font-light text-[14px] md:text-[16px]">
-															{feature.label}
-															{feature.note && (
-																<span className="block text-[#FFFFFF99] font-light text-[13px] md:text-[15px]">
-																	{feature.note}
-																</span>
-															)}
-														</span>
-													</li>
-												))}
-											</ul>
-
-											<div className="flex w-full mb-0 md:mb-8 mt-auto mx-auto pt-4 md:pt-0">
-												<motion.div
-													initial="initial"
-													whileHover="hover"
-													whileTap="hover"
-													className="w-full"
-												>
-													<AppLink
-														href={plan.href}
-														target={opensExternally ? "_blank" : undefined}
-														rel={opensExternally ? "noopener" : undefined}
-														data-slot-hover-root
-														className="group cursor-pointer w-full min-h-11 flex items-center justify-between transition-colors duration-300 border bg-transparent py-1 md:py-0 hover:bg-brand active:bg-brand border-[#292929]"
-													>
-														<span className="text-white text-[16px] md:text-[18px] pl-4 flex items-center tracking-[-1%] font-sans">
-															<SlotLabel
-																text={plan.buttonText}
-																hover
-																hoverTint={false}
-															/>
-														</span>
-														<div className="flex items-center justify-center w-8 h-8 shrink-0 md:w-[26px] md:h-[26px] transition-colors duration-300 m-1.5 md:m-2.5 bg-[#514D5A] text-white group-hover:bg-white group-hover:text-brand-accent group-active:bg-white group-active:text-brand-accent">
-															<IconArrowRightSmall className="w-4 h-4" />
-														</div>
-													</AppLink>
-												</motion.div>
-											</div>
-										</div>
-									</div>
-								);
-							})}
-						</div>
+					<div className="mt-5 flex items-baseline gap-1.5">
+						<span className="text-[40px] leading-none font-semibold tracking-[-0.04em] text-[#1b1b18]">
+							$30
+						</span>
+						<span className="text-[15px] font-medium text-[#706f6c]">
+							/mes
+						</span>
 					</div>
+					<p className="mt-2 text-[13px] leading-[1.5] text-[#706f6c]">
+						Página, panel, hosting y seguridad.
+					</p>
+
+					<div className="mt-6 h-px w-full bg-[#eeeeec]" aria-hidden="true" />
+
+					<ul className="mt-6 flex flex-col gap-3">
+						{FEATURES.map((feature) => (
+							<li
+								key={feature.label}
+								className="flex items-start gap-2.5"
+							>
+								<Check
+									className="mt-0.5 h-4 w-4 shrink-0 text-[#1a56d6]"
+									strokeWidth={2.4}
+									aria-hidden="true"
+								/>
+								<span className="text-[14px] leading-[1.55] text-[#3f3f3b]">
+									{feature.label}
+									{feature.note && (
+										<span className="block text-[13px] text-[#706f6c]">
+											{feature.note}
+										</span>
+									)}
+								</span>
+							</li>
+						))}
+					</ul>
+
+					<AppLink
+						href="/acceso"
+						className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[#1b1b18] px-5 text-[15px] font-medium text-[#fdfdfc] shadow-[0_1px_2px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-200 ease-out motion-reduce:transition-none hover:bg-[#2c2c28] active:scale-[0.99]"
+					>
+						Empezá ahora
+						<ArrowRight className="h-4 w-4" aria-hidden="true" />
+					</AppLink>
 				</div>
-			</section>
-		</>
+
+				<p className="mt-5 max-w-[420px] text-center text-[13px] leading-[1.6] text-[#706f6c]">
+					Sin contrato de permanencia. Podés dejar la mensualidad cuando
+					quieras.
+				</p>
+			</div>
+		</section>
 	);
 }

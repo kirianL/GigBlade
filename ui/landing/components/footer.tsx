@@ -1,123 +1,188 @@
-import type { ReactNode } from "react";
+import {
+	CalendarCheck,
+	Globe,
+	LayoutDashboard,
+	Palette,
+	ShieldCheck,
+	Smartphone,
+} from "lucide-react";
 import AppLink from "./app-link";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import { getDashboardSignInUrl } from "@/lib/dashboard-url";
 
-function FooterStripLink({ href, label }: { href: string; label: string }) {
-	return (
-		<AppLink
-			href={href}
-			className="group/strip relative inline-flex shrink-0 items-center text-[12px] leading-none font-mono uppercase tracking-[-0.02em] md:text-[14px]"
-		>
-			<span className="text-[#FFFFFF99] transition-colors duration-300 group-hover/strip:text-white">
-				{label}
-			</span>
-			<span
-				className="pointer-events-none absolute inset-y-0 left-0 flex w-full origin-left scale-x-0 items-center overflow-hidden bg-white text-black transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/strip:scale-x-100 group-active/strip:scale-x-100"
-				aria-hidden="true"
-			>
-				<span className="whitespace-nowrap">{label}</span>
-			</span>
-		</AppLink>
-	);
-}
+const PRODUCT_LINKS = [
+	{
+		label: "Página móvil",
+		href: "/#resumen",
+		Icon: Smartphone,
+		tint: "#1a56d6",
+	},
+	{
+		label: "Sitio completo",
+		href: "/#resumen",
+		Icon: Globe,
+		tint: "#7c3aed",
+	},
+	{
+		label: "Bookings",
+		href: "/#bookings",
+		Icon: CalendarCheck,
+		tint: "#0f172a",
+	},
+	{
+		label: "Panel DJ",
+		href: "/#panel",
+		Icon: LayoutDashboard,
+		tint: "#1a56d6",
+	},
+	{ label: "Temas", href: "/#panel", Icon: Palette, tint: "#7c3aed" },
+] as const;
 
-function FooterDot() {
-	return (
-		<span
-			aria-hidden="true"
-			className="size-[5px] shrink-0 bg-white"
-		/>
-	);
-}
-
-function FooterRail({
-	label,
-	children,
-}: {
-	label: string;
-	children: ReactNode;
-}) {
-	return (
-		<div className="flex h-12 min-w-0 items-stretch md:h-14">
-			<div className="flex shrink-0 items-center whitespace-nowrap border-r border-[#292929] px-4 text-[12px] leading-none font-mono uppercase tracking-[-0.02em] md:px-6 md:text-[14px]">
-				{label}
-			</div>
-			<div className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto px-4 whitespace-nowrap md:gap-4 md:px-6 md:border-r md:border-[#292929]">
-				{children}
-			</div>
-		</div>
-	);
-}
+const linkClass =
+	"inline-flex items-center text-[14px] leading-[1.5] text-[#52524e] transition-colors duration-200 motion-reduce:transition-none hover:text-[#1b1b18]";
 
 export default function Footer() {
-	return (
-		<footer
-			style={{
-				width: "calc(100% + var(--page-pad) * 2)",
-				marginLeft: "calc(var(--page-pad) * -1)",
-				paddingLeft: "var(--page-pad)",
-				paddingRight: "var(--page-pad)",
-			}}
-			className="relative mt-[50px] grid overflow-hidden border-t border-[#292929] bg-[#000000] text-[#FFFFFF99]"
-		>
-			<div className="relative z-10 col-start-1 row-start-1 flex w-full flex-col">
-				<div className="relative flex min-h-[300px] w-full flex-col justify-between md:min-h-[400px]">
-					<div
-						className="pointer-events-none absolute right-0 bottom-0 left-0 z-0 h-[300px] bg-cover bg-bottom bg-no-repeat opacity-70 sm:h-[550px] sm:bg-contain lg:h-[400px]"
-						style={{ backgroundImage: "url('/images/footer/footerbg.svg')" }}
-					/>
+	const panelHref = getDashboardSignInUrl();
 
-					<div className="relative z-10 flex flex-col justify-between gap-10 pt-8 pr-4 pb-16 pl-4.5 sm:pr-8 md:gap-16 md:pt-24 md:pb-16 lg:flex-row lg:gap-8 lg:pr-12 xl:pl-[90px]">
-						<div className="flex max-w-sm flex-col">
-							<AppLink
-								href="/"
-								className="mb-3 inline-block font-sans text-[24px] font-medium tracking-[-3%] text-white md:mb-6 md:text-[32px]"
-							>
-								GigBlades
-							</AppLink>
-							<p className="text-[14px] leading-[18px] font-light tracking-[-2%] text-[#FFFFFF99] md:text-[16px] md:leading-[20px]">
-								GigBlades es presencia digital para DJs: página
-								personalizable, bookings y panel. El dominio lo comprás vos.
-							</p>
-						</div>
+	return (
+		<footer className="relative w-full overflow-hidden border-t border-[#eeeeec] bg-[#f9f9f8] text-[#1b1b18]">
+			<div className="mx-auto grid w-full max-w-[1128px] grid-cols-1 gap-10 px-5 pt-16 pb-12 sm:px-6 md:grid-cols-12">
+				<div className="md:col-span-4">
+					<AppLink
+						href="/"
+						className="inline-flex items-center gap-2 rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a56d6]"
+						aria-label="GigBlades, inicio"
+					>
+						<GigbladeMark size={26} className="rounded-[6px]" />
+						<span className="text-[17px] font-semibold tracking-[-0.03em]">
+							GigBlades
+						</span>
+					</AppLink>
+					<p className="mt-4 max-w-[260px] text-[14px] leading-[1.6] text-[#52524e]">
+						Página propia, bookings y panel para DJs en Costa Rica.
+					</p>
+					<a
+						href="mailto:hola@gigblade.com"
+						className="mt-4 inline-block text-[14px] font-medium text-[#1b1b18] underline decoration-[#d9d7d2] underline-offset-4 transition-colors duration-200 motion-reduce:transition-none hover:decoration-[#1b1b18]"
+					>
+						hola@gigblade.com
+					</a>
+				</div>
+
+				<div className="grid grid-cols-2 gap-8 text-[14px] sm:grid-cols-3 md:col-span-8">
+					<div>
+						<h2 className="text-[12px] font-semibold tracking-[0.12em] text-[#1b1b18]/55 uppercase">
+							Producto
+						</h2>
+						<ul className="mt-4 flex flex-col gap-3">
+							{PRODUCT_LINKS.map((item) => (
+								<li key={`${item.label}-${item.href}`}>
+									<AppLink
+										href={item.href}
+										className="group inline-flex items-center gap-2 text-[14px] leading-[1.5] text-[#52524e] transition-colors duration-200 motion-reduce:transition-none hover:text-[#1b1b18]"
+									>
+										<span
+											className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px]"
+											style={{ backgroundColor: item.tint }}
+											aria-hidden="true"
+										>
+											<item.Icon
+												className="h-2.5 w-2.5 text-white"
+												strokeWidth={2.4}
+												aria-hidden="true"
+											/>
+										</span>
+										<span>{item.label}</span>
+									</AppLink>
+								</li>
+							))}
+						</ul>
+					</div>
+
+					<div>
+						<h2 className="text-[12px] font-semibold tracking-[0.12em] text-[#1b1b18]/55 uppercase">
+							Plataforma
+						</h2>
+						<ul className="mt-4 flex flex-col gap-3">
+							<li>
+								<AppLink href="/pricing" className={linkClass}>
+									Precios
+								</AppLink>
+							</li>
+							<li>
+								<AppLink href="/acceso" className={linkClass}>
+									Agendar reunión
+								</AppLink>
+							</li>
+							<li>
+								<AppLink href={panelHref} className={linkClass}>
+									Entrar al panel
+								</AppLink>
+							</li>
+							<li>
+								<AppLink href="/#djs" className={linkClass}>
+									DJs en vivo
+								</AppLink>
+							</li>
+						</ul>
+					</div>
+
+					<div>
+						<h2 className="text-[12px] font-semibold tracking-[0.12em] text-[#1b1b18]/55 uppercase">
+							Legal y soporte
+						</h2>
+						<ul className="mt-4 flex flex-col gap-3">
+							<li>
+								<AppLink href="/terms" className={linkClass}>
+									Términos de servicio
+								</AppLink>
+							</li>
+							<li>
+								<AppLink href="/privacy" className={linkClass}>
+									Política de privacidad
+								</AppLink>
+							</li>
+							<li>
+								<a href="mailto:hola@gigblade.com" className={linkClass}>
+									hola@gigblade.com
+								</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+
+			<div className="relative w-full overflow-hidden bg-gradient-to-b from-[#f9f9f8] via-[#dceaff] to-[#1a56d6] pt-8">
+				<div className="mx-auto flex w-full max-w-[1128px] flex-wrap items-center justify-between gap-4 px-5 pb-8 text-[13px] text-[#1b1b18]/75 sm:px-6">
+					<div className="flex flex-wrap items-center gap-4">
+						<span>© 2026 GigBlades</span>
+						<span>Costa Rica</span>
+					</div>
+					<div className="flex flex-wrap items-center gap-3">
+						<span className="inline-flex items-center gap-1.5">
+							<ShieldCheck
+								className="h-3.5 w-3.5"
+								strokeWidth={1.8}
+								aria-hidden="true"
+							/>
+							Hosting y SSL incluidos
+						</span>
+						<span className="rounded-full border border-[#1b1b18]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#1b1b18]/65">
+							USD
+						</span>
+						<span className="rounded-full border border-[#1b1b18]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#1b1b18]/65">
+							Español (CR)
+						</span>
 					</div>
 				</div>
 
-				<div className="relative z-10 w-full border-y border-[#292929] bg-black/40 backdrop-blur-md">
-					<div className="flex flex-col md:flex-row md:items-stretch">
-						<FooterRail label="IR A">
-							<FooterStripLink href="/#plan" label="PLAN" />
-							<FooterDot />
-							<FooterStripLink href="/pricing" label="PRECIOS" />
-							<FooterDot />
-							<FooterStripLink href="/acceso" label="ACCESO" />
-							<FooterDot />
-							<FooterStripLink href={getDashboardSignInUrl()} label="ENTRAR" />
-						</FooterRail>
-
-						<FooterRail label="LEGAL">
-							<FooterStripLink href="/terms" label="TERMS" />
-							<FooterDot />
-							<FooterStripLink href="/privacy" label="PRIVACY" />
-						</FooterRail>
-
-						<div className="flex h-12 min-w-0 flex-1 items-center md:h-14">
-							<p className="min-w-0 flex-1 truncate px-4 text-left text-[11px] leading-none font-mono tracking-[-0.02em] text-[#FFFFFF99] md:px-6 md:text-right md:text-[13px] lg:text-[14px]">
-								Copyright © 2026 GigBlades. Todos los derechos reservados
-							</p>
-							<div
-								aria-hidden="true"
-								className="hidden h-full shrink-0 items-stretch gap-3 pr-3 lg:flex"
-							>
-								{Array.from({ length: 10 }, (_, index) => (
-									<span
-										key={index}
-										className="border-r border-[#292929]"
-									/>
-								))}
-							</div>
-						</div>
-					</div>
+				<div
+					aria-hidden="true"
+					className="w-full overflow-hidden pt-2 text-center leading-[0.78] select-none"
+				>
+					<span className="inline-block translate-y-[22%] font-sans text-[clamp(4.4rem,16.5vw,14rem)] font-semibold tracking-[-0.045em] text-white/35">
+						GigBlades
+					</span>
 				</div>
 			</div>
 		</footer>

@@ -1,171 +1,35 @@
 "use client";
 
-import { motion } from "motion/react";
-import Image from "next/image";
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import AppLink from "./app-link";
-import {
-	forwardRef,
-	type MouseEvent,
-	useEffect,
-	useImperativeHandle,
-	useRef,
-	useState,
-} from "react";
-import {
-	CTALines,
-	IconBlog,
-	IconCTAStart,
-	IconDashboard,
-	IconDiscord,
-	IconDocs,
-	IconPricing,
-	MenuGridIcon,
-} from "@/app/constant";
-import { getGsap } from "@/lib/lazyGsap";
+import { GigbladeMark } from "@/panel/GigbladeMark";
 import { getDashboardSignInUrl } from "@/lib/dashboard-url";
-import { getLenis, scrollToHash, scrollToHashWhenReady } from "@/lib/smooth-scroll";
-import { useMediaQuery } from "@/lib/use-media-query";
-import SlotLabel from "./slot-label";
-import type {
-	PageStyle,
-	PixelHoverHandle,
-	PixelIconComponent,
-} from "@/lib/types";
+import { getLenis } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
-import { DashboardIconPixel } from "./dashboard-icon-pixel";
 
 const NAV_LINKS = [
-	{ label: "Temas", href: "/#temas", Icon: IconDocs },
-	{ label: "Plan", href: "/#plan", Icon: IconBlog },
-	{ label: "Precios", href: "/pricing", Icon: IconPricing },
-	{ label: "Acceso", href: "/acceso", Icon: IconDiscord },
-];
-
-type GSAPTimeline = {
-	play: () => GSAPTimeline;
-	reverse: () => GSAPTimeline;
-	kill: () => void;
-	// biome-ignore lint/suspicious/noExplicitAny: structural shim for GSAP's overloaded .to() signature
-	to: (...args: any[]) => GSAPTimeline;
-};
-
-const NavIconPixel = forwardRef<PixelHoverHandle, { Icon: PixelIconComponent }>(
-	function NavIconPixel({ Icon }, ref) {
-		const iconRef = useRef<SVGSVGElement | null>(null);
-		const tlRef = useRef<GSAPTimeline | null>(null);
-
-		useImperativeHandle(ref, () => ({
-			restart: () => tlRef.current?.play(),
-			reverse: () => tlRef.current?.reverse(),
-		}));
-
-		useEffect(() => {
-			const el = iconRef.current;
-			if (!el) return;
-			if (window.matchMedia("(max-width: 1023px)").matches) return;
-			let cancelled = false;
-
-			getGsap().then((gsap) => {
-				if (cancelled) return;
-				const pixelEls =
-					el.querySelectorAll<SVGPathElement>(".icon-pixel-path");
-				if (!pixelEls.length) return;
-
-				const pixels = Array.from(pixelEls).sort((a, b) => {
-					const aBox = a.getBBox();
-					const bBox = b.getBBox();
-					return (
-						aBox.x +
-						aBox.width / 2 -
-						(aBox.y + aBox.height / 2) -
-						(bBox.x + bBox.width / 2 - (bBox.y + bBox.height / 2))
-					);
-				});
-
-				gsap.set(pixels, {
-					opacity: 1,
-					scale: 1,
-					transformOrigin: "left bottom",
-					fill: "currentColor",
-				});
-
-				tlRef.current = gsap.timeline({ paused: true });
-				tlRef
-					.current!.to(pixels, {
-						opacity: 1,
-						scale: 1.08,
-						fill: "#FFFFFF",
-						duration: 0.12,
-						stagger: 0.014,
-						ease: "expo.out",
-						force3D: true,
-					})
-					.to(pixels, { scale: 1, duration: 0.16, ease: "expo.out" });
-			});
-
-			return () => {
-				cancelled = true;
-				tlRef.current?.kill();
-			};
-		}, []);
-
-		return (
-			<span className="group/icon relative inline-flex h-8 w-8 items-center justify-center">
-				<div className="relative flex h-[16px] w-[16px] items-center justify-center">
-					<Icon ref={iconRef} className="h-full w-full text-white" />
-				</div>
-			</span>
-		);
-	},
-);
-NavIconPixel.displayName = "NavIconPixel";
-
-function NavLinkItem({ item }: { item: (typeof NAV_LINKS)[number] }) {
-	const iconRef = useRef<PixelHoverHandle | null>(null);
-	const isAnchor = item.href.startsWith("#") || item.href.startsWith("/#");
-
-	const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
-		if (!isAnchor) return;
-		const hash = item.href.startsWith("/#") ? item.href.slice(1) : item.href;
-		const el = document.querySelector(hash);
-		if (el) {
-			e.preventDefault();
-			scrollToHash(hash);
-		}
-	};
-
-	return (
-		<div className="nav-link">
-			<AppLink
-				href={item.href}
-				onClick={handleClick}
-				data-slot-hover-root
-				className="group inline-flex items-center py-2.5 text-[#FFFFFF99] hover:text-white transition-colors duration-200"
-				onMouseEnter={() => iconRef.current?.restart()}
-				onMouseLeave={() => iconRef.current?.reverse()}
-			>
-				<NavIconPixel Icon={item.Icon} ref={iconRef} />
-				<SlotLabel
-					text={item.label}
-					hover
-					className="font-mono text-[14px] uppercase tracking-widest overflow-hidden"
-				/>
-			</AppLink>
-		</div>
-	);
-}
+	{ label: "Producto", href: "/#resumen" },
+	{ label: "Precios", href: "/pricing" },
+	{ label: "Ejemplos", href: "/#djs" },
+] as const;
 
 export default function Navbar({
 	animateIntro: _animateIntro = true,
 }: {
 	animateIntro?: boolean;
 }) {
-	const containerRef = useRef<HTMLDivElement | null>(null);
-	const dashboardIconRef = useRef<PixelHoverHandle | null>(null);
-	const barRef = useRef<HTMLDivElement | null>(null);
+	const [scrolled, setScrolled] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
-	const isLg = useMediaQuery("(min-width: 1024px)");
 	const panelHref = getDashboardSignInUrl();
+	const solid = scrolled || menuOpen;
+
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 16);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -174,197 +38,136 @@ export default function Navbar({
 			if (e.key === "Escape") setMenuOpen(false);
 		};
 		const onResize = () => {
-			if (window.matchMedia("(min-width: 1024px)").matches) {
+			if (window.matchMedia("(min-width: 768px)").matches) {
 				setMenuOpen(false);
 			}
 		};
 
-		const scrollY = window.scrollY;
-		const { body, documentElement } = document;
-		const prev = {
-			overflow: body.style.overflow,
-			position: body.style.position,
-			top: body.style.top,
-			left: body.style.left,
-			right: body.style.right,
-			width: body.style.width,
-		};
-
-		body.style.overflow = "hidden";
-		body.style.position = "fixed";
-		body.style.top = `-${scrollY}px`;
-		body.style.left = "0";
-		body.style.right = "0";
-		body.style.width = "100%";
-		documentElement.style.overflow = "hidden";
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		getLenis()?.stop();
 
 		window.addEventListener("keydown", onKey);
 		window.addEventListener("resize", onResize);
-		getLenis()?.stop();
 
 		return () => {
 			window.removeEventListener("keydown", onKey);
 			window.removeEventListener("resize", onResize);
+			document.body.style.overflow = previousOverflow;
 			getLenis()?.start();
-			body.style.overflow = prev.overflow;
-			body.style.position = prev.position;
-			body.style.top = prev.top;
-			body.style.left = prev.left;
-			body.style.right = prev.right;
-			body.style.width = prev.width;
-			documentElement.style.overflow = "";
-			window.scrollTo(0, scrollY);
 		};
 	}, [menuOpen]);
 
 	return (
-		<div
-			style={
-				{ "--page-pad": "max(2.5rem, calc((100vw - 1440px) / 2))" } as PageStyle
-			}
-			ref={containerRef}
-			className="relative"
-		>
+		<header className="fixed inset-x-0 top-0 z-50 h-[56px]">
 			<div
-				ref={barRef}
-				className="site-nav fixed top-0 right-0 left-0 z-80 border-t border-b border-[#292929] bg-[#0F0F0F] px-4 md:px-(--page-pad)"
+				className={cn(
+					"h-full w-full border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-out motion-reduce:transition-none",
+					solid
+						? "border-[#e7e5e1]/80 bg-[#f9f9f8]/88 backdrop-blur-md"
+						: "border-transparent bg-transparent",
+				)}
 			>
-				<div className="pointer-events-none absolute top-0 bottom-0 left-4 md:left-(--page-pad) border-l border-[#292929]" />
-				<div className="pointer-events-none absolute top-0 bottom-0 right-4 md:right-(--page-pad) border-r border-[#292929]" />
-				<nav className="nav-root flex h-14 items-center justify-between bg-[#0F0F0F] px-3 font-mono text-xs uppercase md:px-1">
+				<div className="mx-auto flex h-full w-full max-w-[1128px] items-center justify-between px-5 sm:px-6">
 					<AppLink
 						href="/"
-						className="nav-logo ml-1 inline-flex shrink-0 items-center gap-2 font-sans text-[18px] font-medium tracking-[-3%] text-white sm:text-[20px]"
+						className="inline-flex shrink-0 items-center gap-2 rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a56d6]"
+						aria-label="GigBlades, inicio"
 					>
-						<Image
-							src="/icon-512.png"
-							alt=""
-							width={56}
-							height={56}
-							quality={90}
-							style={{ mixBlendMode: "lighten" }}
-							className="h-7 w-7 shrink-0 object-contain"
-						/>
-						GigBlades
+						<GigbladeMark size={24} className="rounded-[6px]" />
+						<span className="text-[18px] font-semibold tracking-[-0.03em] text-[#1b1b18]">
+							GigBlades
+						</span>
 					</AppLink>
 
-					<div className="hidden items-center gap-8 lg:flex">
-						{isLg &&
-							NAV_LINKS.map((item) => (
-								<NavLinkItem key={item.label} item={item} />
-							))}
-					</div>
-
-					<div className="nav-dashboard hidden lg:block">
-						{isLg && (
-							<motion.div
-								initial="initial"
-								whileHover="hover"
-								whileTap={{ scale: 0.97 }}
-								className="relative"
-							>
+					<div className="hidden items-center gap-6 md:flex">
+						<nav aria-label="Principal" className="flex items-center gap-6">
+							{NAV_LINKS.map((link) => (
 								<AppLink
-									href={panelHref}
-									data-slot-hover-root
-									className="relative inline-flex cursor-pointer items-center gap-2 overflow-hidden whitespace-nowrap bg-brand px-4 py-3.5 text-white transition-colors duration-300 hover:bg-brand-hover active:bg-brand-hover"
-									onMouseEnter={() => dashboardIconRef.current?.restart()}
-									onMouseLeave={() => dashboardIconRef.current?.reverse()}
+									key={link.href}
+									href={link.href}
+									onClick={() => setMenuOpen(false)}
+									className="text-[14px] font-medium text-[#1b1b18]/75 transition-colors duration-200 motion-reduce:transition-none hover:text-[#1b1b18]"
 								>
-									<CTALines />
-									<div className="relative z-10 flex items-center gap-2">
-										<DashboardIconPixel
-											Icon={IconDashboard}
-											ref={dashboardIconRef}
-										/>
-										<SlotLabel
-											text="Panel"
-											hover
-											hoverTint={false}
-											className="font-sans font-medium tracking-tight"
-										/>
-									</div>
+									{link.label}
 								</AppLink>
-							</motion.div>
-						)}
+							))}
+						</nav>
+
+						<div className="ml-2 flex items-center gap-2.5">
+							<AppLink
+								href={panelHref}
+								className="rounded-[10px] bg-white px-3.5 py-1.5 text-[14px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors duration-200 motion-reduce:transition-none hover:bg-[#f4f4f1]"
+							>
+								Entrar
+							</AppLink>
+							<AppLink
+								href="/acceso"
+								className="rounded-[10px] bg-[#1b1b18] px-3.5 py-1.5 text-[14px] font-medium text-[#fdfdfc] shadow-[0_1px_2px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[background-color,transform] duration-200 ease-out motion-reduce:transition-none hover:bg-[#2c2c28] active:scale-[0.98]"
+							>
+								Creá tu página
+							</AppLink>
+						</div>
 					</div>
 
 					<button
 						type="button"
-						className="mr-0 flex h-14 w-12 shrink-0 cursor-pointer items-center justify-center text-[#FFFFFF99] transition-colors duration-300 active:text-white lg:hidden"
+						className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#1b1b18] transition-colors duration-200 motion-reduce:transition-none hover:bg-[#1b1b18]/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a56d6] md:hidden"
 						onClick={() => setMenuOpen((open) => !open)}
 						aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
 						aria-expanded={menuOpen}
+						aria-controls="menu-movil"
 					>
-						<MenuGridIcon isOpen={menuOpen} />
+						{menuOpen ? (
+							<X className="h-5 w-5" aria-hidden="true" />
+						) : (
+							<Menu className="h-5 w-5" aria-hidden="true" />
+						)}
 					</button>
-				</nav>
+				</div>
 			</div>
-			<div className="h-14" aria-hidden="true" />
 
 			<div
+				id="menu-movil"
 				className={cn(
-					"fixed inset-x-0 top-14 bottom-0 z-[70] flex flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-black px-4 pb-[max(2rem,env(safe-area-inset-bottom))] font-mono uppercase md:px-(--page-pad) lg:hidden",
-					"transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+					"absolute inset-x-0 top-[56px] origin-top border-b border-[#e7e5e1] bg-white px-5 pb-6 shadow-[0_18px_40px_rgba(27,27,24,0.10)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none md:hidden",
 					menuOpen
-						? "pointer-events-auto opacity-100"
-						: "pointer-events-none opacity-0",
+						? "pointer-events-auto translate-y-0 opacity-100"
+						: "pointer-events-none -translate-y-2 opacity-0",
 				)}
 				aria-hidden={!menuOpen}
 				inert={!menuOpen ? true : undefined}
 			>
-				<div className="flex flex-col">
-					{NAV_LINKS.map((item) => {
-						const isAnchor =
-							item.href.startsWith("#") || item.href.startsWith("/#");
-						const isExternal = item.href.startsWith("http");
-						return (
-							<AppLink
-								key={item.label}
-								href={item.href}
-								target={isExternal ? "_blank" : undefined}
-								onClick={
-									isAnchor
-										? (e) => {
-												const hash = item.href.startsWith("/#")
-													? item.href.slice(1)
-													: item.href;
-												setMenuOpen(false);
-												e.preventDefault();
-												scrollToHashWhenReady(hash);
-											}
-										: () => setMenuOpen(false)
-								}
-								className="flex min-h-14 items-center gap-4 border-b border-[#292929] px-2 py-4 text-sm tracking-[-1%] text-[#ffffff99] transition-colors duration-200 active:bg-[#141414] active:text-white"
-							>
-								<item.Icon className="h-3.5 w-3.5 shrink-0" />
-								<span>{item.label}</span>
-							</AppLink>
-						);
-					})}
-				</div>
-				<div className="mt-auto flex flex-col">
-					<div className="border-t border-[#292929] py-1.5" />
+				<nav aria-label="Principal móvil" className="flex flex-col">
+					{NAV_LINKS.map((link) => (
+						<AppLink
+							key={link.href}
+							href={link.href}
+							onClick={() => setMenuOpen(false)}
+							className="flex min-h-12 items-center border-b border-[#f0efec] text-[16px] font-medium text-[#1b1b18] transition-colors duration-200 motion-reduce:transition-none active:text-[#1a56d6]"
+						>
+							{link.label}
+						</AppLink>
+					))}
+				</nav>
+
+				<div className="mt-5 flex flex-col gap-2.5">
 					<AppLink
 						href={panelHref}
 						onClick={() => setMenuOpen(false)}
-						className="flex min-h-12 items-center justify-between gap-4 border-b border-[#292929] px-4 py-3 text-sm tracking-widest text-white transition-colors duration-300 active:bg-[#141414]"
+						className="flex min-h-11 items-center justify-center rounded-[10px] bg-white px-4 text-[15px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] transition-colors duration-200 motion-reduce:transition-none active:bg-[#f4f4f1]"
 					>
-						<span className="text-sm tracking-[-2%]">Panel</span>
-						<IconDashboard className="h-3.5 w-3.5" />
+						Entrar
 					</AppLink>
 					<AppLink
 						href="/acceso"
 						onClick={() => setMenuOpen(false)}
-						className="flex min-h-12 items-center justify-between gap-4 bg-brand px-4 py-3 text-sm tracking-widest text-white transition-colors duration-300 active:bg-brand-hover"
+						className="flex min-h-11 items-center justify-center rounded-[10px] bg-[#1b1b18] px-4 text-[15px] font-medium text-[#fdfdfc] transition-[background-color,transform] duration-200 ease-out motion-reduce:transition-none active:scale-[0.99] active:bg-[#2c2c28]"
 					>
-						<span className="text-sm tracking-[-2%]">Creá tu página</span>
-						<IconCTAStart className="h-3.5 w-3.5" />
+						Creá tu página
 					</AppLink>
-					<div className="border-b border-[#292929] py-1.5" />
-					<div className="border-b border-[#292929] py-1.5" />
-					<div className="border-b border-[#292929] py-1.5" />
 				</div>
 			</div>
-		</div>
+		</header>
 	);
 }
