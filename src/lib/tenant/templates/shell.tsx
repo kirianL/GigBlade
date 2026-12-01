@@ -122,7 +122,7 @@ export function SiteShell({ site, children }: SiteShellProps) {
                   href="#contacto"
                   className="pressable site-chip px-4 py-2 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
                 >
-                  [ Contacto ]
+                  Contacto
                 </a>
               ) : null}
             </nav>
@@ -213,13 +213,10 @@ export function SiteShell({ site, children }: SiteShellProps) {
         <ProximitySectionRail sections={railSections} />
 
         {/* Architectural Footer */}
-        <footer className="w-full border-t border-[var(--site-card-border)] bg-[var(--site-surface)]/50 py-16 px-5 sm:px-8 md:px-12 mt-12">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-end gap-8">
+        <footer className="w-full py-16 px-5 sm:px-8 md:px-12 mt-8">
+          <div className="max-w-6xl mx-auto border-t border-[var(--site-card-border)] pt-10 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
             <div>
-              <p className="text-[10px] font-mono tracking-widest uppercase text-[var(--site-accent)] mb-2">
-                Sitio Oficial de Artista
-              </p>
-              <h4 className="font-display text-3xl sm:text-4xl font-bold uppercase text-[var(--site-fg)] tracking-tight">
+              <h4 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[var(--site-fg)] tracking-tight">
                 {site.profile.displayName}
               </h4>
               <p className="text-xs font-mono text-[var(--site-muted)] mt-1">
@@ -227,12 +224,10 @@ export function SiteShell({ site, children }: SiteShellProps) {
               </p>
             </div>
 
-            <div className="flex flex-col sm:items-end gap-3 text-xs font-mono text-[var(--site-muted)]">
-              <div className="flex items-center gap-4">
-                <a href="#site-main" className="site-nav-link uppercase tracking-wider">
-                  Volver Arriba ↑
-                </a>
-              </div>
+            <div className="flex items-center gap-4 text-xs font-mono text-[var(--site-muted)]">
+              <a href="#site-main" className="site-nav-link uppercase tracking-wider">
+                Volver arriba
+              </a>
             </div>
           </div>
         </footer>

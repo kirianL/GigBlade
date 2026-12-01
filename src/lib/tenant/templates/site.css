@@ -38,82 +38,94 @@
   color: var(--site-fg);
 }
 
-/* PISTA — Light / Editorial Brutalist */
+/* PISTA — Light / Editorial */
 [data-appearance="light"] {
-  --site-bg: #ffffff;
-  --site-fg: #000000;
-  --site-muted: #555555;
-  --site-card-bg: transparent;
-  --site-card-border: rgba(0, 0, 0, 0.15);
-  --site-card-hover: rgba(0, 0, 0, 0.05);
-  --site-accent: #000000;
-  --site-surface: #f5f5f5;
-  --site-nav-bg: #ffffff;
+  --site-bg: #f9f9f8;
+  --site-fg: #141413;
+  --site-muted: #5c5b58;
+  --site-card-bg: rgba(255, 255, 255, 0.72);
+  --site-card-border: rgba(20, 20, 19, 0.10);
+  --site-card-hover: rgba(20, 20, 19, 0.04);
+  --site-accent: #141413;
+  --site-surface: #f1f0ed;
+  --site-nav-bg: #f9f9f8;
   --site-badge-bg: transparent;
-  --site-badge-border: rgba(0, 0, 0, 1);
+  --site-badge-border: rgba(20, 20, 19, 0.9);
+  --site-ticket-bg: #ffffff;
+  --site-ticket-fg: #141413;
+  --site-ticket-muted: #666560;
+  --site-ticket-border: rgba(20, 20, 19, 0.09);
 }
 
 /* FESTIVAL — Dark / Editorial Midnight */
 [data-appearance="dark"] {
-  --site-bg: #000000;
-  --site-fg: #ffffff;
-  --site-muted: #aaaaaa;
-  --site-card-bg: transparent;
-  --site-card-border: rgba(255, 255, 255, 0.15);
-  --site-card-hover: rgba(255, 255, 255, 0.05);
-  --site-accent: #ffffff;
-  --site-surface: #111111;
-  --site-nav-bg: #000000;
+  --site-bg: #070709;
+  --site-fg: #f5f5f7;
+  --site-muted: #a1a1a8;
+  --site-card-bg: rgba(255, 255, 255, 0.03);
+  --site-card-border: rgba(255, 255, 255, 0.12);
+  --site-card-hover: rgba(255, 255, 255, 0.06);
+  --site-accent: #f5f5f7;
+  --site-surface: #111114;
+  --site-nav-bg: #070709;
   --site-badge-bg: transparent;
-  --site-badge-border: rgba(255, 255, 255, 1);
+  --site-badge-border: rgba(255, 255, 255, 0.9);
+  --site-ticket-bg: #141418;
+  --site-ticket-fg: #f5f5f7;
+  --site-ticket-muted: #9c9ca5;
+  --site-ticket-border: rgba(255, 255, 255, 0.12);
 }
 
-/* AFTER — Party / Brutalist Red (Sauced Reference) */
+/* AFTER — Party / Editorial Club */
 [data-appearance="party"] {
   --site-bg: #e52b20;
-  --site-fg: #000000;
-  --site-muted: rgba(0, 0, 0, 0.7);
-  --site-card-bg: transparent;
-  --site-card-border: rgba(0, 0, 0, 0.2);
-  --site-card-hover: rgba(0, 0, 0, 0.1);
-  --site-accent: #000000;
-  --site-surface: #cc251b;
+  --site-fg: #0d0d0c;
+  --site-muted: rgba(13, 13, 12, 0.72);
+  --site-card-bg: rgba(255, 255, 255, 0.12);
+  --site-card-border: rgba(13, 13, 12, 0.16);
+  --site-card-hover: rgba(13, 13, 12, 0.08);
+  --site-accent: #0d0d0c;
+  --site-surface: #d4261c;
   --site-nav-bg: #e52b20;
   --site-badge-bg: transparent;
-  --site-badge-border: rgba(0, 0, 0, 1);
+  --site-badge-border: rgba(13, 13, 12, 0.9);
+  --site-ticket-bg: #fffaf8;
+  --site-ticket-fg: #141413;
+  --site-ticket-muted: #665957;
+  --site-ticket-border: rgba(13, 13, 12, 0.10);
 }
 
 [data-tenant-site][data-pattern="dots"] {
   --site-pattern: radial-gradient(
     circle,
-    color-mix(in srgb, var(--site-fg) 32%, transparent) 1.15px,
-    transparent 1.25px
+    color-mix(in srgb, var(--site-fg) 9%, transparent) 1px,
+    transparent 1.1px
   );
-  --site-pattern-size: 18px 18px;
+  --site-pattern-size: 20px 20px;
 }
 
 [data-tenant-site][data-pattern="grid"] {
   --site-pattern:
-    linear-gradient(color-mix(in srgb, var(--site-fg) 18%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--site-fg) 18%, transparent) 1px, transparent 1px);
-  --site-pattern-size: 28px 28px, 28px 28px;
+    linear-gradient(color-mix(in srgb, var(--site-fg) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--site-fg) 6%, transparent) 1px, transparent 1px);
+  --site-pattern-size: 36px 36px, 36px 36px;
 }
 
 [data-tenant-site][data-pattern="diagonal"] {
   --site-pattern: repeating-linear-gradient(
     -32deg,
-    transparent 0 11px,
-    color-mix(in srgb, var(--site-fg) 20%, transparent) 11px 12px
+    transparent 0 15px,
+    color-mix(in srgb, var(--site-fg) 6%, transparent) 15px 16px
   );
 }
 
 [data-tenant-site][data-pattern="grain"] {
   --site-pattern: radial-gradient(
     circle,
-    color-mix(in srgb, var(--site-fg) 42%, transparent) 0.6px,
-    transparent 0.7px
+    color-mix(in srgb, var(--site-fg) 10%, transparent) 0.55px,
+    transparent 0.65px
   );
-  --site-pattern-size: 5px 5px;
+  --site-pattern-size: 6px 6px;
 }
 
 [data-tenant-site] {
@@ -158,13 +170,13 @@
   z-index: 80;
   inset: 0;
   pointer-events: none;
-  border: 12px solid var(--site-fg);
+  border: 6px solid var(--site-fg);
 }
 
 [data-tenant-site][data-surface="frame"] .site-header {
-  top: 12px;
-  right: 12px;
-  left: 12px;
+  top: 6px;
+  right: 6px;
+  left: 6px;
 }
 
 [data-tenant-site][data-hero-align="center"] #inicio {
@@ -319,8 +331,45 @@ html.lenis body {
 .site-fill:active,
 .site-row:active,
 .site-card:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
   filter: none;
+}
+
+/* Ticket pass cards (top & bottom center semicircular notches + stacked depth) */
+.site-ticket-notch-mask {
+  -webkit-mask-image:
+    radial-gradient(circle 11px at 50% 0, transparent 10.5px, #000 11.5px),
+    radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
+  mask-image:
+    radial-gradient(circle 11px at 50% 0, transparent 10.5px, #000 11.5px),
+    radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.site-ticket-bottom-notch-mask {
+  -webkit-mask-image: radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
+  mask-image: radial-gradient(circle 11px at 50% 100%, transparent 10.5px, #000 11.5px);
+}
+
+.site-ticket-card {
+  background-color: var(--site-ticket-bg);
+  color: var(--site-ticket-fg);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 14px 32px -12px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-ticket-stack:hover .site-ticket-card {
+    transform: translateY(-3px);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.10),
+      0 20px 40px -12px rgba(0, 0, 0, 0.28);
+  }
 }
 
 .pressable:focus-visible,

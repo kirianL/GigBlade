@@ -27,15 +27,15 @@ export function ContactoSection({ site }: SiteTemplateProps) {
     <section
       id="contacto"
       data-section="contacto"
-      className="relative w-full py-14 sm:py-20 md:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto border-t border-[var(--site-card-border)]"
+      className="relative w-full py-16 sm:py-24 md:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
         <SiteReveal className="lg:col-span-5 flex flex-col gap-6">
           <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-[var(--site-muted)]">
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--site-muted)]">
               Contrataciones
             </span>
-            <h2 className="font-display text-5xl uppercase leading-[0.85] tracking-tighter text-[var(--site-fg)] sm:text-7xl md:text-8xl mt-2">
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] uppercase leading-[0.98] tracking-tight text-[var(--site-fg)] mt-3">
               Booking
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--site-muted)] sm:text-base">

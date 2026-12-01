@@ -48,13 +48,18 @@ export function MixesSection({ site }: SiteTemplateProps) {
     <section
       id="sets"
       data-section="sets"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto border-t border-[var(--site-card-border)]"
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
-          <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter text-[var(--site-fg)] uppercase leading-[0.85]">
-            Sets
-          </h2>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+              Sesiones
+            </p>
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98]">
+              Sets
+            </h2>
+          </div>
           <span className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider">
             YouTube & SoundCloud
           </span>

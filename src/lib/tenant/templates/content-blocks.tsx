@@ -1,7 +1,152 @@
 "use client";
 
+import type { SiteEvent } from "@/domain/site-profile";
 import type { SiteTemplateProps } from "@/lib/tenant/templates/types";
 import { SiteReveal } from "@/lib/tenant/templates/reveal";
+
+function QrPassMark({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1.2" />
+      <rect x="14" y="3" width="7" height="7" rx="1.2" />
+      <rect x="3" y="14" width="7" height="7" rx="1.2" />
+      <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1" />
+    </svg>
+  );
+}
+
+function TicketCard({
+  event,
+  hasContact,
+}: {
+  event: SiteEvent;
+  hasContact: boolean;
+}) {
+  const parsedDate = new Date(`${event.date}T00:00:00Z`);
+  const dayMonth = new Intl.DateTimeFormat("es-CR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(parsedDate);
+  const yearLabel = new Intl.DateTimeFormat("es-CR", {
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsedDate);
+
+  return (
+    <div className="site-ticket-stack relative pb-4">
+      {/* Stacked pass layers behind the primary ticket (matching ticket stack depth) */}
+      <div
+        aria-hidden="true"
+        className="site-ticket-bottom-notch-mask pointer-events-none absolute inset-x-4 bottom-0 top-4 rounded-[20px] border border-[var(--site-ticket-border)] bg-[var(--site-ticket-bg)] opacity-45 shadow-sm"
+      />
+      <div
+        aria-hidden="true"
+        className="site-ticket-bottom-notch-mask pointer-events-none absolute inset-x-2 bottom-2 top-2 rounded-[20px] border border-[var(--site-ticket-border)] bg-[var(--site-ticket-bg)] opacity-75 shadow-sm"
+      />
+
+      {/* Primary Notched Ticket Card */}
+      <article className="site-ticket-card site-ticket-notch-mask relative z-10 flex h-full flex-col rounded-[20px] border border-[var(--site-ticket-border)] p-5 sm:p-6">
+        {/* Top Row: Date/Year on left + Pass/QR mark on right */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <time
+              dateTime={event.date}
+              className="block text-sm font-semibold tracking-tight tabular-nums capitalize"
+            >
+              {dayMonth}
+            </time>
+            <span
+              className="mt-0.5 block text-xs tabular-nums"
+              style={{ color: "var(--site-ticket-muted)" }}
+            >
+              {yearLabel}
+            </span>
+          </div>
+
+          <div
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-mono uppercase tracking-wider"
+            style={{ color: "var(--site-ticket-muted)" }}
+          >
+            <span>Pass</span>
+            <QrPassMark className="h-4 w-4" />
+          </div>
+        </div>
+
+        {/* Title & Venue Location */}
+        <div className="mt-5">
+          <h3 className="text-xl font-semibold leading-snug tracking-tight text-balance sm:text-[22px]">
+            {event.venue}
+          </h3>
+          <p
+            className="mt-1 text-sm leading-relaxed text-pretty"
+            style={{ color: "var(--site-ticket-muted)" }}
+          >
+            {event.location}
+          </p>
+        </div>
+
+        {/* Optional Event Photo */}
+        {event.photo ? (
+          <div className="mt-4 overflow-hidden rounded-xl ring-1 ring-black/10">
+            <img
+              src={event.photo}
+              alt={`Foto de ${event.venue}`}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        ) : null}
+
+        {/* Perforated Stub Divider & Action */}
+        <div className="mt-auto pt-5">
+          <div
+            aria-hidden="true"
+            className="mb-4 border-t border-dashed"
+            style={{ borderColor: "var(--site-ticket-border)" }}
+          />
+          <div className="flex items-center justify-between gap-3">
+            <span
+              className="font-mono text-[11px] uppercase tracking-widest"
+              style={{ color: "var(--site-ticket-muted)" }}
+            >
+              {event.ticketUrl ? "Entrada oficial" : "Booking directo"}
+            </span>
+
+            {event.ticketUrl ? (
+              <a
+                href={event.ticketUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="pressable site-chip inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--site-ticket-fg)] px-4 text-xs font-medium tracking-tight text-[var(--site-ticket-bg)]"
+              >
+                <span>Entradas</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : hasContact ? (
+              <a
+                href="#contacto"
+                className="pressable site-chip inline-flex min-h-10 items-center rounded-full border border-[var(--site-ticket-border)] px-4 text-xs font-medium tracking-tight"
+              >
+                Consultar
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+}
 
 export function BioSection({ site }: SiteTemplateProps) {
   const profile = site.profile;
@@ -10,11 +155,13 @@ export function BioSection({ site }: SiteTemplateProps) {
     <section
       id="bio"
       data-section="bio"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto border-t border-[var(--site-card-border)]"
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-
-        <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter text-[var(--site-fg)] uppercase leading-[0.85]">
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+          Biografía
+        </p>
+        <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
           La narrativa sonora
         </h2>
       </SiteReveal>
@@ -22,19 +169,18 @@ export function BioSection({ site }: SiteTemplateProps) {
       <div
         className={
           profile.bioStyle === "columns"
-            ? "mt-12 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
-            : "mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-16"
+            ? "mt-10 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
+            : "mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-16"
         }
       >
-        {/* Left Column: Big Editorial Quote / Bio */}
         <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-8"}>
           <SiteReveal delay={0.08} yOffset={24}>
             {profile.bio ? (
               <p
                 className={
                   profile.bioStyle === "columns"
-                    ? "text-base font-light leading-relaxed text-[var(--site-fg)] sm:text-lg"
-                    : "text-xl font-light leading-relaxed text-[var(--site-fg)] sm:text-2xl md:text-3xl"
+                    ? "text-base font-normal leading-relaxed text-[var(--site-fg)]/90 sm:text-lg text-pretty"
+                    : "text-xl font-normal leading-relaxed text-[var(--site-fg)] sm:text-2xl md:text-[26px] text-pretty"
                 }
               >
                 {profile.bioStyle === "columns" ? profile.bio : <>&ldquo;{profile.bio}&rdquo;</>}
@@ -44,7 +190,7 @@ export function BioSection({ site }: SiteTemplateProps) {
 
           {profile.tagline ? (
             <SiteReveal delay={0.16} yOffset={20}>
-              <p className="mt-6 text-sm sm:text-base text-[var(--site-muted)] leading-relaxed max-w-xl">
+              <p className="mt-5 text-sm sm:text-base text-[var(--site-muted)] leading-relaxed max-w-xl text-pretty">
                 {profile.tagline}
               </p>
             </SiteReveal>
@@ -52,16 +198,16 @@ export function BioSection({ site }: SiteTemplateProps) {
         </div>
 
         {profile.city ? (
-          <div className={profile.bioStyle === "columns" ? undefined : "mt-8 lg:col-span-4 lg:mt-0"}>
+          <div className={profile.bioStyle === "columns" ? undefined : "mt-4 lg:col-span-4 lg:mt-0"}>
             <SiteReveal delay={0.12} yOffset={20}>
-            <div>
-              <p className="text-xl sm:text-2xl font-medium text-[var(--site-fg)] uppercase tracking-tight">
-                {profile.city}
-              </p>
-              <p className="text-sm text-[var(--site-muted)] mt-1 uppercase tracking-widest font-mono">
-                Ciudad
-              </p>
-            </div>
+              <div className="inline-flex flex-col rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] px-5 py-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+                  Base
+                </p>
+                <p className="mt-1 text-lg sm:text-xl font-medium text-[var(--site-fg)] tracking-tight">
+                  {profile.city}
+                </p>
+              </div>
             </SiteReveal>
           </div>
         ) : null}
@@ -86,120 +232,96 @@ export function AgendaSection({ site }: SiteTemplateProps) {
     <section
       id="agenda"
       data-section="agenda"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto border-t border-[var(--site-card-border)]"
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-
-            <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter text-[var(--site-fg)] uppercase leading-[0.85]">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+              En vivo
+            </p>
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Próximas Fechas
             </h2>
           </div>
-          <span className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider">
+          <span className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider tabular-nums">
             {events.length} {events.length === 1 ? "fecha" : "fechas"}
           </span>
         </div>
       </SiteReveal>
 
       {site.profile.agendaStyle === "cards" ? (
-        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
+        <ul className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-2">
           {events.map((event, index) => (
             <li key={`${event.date}-${event.venue}`}>
               <SiteReveal delay={Math.min(index * 0.05, 0.2)}>
-                <article className="site-card flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)]">
-                  {event.photo ? (
-                    <img
-                      src={event.photo}
-                      alt={`Foto de ${event.venue}`}
-                      className="aspect-video w-full object-cover"
-                    />
-                  ) : null}
-                  <div className="flex flex-1 flex-col gap-4 p-4">
-                  <time
-                    dateTime={event.date}
-                    className="font-mono text-sm font-semibold uppercase text-[var(--site-accent)]"
-                  >
-                    {formatDate(event.date)}
-                  </time>
-                  <div>
-                    <h3 className="text-lg font-medium text-[var(--site-fg)]">{event.venue}</h3>
-                    <p className="text-sm text-[var(--site-muted)]">{event.location}</p>
-                  </div>
-                  {event.ticketUrl ? (
-                    <a
-                      href={event.ticketUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="pressable site-chip mt-auto inline-flex min-h-11 items-center self-start rounded-full border border-[var(--site-card-border)] px-4 text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
-                    >
-                      Entradas <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : hasContact ? (
-                    <a
-                      href="#contacto"
-                      className="pressable site-chip mt-auto inline-flex min-h-11 items-center self-start rounded-full border border-[var(--site-card-border)] px-4 text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
-                    >
-                      Consultar
-                    </a>
-                  ) : null}
-                  </div>
-                </article>
+                <TicketCard event={event} hasContact={hasContact} />
               </SiteReveal>
             </li>
           ))}
         </ul>
       ) : (
-      <div className="flex flex-col divide-y divide-[var(--site-card-border)] border-y border-[var(--site-card-border)]">
-        {events.map((event, index) => (
-          <SiteReveal key={`${event.date}-${event.venue}`} delay={Math.min(index * 0.05, 0.2)}>
-            <article className="site-agenda-row py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group px-3 -mx-3 rounded-lg transition-colors duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)]">
-              <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
-              {event.photo ? (
-                <img
-                  src={event.photo}
-                  alt={`Foto de ${event.venue}`}
-                  className="aspect-video w-full rounded-xl object-cover sm:aspect-square sm:h-20 sm:w-20 sm:shrink-0"
-                />
-              ) : null}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-8">
-                <time
-                  dateTime={event.date}
-                  className="font-mono text-sm sm:text-base text-[var(--site-accent)] font-semibold uppercase"
-                >
-                  {formatDate(event.date)}
-                </time>
-                <div>
-                  <h3 className="text-lg sm:text-xl font-medium text-[var(--site-fg)]">
-                    {event.venue}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[var(--site-muted)]">
-                    {event.location}
-                  </p>
+        <div className="flex flex-col gap-4">
+          {events.map((event, index) => (
+            <SiteReveal key={`${event.date}-${event.venue}`} delay={Math.min(index * 0.05, 0.2)}>
+              <article className="site-ticket-card site-ticket-notch-mask relative flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-[18px] border border-[var(--site-ticket-border)] px-5 py-5 sm:px-7">
+                <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
+                  {event.photo ? (
+                    <img
+                      src={event.photo}
+                      alt={`Foto de ${event.venue}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-video w-full rounded-xl object-cover ring-1 ring-black/10 sm:aspect-square sm:h-16 sm:w-16 sm:shrink-0"
+                    />
+                  ) : null}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-7 min-w-0">
+                    <time
+                      dateTime={event.date}
+                      className="shrink-0 font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider tabular-nums"
+                      style={{ color: "var(--site-ticket-muted)" }}
+                    >
+                      {formatDate(event.date)}
+                    </time>
+                    <div className="min-w-0">
+                      <h3 className="text-lg sm:text-xl font-semibold tracking-tight truncate">
+                        {event.venue}
+                      </h3>
+                      <p
+                        className="text-xs sm:text-sm truncate"
+                        style={{ color: "var(--site-ticket-muted)" }}
+                      >
+                        {event.location}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              </div>
-              {event.ticketUrl ? (
-                <a
-                  href={event.ticketUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="pressable site-chip inline-flex items-center gap-1.5 self-start sm:self-auto px-4 py-2 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
-                >
-                  Entradas <span aria-hidden="true">↗</span>
-                </a>
-              ) : hasContact ? (
-                <a
-                  href="#contacto"
-                  className="pressable site-chip inline-flex items-center gap-1.5 self-start sm:self-auto px-4 py-2 rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-bg)] text-xs font-mono uppercase tracking-wider text-[var(--site-fg)]"
-                >
-                  Consultar
-                </a>
-              ) : null}
-            </article>
-          </SiteReveal>
-        ))}
-      </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-dashed" style={{ borderColor: "var(--site-ticket-border)" }}>
+                  <QrPassMark className="h-4 w-4 opacity-50 hidden sm:block" />
+                  {event.ticketUrl ? (
+                    <a
+                      href={event.ticketUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pressable site-chip inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--site-ticket-fg)] px-4 text-xs font-medium tracking-tight text-[var(--site-ticket-bg)]"
+                    >
+                      <span>Entradas</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : hasContact ? (
+                    <a
+                      href="#contacto"
+                      className="pressable site-chip inline-flex min-h-10 items-center rounded-full border border-[var(--site-ticket-border)] px-4 text-xs font-medium tracking-tight"
+                    >
+                      Consultar
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            </SiteReveal>
+          ))}
+        </div>
       )}
     </section>
   );

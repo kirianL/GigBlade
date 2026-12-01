@@ -94,12 +94,15 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
     <section
       id="enlaces"
       data-section="enlaces"
-      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto border-t border-[var(--site-card-border)]"
+      className="relative w-full py-20 sm:py-28 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto"
     >
       <SiteReveal>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-            <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter text-[var(--site-fg)] uppercase leading-[0.85]">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+              Plataformas
+            </p>
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Redes & Música
             </h2>
           </div>
@@ -148,7 +151,7 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
                   target="_blank"
                   rel="noreferrer"
                   data-link={key}
-                  className="pressable site-card group relative flex flex-col justify-between p-6 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] backdrop-blur-md min-h-[160px]"
+                  className="pressable site-card group relative flex flex-col justify-between p-6 rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] backdrop-blur-md min-h-[144px]"
                 >
                   {/* Top Bar: Icon */}
                   <div className="flex items-center justify-between">
@@ -163,7 +166,7 @@ export function EnlacesSection({ site }: SiteTemplateProps) {
                       {platform.label}
                     </h3>
                     <div className="mt-1 flex items-center justify-between text-xs font-mono text-[var(--site-muted)] transition-colors duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[var(--site-fg)]">
-                      <span>[ {platform.action} ]</span>
+                      <span>{platform.action}</span>
                       <span className="transform transition-transform duration-[220ms] ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1">
                         →
                       </span>

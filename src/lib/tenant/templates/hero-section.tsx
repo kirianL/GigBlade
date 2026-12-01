@@ -9,7 +9,7 @@ const EMIL_EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 function AnimatedHeroTitle({
   title,
-  className = "font-display text-6xl font-bold uppercase leading-[0.8] tracking-tighter text-(--site-fg) sm:text-8xl md:text-9xl lg:text-[12rem]",
+  className = "font-display text-[clamp(2.85rem,7.2vw,6.5rem)] font-bold uppercase leading-[0.9] tracking-tighter text-(--site-fg)",
 }: {
   title: string;
   className?: string;
@@ -180,7 +180,7 @@ function CinematicHero({ site }: SiteTemplateProps) {
     <section
       id="inicio"
       data-hero="cinematic"
-      className="relative min-h-[85vh] min-h-[90svh] w-full flex flex-col justify-end px-5 sm:px-8 md:px-12 pb-12 pt-28 overflow-hidden"
+      className="relative min-h-[82vh] min-h-[86svh] w-full flex flex-col justify-end px-5 sm:px-8 md:px-12 pb-14 pt-28 overflow-hidden"
     >
       {/* Background Image with Cinematic Overlays */}
       <div className="absolute inset-0 z-0 pointer-events-none select-none">
@@ -190,14 +190,14 @@ function CinematicHero({ site }: SiteTemplateProps) {
           fetchPriority="high"
           loading="eager"
           decoding="async"
-          className="w-full h-full object-cover brightness-75 contrast-110 scale-105"
+          className="w-full h-full object-cover brightness-[0.82] contrast-105"
           style={{ objectPosition: profile.heroPosition ?? "center" }}
         />
         {/* Top gradient — ensures navbar text is always legible */}
-        <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/70 via-black/40 to-transparent" />
-        {/* Bottom gradient — ensures hero text is legible */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--site-bg)] via-[var(--site-bg)]/60 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--site-bg)]/80 via-transparent to-[var(--site-bg)]/40" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/65 via-black/30 to-transparent" />
+        {/* Bottom gradient — ensures hero text is legible without washing out the portrait */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--site-bg)] via-[var(--site-bg)]/55 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--site-bg)]/70 via-transparent to-transparent" />
       </div>
 
       {/* Hero Content Container */}
@@ -235,7 +235,7 @@ function PosterHero({ site }: SiteTemplateProps) {
       data-hero="poster"
       className="relative w-full px-5 pb-16 pt-28 sm:px-8 md:px-12"
     >
-      <div className="mx-auto grid max-w-6xl items-start gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(260px,0.8fr)] md:gap-14">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(260px,0.8fr)] md:gap-14">
         <div className="site-hero-copy order-2 md:order-1">
           {profile.city ? (
             <p className="site-hero-tagline mb-4 font-mono text-xs uppercase tracking-[0.22em] text-[var(--site-muted)]">
@@ -244,7 +244,7 @@ function PosterHero({ site }: SiteTemplateProps) {
           ) : null}
           <AnimatedHeroTitle
             title={profile.displayName}
-            className="font-display text-5xl font-bold uppercase leading-[0.85] tracking-tighter text-(--site-fg) sm:text-7xl md:text-8xl"
+            className="font-display text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold uppercase leading-[0.92] tracking-tighter text-(--site-fg)"
           />
           {profile.tagline ? (
             <motion.p
@@ -302,7 +302,7 @@ function HeroCopy({
 }
 
 const STACKED_TITLE =
-  "font-display text-5xl font-bold uppercase leading-[0.85] tracking-tighter text-(--site-fg) sm:text-7xl md:text-8xl";
+  "font-display text-[clamp(2.5rem,5.5vw,4.75rem)] font-bold uppercase leading-[0.92] tracking-tighter text-(--site-fg)";
 
 function BandHero({ site }: SiteTemplateProps) {
   const profile = site.profile;

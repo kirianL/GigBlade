@@ -103,20 +103,23 @@ export function GallerySection({ site }: SiteTemplateProps) {
     <section
       id="galeria"
       data-component="gallery"
-      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-7xl mx-auto overflow-hidden"
+      className="relative w-full py-16 sm:py-24 px-5 sm:px-8 md:px-12 max-w-6xl mx-auto overflow-hidden"
     >
       <SiteReveal>
         {/* Gallery Header with Navigation Controls and Index */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <h2 className="font-display text-5xl sm:text-7xl md:text-8xl lg:text-9xl tracking-tighter text-[var(--site-fg)] uppercase leading-[0.85]">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--site-muted)]">
+              Galería
+            </p>
+            <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
               Momentos & Cabina
             </h2>
           </div>
 
           {/* Navigation Arrows & Counter */}
           <div className="flex items-center gap-4">
-            <div className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider">
+            <div className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider tabular-nums">
               <span className="text-[var(--site-fg)] font-bold">
                 {String(activeIndex + 1).padStart(2, "0")}
               </span>{" "}
