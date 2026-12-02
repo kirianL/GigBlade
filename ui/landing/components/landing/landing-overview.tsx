@@ -56,7 +56,7 @@ const OVERVIEW_TABS: readonly OverviewTab[] = [
 const PANEL_STATUS_ROWS = [
 	"Tema activo: Party",
 	"Optimización WebP: Activa",
-	"Datos separados por DJ",
+	"Datos separados por artista",
 	"Publicación instantánea",
 ] as const;
 

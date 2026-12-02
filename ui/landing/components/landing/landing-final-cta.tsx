@@ -17,7 +17,7 @@ export function LandingFinalCta() {
 				/>
 
 				<h2 className="paage-heading text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[64px] max-w-[740px] mx-auto">
-					Publicá tu página de DJ hoy
+					Publicá tu página de artista hoy
 				</h2>
 
 				<p className="mt-4 max-w-[480px] mx-auto text-[18px] leading-[28px] text-[#1b1b18]">

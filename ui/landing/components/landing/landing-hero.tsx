@@ -7,9 +7,9 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 const ROTATING_PHRASES = [
-	"tener tu página de DJ",
+	"tener tu página de artista",
 	"recibir contrataciones",
-	"mostrar tus sets y fechas",
+	"mostrar tu música y fechas",
 	"conectar tu propio dominio",
 ] as const;
 
@@ -119,7 +119,7 @@ export function LandingHero() {
 								/>
 							))}
 						</span>
-						<span>Páginas en vivo para DJs en Costa Rica</span>
+						<span>Páginas en vivo para artistas en Costa Rica</span>
 					</div>
 
 					<h1 className="paage-heading mt-6 text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[61px]">

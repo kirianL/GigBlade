@@ -137,7 +137,7 @@ export function LandingStudioShowcase() {
 			<div className="max-w-[600px]">
 				<div className="paage-eyebrow">
 					<SlidersHorizontal className="size-3.5" aria-hidden="true" />
-					<span>Panel DJ</span>
+					<span>Panel de artista</span>
 				</div>
 
 				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
