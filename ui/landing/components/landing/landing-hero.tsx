@@ -123,19 +123,24 @@ export function LandingHero() {
 					</div>
 
 					<h1 className="paage-heading mt-6 text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[61px]">
-						<span className="block">La forma más rápida de</span>
-						<span className="relative mt-1 grid min-h-[2.12em] place-items-center sm:min-h-[1.12em]">
-							<span className="sr-only">{ROTATING_PHRASES[0]}</span>
+						La forma más rápida de <br />
+						<span
+							aria-live="polite"
+							className="relative inline-block whitespace-nowrap align-top"
+						>
+							<span className="opacity-0">
+								{ROTATING_PHRASES[phraseIndex]}
+							</span>
 							<AnimatePresence mode="wait" initial={false}>
 								<motion.span
 									key={ROTATING_PHRASES[phraseIndex]}
+									data-word={ROTATING_PHRASES[phraseIndex]}
 									aria-hidden="true"
 									initial={
 										prefersReducedMotion
 											? { opacity: 1 }
 											: {
 													opacity: 0,
-													y: 8,
 													filter: "blur(16px)",
 													backgroundPositionX: "100%",
 												}
@@ -145,7 +150,6 @@ export function LandingHero() {
 											? { opacity: 1 }
 											: {
 													opacity: 1,
-													y: 0,
 													filter: "blur(0px)",
 													backgroundPositionX: "0%",
 												}
@@ -153,38 +157,36 @@ export function LandingHero() {
 									exit={
 										prefersReducedMotion
 											? { opacity: 0 }
-											: { opacity: 0, y: -8, filter: "blur(16px)" }
+											: { opacity: 0, filter: "blur(16px)" }
 									}
 									transition={
 										prefersReducedMotion
 											? { duration: 0 }
 											: {
-													duration: 0.75,
+													duration: 0.55,
 													ease: [0.22, 1, 0.36, 1],
-													backgroundPositionX: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+													backgroundPositionX: {
+														duration: 1.0,
+														ease: [0.22, 1, 0.36, 1],
+													},
 												}
 									}
 									style={
 										prefersReducedMotion
 											? undefined
 											: {
-													top: "-0.15em",
-													bottom: "-0.15em",
-													paddingTop: "0.15em",
-													paddingBottom: "0.15em",
+													top: "-0.3em",
+													bottom: "-0.3em",
+													paddingTop: "0.3em",
+													paddingBottom: "0.3em",
 													backgroundImage:
 														"linear-gradient(90deg in oklch, #1B1B18 0%, #1B1B18 38%, #c99eff 42%, #c99eff 58%, #1B1B18 62%, #1B1B18 100%)",
 													backgroundSize: "400% 100%",
 													backgroundRepeat: "no-repeat",
-													WebkitBackgroundClip: "text",
-													backgroundClip: "text",
-													color: "transparent",
 												}
 									}
-									className="col-start-1 row-start-1 block"
-								>
-									{ROTATING_PHRASES[phraseIndex]}
-								</motion.span>
+									className="pointer-events-none absolute inset-0 bg-clip-text text-center text-transparent before:content-[attr(data-word)]"
+								/>
 							</AnimatePresence>
 						</span>
 					</h1>
