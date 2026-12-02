@@ -231,7 +231,7 @@ const CARDS_BY_TAB: Record<OverviewTabId, readonly [OverviewCard, OverviewCard]>
 			backdrop: "/images/showcase/backdrop-bookings-form.webp",
 			visual: (
 				<DesktopShowcaseMockup
-					src="/images/showcase/hndrxx-bookings.webp"
+					src="/images/showcase/hndrxx-bookings.webp?v=2"
 					alt="Formulario de contrataciones de Hndrxx en GigBlades"
 					width={1280}
 					height={800}
@@ -245,7 +245,7 @@ const CARDS_BY_TAB: Record<OverviewTabId, readonly [OverviewCard, OverviewCard]>
 			backdrop: "/images/showcase/backdrop-bookings-sets.webp",
 			visual: (
 				<DesktopShowcaseMockup
-					src="/images/showcase/hndrxx-sets.webp"
+					src="/images/showcase/hndrxx-sets.webp?v=2"
 					alt="Sección de sets de YouTube y SoundCloud de Hndrxx"
 					width={1280}
 					height={800}
