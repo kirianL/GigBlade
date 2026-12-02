@@ -78,12 +78,7 @@ export function LandingCommunityDark() {
 
 			<div className="relative z-10">
 				<div className="px-5 text-center">
-					<div className="paage-eyebrow-dark">
-						<Radio className="size-3.5" aria-hidden="true" />
-						<span>En vivo</span>
-					</div>
-
-					<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-white md:text-[48px]">
+					<h2 className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-white md:text-[48px]">
 						Páginas reales en producción
 					</h2>
 
@@ -119,17 +114,12 @@ export function LandingCommunityDark() {
 							/>
 
 							<div className="absolute inset-x-0 bottom-0 p-4 flex items-center justify-between gap-3">
-								<div className="flex min-w-0 items-center gap-3">
-									<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm ring-1 ring-white/20 text-[12px] font-medium text-white">
-										{card.initials}
-									</span>
-									<div className="min-w-0">
-										<div className="truncate text-[15px] font-medium text-white leading-tight">
-											{card.title}
-										</div>
-										<div className="truncate text-[12px] text-white/70 mt-0.5">
-											{card.domain}
-										</div>
+								<div className="min-w-0">
+									<div className="truncate text-[15px] font-medium text-white leading-tight">
+										{card.title}
+									</div>
+									<div className="truncate text-[12px] text-white/70 mt-0.5">
+										{card.domain}
 									</div>
 								</div>
 
