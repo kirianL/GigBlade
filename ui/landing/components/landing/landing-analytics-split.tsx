@@ -64,10 +64,9 @@ export function LandingAnalyticsSplit() {
 			});
 
 			L.tileLayer(
-				"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+				"https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 				{
-					attribution: "&copy; OpenStreetMap &copy; CARTO",
-					subdomains: "abcd",
+					attribution: "&copy; OpenStreetMap",
 					maxZoom: 19,
 				},
 			).addTo(map);
@@ -178,7 +177,7 @@ export function LandingAnalyticsSplit() {
 						<div className="relative w-full sm:w-[78%] h-[300px] sm:h-[360px] overflow-hidden rounded-[18px] border border-[#e7e5e1] bg-[#f4f4f1] shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
 							<div
 								ref={mapContainerRef}
-								className="h-full w-full z-0"
+								className="h-full w-full z-0 grayscale-[20%] brightness-[1.03] contrast-[0.96]"
 								aria-label={`Mapa interactivo de ${region.label}`}
 							/>
 							<div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-lg border border-[#e7e5e1] bg-white/95 px-3 py-1.5 text-[12px] font-medium text-[#1b1b18] shadow-sm">
