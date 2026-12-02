@@ -1,26 +1,19 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type * as LeafletNS from "leaflet";
 import { BarChart3, CalendarCheck, Disc3, MousePointerClick } from "lucide-react";
 import { DitherButtonLink } from "../designs-here/dither-button";
 import { cn } from "@/lib/utils";
 
 type RegionKey = "cr" | "us";
 
-type PulseMarker = {
-	id: string;
-	label: string;
-	cx: number;
-	cy: number;
-	delayMs: number;
-};
-
 type RegionConfig = {
 	id: RegionKey;
 	label: string;
-	viewBox: string;
-	path: string;
-	markers: readonly PulseMarker[];
+	center: [number, number];
+	zoom: number;
+	pinLabel: string;
 	bookingCity: string;
 	visitCountry: string;
 };
@@ -29,30 +22,18 @@ const REGIONS: Record<RegionKey, RegionConfig> = {
 	cr: {
 		id: "cr",
 		label: "Costa Rica",
-		viewBox: "0 0 420 340",
-		// Stylized geographic silhouette of Costa Rica
-		path: "M74 62 L106 54 L138 66 L176 74 L218 82 L254 96 L284 118 L314 146 L342 174 L334 198 L312 206 L304 226 L326 248 L318 278 L294 290 L268 272 L250 252 L238 228 L206 206 L174 188 L152 164 L126 154 L106 168 L84 156 L72 128 L60 104 L66 80 Z",
-		markers: [
-			{ id: "sj", label: "San José", cx: 204, cy: 158, delayMs: 0 },
-			{ id: "tam", label: "Tamarindo", cx: 88, cy: 118, delayMs: 450 },
-			{ id: "pv", label: "Puerto Viejo", cx: 312, cy: 176, delayMs: 900 },
-			{ id: "jac", label: "Jacó", cx: 162, cy: 178, delayMs: 1350 },
-		],
+		center: [9.9281, -84.0907],
+		zoom: 8,
+		pinLabel: "San José, Costa Rica — Bookings activos",
 		bookingCity: "San José, Costa Rica",
 		visitCountry: "CR / Costa Rica",
 	},
 	us: {
 		id: "us",
 		label: "USA",
-		viewBox: "0 0 420 340",
-		// Stylized geographic silhouette of contiguous United States
-		path: "M54 84 L98 76 L146 78 L194 78 L244 82 L286 92 L322 88 L356 76 L378 88 L372 112 L352 126 L344 148 L334 176 L322 202 L328 234 L318 258 L306 252 L296 226 L276 218 L250 222 L226 238 L208 264 L188 258 L174 234 L144 230 L114 218 L86 204 L62 178 L48 142 L46 110 Z",
-		markers: [
-			{ id: "mia", label: "Miami", cx: 318, cy: 244, delayMs: 0 },
-			{ id: "nyc", label: "New York", cx: 344, cy: 128, delayMs: 450 },
-			{ id: "la", label: "Los Angeles", cx: 74, cy: 186, delayMs: 900 },
-			{ id: "atx", label: "Austin", cx: 204, cy: 226, delayMs: 1350 },
-		],
+		center: [25.7617, -80.1918],
+		zoom: 5,
+		pinLabel: "Miami, FL — Bookings activos",
 		bookingCity: "Miami, FL",
 		visitCountry: "US / Estados Unidos",
 	},
@@ -61,6 +42,73 @@ const REGIONS: Record<RegionKey, RegionConfig> = {
 export function LandingAnalyticsSplit() {
 	const [regionKey, setRegionKey] = useState<RegionKey>("cr");
 	const region = REGIONS[regionKey];
+	const mapContainerRef = useRef<HTMLDivElement>(null);
+	const mapRef = useRef<LeafletNS.Map | null>(null);
+	const markerRef = useRef<LeafletNS.Marker | null>(null);
+
+	useEffect(() => {
+		let cancelled = false;
+
+		void Promise.all([
+			import("leaflet"),
+			import("leaflet/dist/leaflet.css" as string),
+		]).then(([L]) => {
+			if (cancelled || !mapContainerRef.current || mapRef.current) return;
+
+			const map = L.map(mapContainerRef.current, {
+				center: REGIONS.cr.center,
+				zoom: REGIONS.cr.zoom,
+				zoomControl: true,
+				scrollWheelZoom: false,
+				attributionControl: true,
+			});
+
+			L.tileLayer(
+				"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+				{
+					attribution: "&copy; OpenStreetMap &copy; CARTO",
+					subdomains: "abcd",
+					maxZoom: 19,
+				},
+			).addTo(map);
+
+			const pinIcon = L.divIcon({
+				className: "gb-leaflet-pin",
+				html: `<svg viewBox="0 0 28 40" width="28" height="40" aria-hidden="true">
+					<path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.3 21.7 0 14 0z" fill="#0081f1"></path>
+					<circle cx="14" cy="14" r="5" fill="#ffffff"></circle>
+				</svg>`,
+				iconSize: [28, 40],
+				iconAnchor: [14, 40],
+			});
+
+			const marker = L.marker(REGIONS.cr.center, { icon: pinIcon }).addTo(map);
+
+			mapRef.current = map;
+			markerRef.current = marker;
+		});
+
+		return () => {
+			cancelled = true;
+			mapRef.current?.remove();
+			mapRef.current = null;
+			markerRef.current = null;
+		};
+	}, []);
+
+	useEffect(() => {
+		const map = mapRef.current;
+		const marker = markerRef.current;
+		if (!map || !marker) return;
+
+		marker.setLatLng(region.center);
+		const prefersReducedMotion = window.matchMedia(
+			"(prefers-reduced-motion: reduce)",
+		).matches;
+		map.flyTo(region.center, region.zoom, {
+			duration: prefersReducedMotion ? 0 : 0.85,
+		});
+	}, [region]);
 
 	return (
 		<section
@@ -96,7 +144,7 @@ export function LandingAnalyticsSplit() {
 					</DitherButtonLink>
 				</div>
 
-				<div className="lg:col-span-7 relative min-h-[420px] sm:min-h-[460px] flex flex-col items-center lg:items-start justify-center gap-6">
+				<div className="lg:col-span-7 relative flex flex-col items-center lg:items-start justify-center gap-5">
 					{/* Minimalist Region Switcher: Costa Rica <-> USA */}
 					<div
 						role="tablist"
@@ -125,63 +173,21 @@ export function LandingAnalyticsSplit() {
 						})}
 					</div>
 
-					<div className="relative w-full flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-6 sm:gap-0">
-						<div className="relative w-full max-w-[380px] sm:max-w-[430px] aspect-[420/340]">
-							<svg
-								viewBox={region.viewBox}
-								className="h-full w-full select-none"
-								aria-hidden="true"
-							>
-								<defs>
-									<pattern
-										id="gb-map-dots"
-										width="10"
-										height="10"
-										patternUnits="userSpaceOnUse"
-									>
-										<circle cx="5" cy="5" r="1.55" fill="#706f6c" fillOpacity="0.34" />
-									</pattern>
-								</defs>
-
-								<path
-									d={region.path}
-									fill="url(#gb-map-dots)"
-									stroke="#d8d6d0"
-									strokeWidth={1.25}
-									strokeLinejoin="round"
-								/>
-
-								{region.markers.map((marker) => (
-									<g key={marker.id}>
-										<circle
-											cx={marker.cx}
-											cy={marker.cy}
-											r={12}
-											fill="#5ba8ff"
-											fillOpacity={0.24}
-											className="origin-center motion-safe:animate-pulse"
-											style={{
-												animationDelay: `${marker.delayMs}ms`,
-											}}
-										/>
-										<circle
-											cx={marker.cx}
-											cy={marker.cy}
-											r={4.5}
-											fill="#0081f1"
-										/>
-										<circle
-											cx={marker.cx}
-											cy={marker.cy}
-											r={1.7}
-											fill="#fdfdfc"
-										/>
-									</g>
-								))}
-							</svg>
+					<div className="relative w-full flex flex-col sm:flex-row items-center lg:items-stretch gap-5 sm:gap-0">
+						{/* Interactive Light Leaflet Map */}
+						<div className="relative w-full sm:w-[78%] h-[300px] sm:h-[360px] overflow-hidden rounded-[18px] border border-[#e7e5e1] bg-[#f4f4f1] shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
+							<div
+								ref={mapContainerRef}
+								className="h-full w-full z-0"
+								aria-label={`Mapa interactivo de ${region.label}`}
+							/>
+							<div className="pointer-events-none absolute bottom-3 left-3 z-[400] rounded-lg border border-[#e7e5e1] bg-white/95 px-3 py-1.5 text-[12px] font-medium text-[#1b1b18] shadow-sm">
+								{region.pinLabel}
+							</div>
 						</div>
 
-						<div className="flex flex-col gap-3 w-full max-w-[290px] sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2">
+						{/* Live Activity Cards */}
+						<div className="flex flex-col gap-3 w-full max-w-[290px] sm:w-[270px] sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 z-[500]">
 							<div className="bg-white rounded-[14px] p-3.5 ring-1 ring-[#e7e5e1] shadow-[0_12px_32px_rgba(0,0,0,0.08)]">
 								<div className="flex items-center gap-2 text-[13px] font-medium text-[#1b1b18]">
 									<span className="flex h-6 w-6 items-center justify-center rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] text-[#0081f1]">
