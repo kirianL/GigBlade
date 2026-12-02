@@ -98,9 +98,9 @@ function DesktopShowcaseMockup({
 
 function PhoneShowcaseMockup() {
 	return (
-		<div className="relative z-10 flex h-full w-full items-end justify-center px-6 pt-7">
-			<div className="w-[41%] max-w-[186px] translate-y-4 rounded-[24px] bg-white p-1.5 shadow-[0_22px_50px_rgba(0,0,0,0.22)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-2 motion-reduce:transform-none">
-				<div className="overflow-hidden rounded-[18px] bg-[#111] aspect-[390/760]">
+		<div className="relative z-10 flex h-full w-full items-end justify-center px-6 pt-4">
+			<div className="w-[38%] max-w-[172px] translate-y-1 rounded-[20px] bg-white p-[3px] shadow-[0_22px_50px_rgba(0,0,0,0.22)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-0 motion-reduce:transform-none">
+				<div className="overflow-hidden rounded-[17px] bg-[#111] aspect-[390/844]">
 					<img
 						src="/images/showcase/hndrxx-mobile.webp"
 						alt="Vista móvil de la página oficial de Hndrxx en GigBlades"
@@ -215,8 +215,8 @@ const CARDS_BY_TAB: Record<OverviewTabId, readonly [OverviewCard, OverviewCard]>
 			backdrop: "/images/showcase/backdrop-design-site.webp",
 			visual: (
 				<DesktopShowcaseMockup
-					src="/images/showcase/nico-desktop.webp"
-					alt="Sitio completo de Nico Rivas en GigBlades"
+					src="/images/showcase/hndrxx-desktop.webp"
+					alt="Sitio completo de Hndrxx en GigBlades"
 					width={1440}
 					height={900}
 				/>
