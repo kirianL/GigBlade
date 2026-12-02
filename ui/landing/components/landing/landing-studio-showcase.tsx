@@ -135,12 +135,7 @@ export function LandingStudioShowcase() {
 			className="py-20 md:py-28 px-5 sm:px-6 max-w-[1128px] mx-auto scroll-mt-16"
 		>
 			<div className="max-w-[600px]">
-				<div className="paage-eyebrow">
-					<SlidersHorizontal className="size-3.5" aria-hidden="true" />
-					<span>Panel de artista</span>
-				</div>
-
-				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
+				<h2 className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
 					Tu color, tu estilo, cero código
 				</h2>
 

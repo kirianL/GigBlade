@@ -285,12 +285,7 @@ export function LandingOverview() {
 		>
 			{/* Centered header */}
 			<div className="mx-auto flex max-w-[680px] flex-col items-center text-center">
-				<span className="paage-eyebrow">
-					<LayoutGrid className="size-3.5" aria-hidden="true" />
-					<span>Resumen</span>
-				</span>
-
-				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-balance text-[#1b1b18] md:text-[48px]">
+				<h2 className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-balance text-[#1b1b18] md:text-[48px]">
 					Todo lo que necesitás está aquí
 				</h2>
 
