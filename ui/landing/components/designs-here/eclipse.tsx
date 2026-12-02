@@ -107,18 +107,17 @@ export function EclipseBackdrop({ className }: { className?: string }) {
 		const tone = gl.getUniformLocation(program, "u_colour");
 
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const css = getComputedStyle(canvas).color;
+		const matched = css.match(/[\d.]+/g);
+		const parts = matched ? matched.slice(0, 3).map(Number) : [0, 129, 241];
+		const rgb = css.startsWith("color(") ? parts : parts.map((part) => part / 255);
+		gl.uniform3fv(tone, rgb);
+
 		let frame = 0;
 		let seen = true;
 
 		const draw = (now: number) => {
 			frame = 0;
-			const css = getComputedStyle(canvas).color;
-			const matched = css.match(/[\d.]+/g);
-			const parts = matched ? matched.slice(0, 3).map(Number) : [0, 129, 241];
-			gl.uniform3fv(
-				tone,
-				css.startsWith("color(") ? parts : parts.map((part) => part / 255),
-			);
 			gl.uniform2f(size, canvas.width, canvas.height);
 			gl.uniform1f(time, still ? 8 : now / 1000);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -130,8 +129,8 @@ export function EclipseBackdrop({ className }: { className?: string }) {
 		};
 
 		const sized = new ResizeObserver(() => {
-			canvas.width = Math.max(1, Math.round(canvas.clientWidth));
-			canvas.height = Math.max(1, Math.round(canvas.clientHeight));
+			canvas.width = Math.max(1, Math.round(canvas.clientWidth * 0.75));
+			canvas.height = Math.max(1, Math.round(canvas.clientHeight * 0.75));
 			gl.viewport(0, 0, canvas.width, canvas.height);
 			start();
 		});
