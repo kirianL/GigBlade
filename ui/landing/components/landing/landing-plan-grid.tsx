@@ -103,11 +103,11 @@ export function LandingPlanGrid() {
 		<section className="py-20 md:py-28 px-5 sm:px-6 max-w-[1128px] mx-auto">
 			<div className="mx-auto max-w-[620px] text-center">
 				<h2 className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
-					Todo claro desde el día uno
+					Todo lo que incluye tu página
 				</h2>
 				<p className="mt-4 text-[18px] leading-[28px] text-[#1b1b18]">
-					Un solo plan transparente: US$ 120 para dejar tu página lista y US$
-					30 al mes. El dominio lo comprás vos, aparte.
+					Un solo plan sin letras pequeñas: US$ 120 de puesta en marcha y US$
+					30 al mes. El dominio propio va por tu cuenta.
 				</p>
 			</div>
 
