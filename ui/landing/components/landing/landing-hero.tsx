@@ -64,7 +64,7 @@ export function LandingHero() {
 
 		const intervalId = window.setInterval(() => {
 			setPhraseIndex((current) => (current + 1) % ROTATING_PHRASES.length);
-		}, 3200);
+		}, 4200);
 
 		return () => window.clearInterval(intervalId);
 	}, [prefersReducedMotion]);
@@ -163,11 +163,11 @@ export function LandingHero() {
 										prefersReducedMotion
 											? { duration: 0 }
 											: {
-													duration: 0.55,
-													ease: [0.22, 1, 0.36, 1],
+													duration: 0.9,
+													ease: [0.16, 1, 0.3, 1],
 													backgroundPositionX: {
-														duration: 1.0,
-														ease: [0.22, 1, 0.36, 1],
+														duration: 1.8,
+														ease: [0.16, 1, 0.3, 1],
 													},
 												}
 									}
