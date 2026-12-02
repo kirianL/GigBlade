@@ -30,7 +30,7 @@ const STUDIO_TOPICS: readonly StudioTopic[] = [
 		id: "fechas",
 		label: "Fechas",
 		headline: "Agenda de shows siempre al día",
-		matchingCaptureIds: ["hndrxx-desktop", "kirian-desktop"],
+		matchingCaptureIds: ["hndrxx-desktop", "hndrxx-sets"],
 	},
 	{
 		id: "bookings",
@@ -75,10 +75,10 @@ const ORBIT_CAPTURES: readonly OrbitCapture[] = [
 		aspectClass: "aspect-[16/10]",
 	},
 	{
-		id: "kirian-desktop",
-		src: "/images/showcase/kirian-desktop.webp",
-		alt: "Captura de escritorio del sitio de Kirian",
-		label: "Kirian / Party",
+		id: "hndrxx-sets-orbit",
+		src: "/images/showcase/hndrxx-sets.webp",
+		alt: "Captura de escritorio de la sección de música de Hndrxx",
+		label: "Hndrxx / Música",
 		desktopPositionClass:
 			"md:top-1/2 md:-translate-y-1/2 md:left-4 lg:left-7 md:w-[128px] lg:w-[172px]",
 		aspectClass: "aspect-[16/10]",

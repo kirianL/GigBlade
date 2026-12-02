@@ -62,8 +62,8 @@ const PANEL_STATUS_ROWS = [
 
 const LIVE_DOMAINS = [
 	{ domain: "itshndrxx.com", artist: "Hndrxx" },
-	{ domain: "cr.kirian.dev", artist: "Nico Rivas" },
-	{ domain: "dj.kirian.dev", artist: "Kirian" },
+	{ domain: "nicorivas.com", artist: "Nico Rivas" },
+	{ domain: "valentinacosta.com", artist: "Valentina Acosta" },
 ] as const;
 
 function DesktopShowcaseMockup({

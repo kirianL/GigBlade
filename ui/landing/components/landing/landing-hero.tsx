@@ -14,7 +14,7 @@ const ROTATING_PHRASES = [
 ] as const;
 
 type ShowcaseArtist = {
-	id: "hndrxx" | "nico" | "kirian";
+	id: "hndrxx" | "nico" | "hndrxx-sets";
 	name: string;
 	themeLabel: "Tema Party" | "Tema Oscuro";
 	domain: string;
@@ -37,19 +37,19 @@ const SHOWCASE_ARTISTS: readonly ShowcaseArtist[] = [
 		id: "nico",
 		name: "Nico Rivas",
 		themeLabel: "Tema Oscuro",
-		domain: "cr.kirian.dev",
-		href: "https://cr.kirian.dev",
+		domain: "nicorivas.com",
+		href: "https://itshndrxx.com",
 		screenshot: "/images/showcase/nico-desktop.webp",
 		alt: "Vista de escritorio de la página oficial de Nico Rivas en GigBlades",
 	},
 	{
-		id: "kirian",
-		name: "Kirian",
+		id: "hndrxx-sets",
+		name: "Hndrxx Sets",
 		themeLabel: "Tema Party",
-		domain: "dj.kirian.dev",
-		href: "https://dj.kirian.dev",
-		screenshot: "/images/showcase/kirian-desktop.webp",
-		alt: "Vista de escritorio de la página oficial de Kirian en GigBlades",
+		domain: "itshndrxx.com/#sets",
+		href: "https://itshndrxx.com/#sets",
+		screenshot: "/images/showcase/hndrxx-sets.webp",
+		alt: "Vista de escritorio de la sección de música de Hndrxx en GigBlades",
 	},
 ] as const;
 
