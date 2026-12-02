@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
@@ -56,7 +56,7 @@ const SHOWCASE_ARTISTS: readonly ShowcaseArtist[] = [
 export function LandingHero() {
 	const prefersReducedMotion = useReducedMotion();
 	const [phraseIndex, setPhraseIndex] = useState(0);
-	const [selectedArtistId, setSelectedArtistId] =
+	const [selectedArtistId] =
 		useState<ShowcaseArtist["id"]>("hndrxx");
 
 	useEffect(() => {
@@ -210,80 +210,11 @@ export function LandingHero() {
 				{/* Floating showcase browser / builder frame */}
 				<div className="mx-auto mt-12 max-w-[1096px] rounded-[22px] bg-white p-2 ring-1 ring-[#e7e5e1] shadow-[0_24px_60px_-12px_rgba(27,27,24,0.14)] sm:mt-14 sm:p-2.5">
 					<div className="overflow-hidden rounded-[14px] ring-1 ring-[#eeeeec]">
-						{/* Top toolbar */}
-						<div className="flex flex-wrap items-center justify-between gap-2 rounded-t-[14px] border-b border-[#eeeeec] bg-[#fafaf9] px-3 py-2.5 sm:px-4">
-							<div
-								role="tablist"
-								aria-label="Ejemplos de sitios en vivo"
-								className="flex flex-wrap items-center gap-1.5"
-							>
-								{SHOWCASE_ARTISTS.map((artist) => {
-									const isActive = artist.id === activeArtist.id;
-									return (
-										<button
-											key={artist.id}
-											type="button"
-											role="tab"
-											aria-selected={isActive}
-											aria-controls={`hero-showcase-panel-${artist.id}`}
-											onClick={() => setSelectedArtistId(artist.id)}
-											className={cn(
-												"inline-flex cursor-pointer touch-manipulation items-center gap-2 rounded-full px-2.5 py-1 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6]",
-												isActive
-													? "bg-white text-[#1b1b18] ring-1 ring-[#e2e0dc] shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-													: "text-[#706f6c] hover:bg-[#f1f0ed] hover:text-[#1b1b18]",
-											)}
-										>
-											<img
-												src={artist.screenshot}
-												alt=""
-												width={18}
-												height={18}
-												className="h-[18px] w-[18px] rounded-full object-cover ring-1 ring-black/10"
-											/>
-											<span>{artist.name}</span>
-											<span
-												className={cn(
-													"hidden rounded-full px-2 py-0.5 text-[11px] font-medium sm:inline-flex",
-													isActive
-														? "bg-[#f3f2ef] text-[#575652]"
-														: "bg-transparent text-[#8b8984]",
-												)}
-											>
-												{artist.themeLabel}
-											</span>
-										</button>
-									);
-								})}
-							</div>
-
-							<div className="flex items-center gap-2">
-								<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[12px] font-medium text-[#0081f1]">
-									<Check
-										className="h-3.5 w-3.5 stroke-[2.25]"
-										aria-hidden="true"
-									/>
-									<span>Publicado</span>
-								</span>
-
-								<a
-									href={activeArtist.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									className="inline-flex touch-manipulation items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[12px] font-medium text-[#1b1b18] ring-1 ring-[#e7e5e1] transition-[background-color,border-color,color] duration-150 hover:bg-[#f5f4f1] hover:ring-[#d6d4cf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6]"
-								>
-									<span>{activeArtist.domain}</span>
-									<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-								</a>
-							</div>
-						</div>
-
 						{/* Inner image stage */}
 						<div
 							id={`hero-showcase-panel-${activeArtist.id}`}
-							role="tabpanel"
 							aria-label={`Vista previa de ${activeArtist.name}`}
-							className="relative aspect-[16/10] overflow-hidden rounded-b-[14px] bg-[#111]"
+							className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-[#111]"
 						>
 							{SHOWCASE_ARTISTS.map((artist) => {
 								const isActive = artist.id === activeArtist.id;
