@@ -141,13 +141,12 @@ export function LandingStudioShowcase() {
 				</div>
 
 				<h2 className="paage-heading mt-4 text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]">
-					Tres temas listos, cero código
+					Tu color, tu estilo, cero código
 				</h2>
 
 				<p className="mt-4 text-[18px] leading-[28px] text-[#1b1b18]/85">
-					Elegís entre Claro, Oscuro o Party, cargás tus fotos, bio, fechas y
-					sets, y publicás al instante. Hosting, SSL y optimización WebP
-					incluidos.
+					Elegís tu color principal, cargás tus fotos, bio, fechas y música, y
+					publicás al instante. Hosting, SSL y optimización WebP incluidos.
 				</p>
 			</div>
 
@@ -185,7 +184,7 @@ export function LandingStudioShowcase() {
 								)}
 							>
 								<img
-									src={capture.src}
+									src={`${capture.src}?v=2`}
 									alt={capture.alt}
 									loading="lazy"
 									decoding="async"
