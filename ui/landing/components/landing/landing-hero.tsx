@@ -106,8 +106,8 @@ export function LandingHero() {
 			<div className="mx-auto max-w-[1096px]">
 				{/* Centered top content */}
 				<div className="mx-auto flex max-w-[820px] flex-col items-center text-center">
-					<div className="inline-flex h-9 items-center gap-2 rounded-[40px] border border-[#e7e5e1] bg-white py-1.5 pr-3 pl-2 text-sm text-[#1b1b18]">
-						<span className="flex items-center -space-x-1.5" aria-hidden="true">
+					<div className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-[40px] border border-[#e7e5e1] bg-white py-1.5 pr-3 pl-2 text-xs text-[#1b1b18] sm:text-sm">
+						<span className="flex shrink-0 items-center -space-x-1.5" aria-hidden="true">
 							{SHOWCASE_ARTISTS.map((artist) => (
 								<img
 									key={artist.id}
@@ -122,11 +122,11 @@ export function LandingHero() {
 						<span>Páginas en vivo para artistas en Costa Rica</span>
 					</div>
 
-					<h1 className="paage-heading mt-6 text-[40px] leading-[40px] font-medium tracking-[-1.83px] text-[#1b1b18] md:text-[61px] md:leading-[61px]">
+					<h1 className="paage-heading mt-6 max-w-full text-[28px] leading-[32px] font-medium tracking-[-0.03em] text-[#1b1b18] sm:text-[42px] sm:leading-[44px] md:text-[61px] md:leading-[61px] md:tracking-[-1.83px]">
 						La forma más rápida de <br />
 						<span
 							aria-live="polite"
-							className="relative inline-block whitespace-nowrap align-top"
+							className="relative inline-block max-w-full whitespace-nowrap align-top"
 						>
 							<span className="opacity-0">
 								{ROTATING_PHRASES[phraseIndex]}
