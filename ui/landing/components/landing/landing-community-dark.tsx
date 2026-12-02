@@ -78,7 +78,7 @@ export function LandingCommunityDark() {
 					</p>
 				</div>
 
-				<div className="mt-12 flex gap-5 overflow-x-auto pb-4 px-5 sm:px-8 max-w-[1360px] mx-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+				<div className="mt-12 flex justify-center gap-5 overflow-x-auto pb-4 px-5 sm:px-8 max-w-[1360px] mx-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 					{LIVE_SITE_CARDS.map((card) => (
 						<a
 							key={card.id}
