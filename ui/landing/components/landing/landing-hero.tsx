@@ -131,7 +131,7 @@ export function LandingHero() {
 							<span className="opacity-0">
 								{ROTATING_PHRASES[phraseIndex]}
 							</span>
-							<AnimatePresence mode="wait" initial={false}>
+							<AnimatePresence initial={false}>
 								<motion.span
 									key={ROTATING_PHRASES[phraseIndex]}
 									data-word={ROTATING_PHRASES[phraseIndex]}
