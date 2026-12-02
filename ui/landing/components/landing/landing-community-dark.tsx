@@ -26,36 +26,6 @@ const LIVE_SITE_CARDS: readonly LiveSiteCard[] = [
 		alt: "Página móvil de Hndrxx en producción",
 		objectPositionClass: "object-top",
 	},
-	{
-		id: "nico-mobile",
-		title: "Nico Rivas",
-		initials: "NR",
-		domain: "nicorivas.com",
-		href: "https://itshndrxx.com",
-		img: "/images/showcase/nico-mobile.webp",
-		alt: "Página móvil de Nico Rivas en producción",
-		objectPositionClass: "object-top",
-	},
-	{
-		id: "hndrxx-sets",
-		title: "Hndrxx / Sets",
-		initials: "HX",
-		domain: "itshndrxx.com/#sets",
-		href: "https://itshndrxx.com/#sets",
-		img: "/images/showcase/hndrxx-sets.webp",
-		alt: "Sección de sets de Hndrxx en producción",
-		objectPositionClass: "object-[14%_top]",
-	},
-	{
-		id: "hndrxx-bookings",
-		title: "Hndrxx / Bookings",
-		initials: "HX",
-		domain: "itshndrxx.com/#contacto",
-		href: "https://itshndrxx.com/#contacto",
-		img: "/images/showcase/hndrxx-bookings.webp",
-		alt: "Sección de bookings de Hndrxx en producción",
-		objectPositionClass: "object-[18%_top]",
-	},
 ] as const;
 
 export function LandingCommunityDark() {
