@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { BarChart3, CalendarCheck, Disc3, MousePointerClick } from "lucide-react";
 import { DitherButtonLink } from "../designs-here/dither-button";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,16 @@ const REGION_META: Record<
 export function LandingAnalyticsSplit() {
 	const [regionKey, setRegionKey] = useState<RegionKey>("cr");
 	const meta = REGION_META[regionKey];
+
+	useEffect(() => {
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			return;
+		}
+		const id = window.setInterval(() => {
+			setRegionKey((prev) => (prev === "cr" ? "us" : "cr"));
+		}, 4500);
+		return () => window.clearInterval(id);
+	}, [regionKey]);
 
 	return (
 		<section
