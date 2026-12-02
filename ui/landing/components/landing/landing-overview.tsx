@@ -167,27 +167,27 @@ function DomainsCard() {
 					</span>
 				</div>
 
-				<ul className="mt-1 divide-y divide-[#f3f2ef]">
+				<ul className="mt-0.5 sm:mt-1 divide-y divide-[#f3f2ef]">
 					{LIVE_DOMAINS.map((item) => (
 						<li
 							key={item.domain}
-							className="flex items-center justify-between gap-3 py-3"
+							className="flex items-center justify-between gap-2.5 py-1.5 sm:py-3"
 						>
-							<div className="flex min-w-0 items-center gap-2.5">
-								<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#f4f3f0] text-[#575652] ring-1 ring-[#e7e5e1]">
-									<Lock className="h-3.5 w-3.5" aria-hidden="true" />
+							<div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+								<span className="flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-[7px] bg-[#f4f3f0] text-[#575652] ring-1 ring-[#e7e5e1]">
+									<Lock className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
 								</span>
 								<div className="min-w-0">
-									<p className="truncate text-[13px] font-medium text-[#1b1b18]">
+									<p className="truncate text-[12px] sm:text-[13px] font-medium text-[#1b1b18]">
 										{item.domain}
 									</p>
-									<p className="truncate text-[11px] text-[#706f6c]">
+									<p className="truncate text-[10px] sm:text-[11px] text-[#706f6c]">
 										{item.artist}
 									</p>
 								</div>
 							</div>
 
-							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[11px] font-medium text-[#0081f1]">
+							<span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-[#0081f1]">
 								<Lock className="h-2.5 w-2.5" aria-hidden="true" />
 								<span>HTTPS</span>
 							</span>
