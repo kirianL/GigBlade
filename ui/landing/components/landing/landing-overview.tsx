@@ -79,18 +79,16 @@ function DesktopShowcaseMockup({
 }) {
 	return (
 		<div className="relative z-10 flex h-full w-full items-end justify-center px-4 pt-6 sm:px-5 sm:pt-7">
-			<div className="w-[88%] translate-y-6 rounded-t-[14px] bg-white p-1.5 pb-0 shadow-[0_22px_50px_rgba(0,0,0,0.18)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-4 motion-reduce:transform-none">
-				<div className="overflow-hidden rounded-t-[9px] bg-[#111] aspect-[16/10]">
-					<img
-						src={src}
-						alt={alt}
-						width={width}
-						height={height}
-						loading="lazy"
-						decoding="async"
-						className="h-full w-full object-cover object-top"
-					/>
-				</div>
+			<div className="w-[88%] translate-y-6 overflow-hidden rounded-t-[12px] bg-[#111] aspect-[16/10] shadow-[0_22px_50px_rgba(0,0,0,0.18)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-4 motion-reduce:transform-none">
+				<img
+					src={src}
+					alt={alt}
+					width={width}
+					height={height}
+					loading="lazy"
+					decoding="async"
+					className="h-full w-full object-cover object-top"
+				/>
 			</div>
 		</div>
 	);
