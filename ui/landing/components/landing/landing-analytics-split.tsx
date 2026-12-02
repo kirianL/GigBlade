@@ -33,12 +33,7 @@ export function LandingAnalyticsSplit() {
 		>
 			<div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 				<div className="lg:col-span-5">
-					<div className="paage-eyebrow">
-						<BarChart3 className="size-3.5" aria-hidden="true" />
-						<span>Bookings y visitas</span>
-					</div>
-
-					<h2 className="paage-heading mt-4 text-[32px] leading-[1.15] font-medium tracking-[-1.2px] text-[#1b1b18] md:text-[40px]">
+					<h2 className="paage-heading text-[32px] leading-[1.15] font-medium tracking-[-1.2px] text-[#1b1b18] md:text-[40px]">
 						Visitas en vivo, bookings al instante
 					</h2>
 
