@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import { BarChart3, CalendarCheck, Disc3, MousePointerClick } from "lucide-react";
-import { DitherButtonLink } from "../designs-here/dither-button";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { RegionMap, type RegionKey } from "./centroamerica-map";
 
@@ -47,17 +47,12 @@ export function LandingAnalyticsSplit() {
 						contratación directo en tu panel, junto a WhatsApp y correo.
 					</p>
 
-					<DitherButtonLink
+					<Link
 						href="/acceso"
-						className="mt-7 text-[14px] touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
-						style={
-							{
-								"--dh-dbutton-colour": "#1b1b18",
-							} as CSSProperties
-						}
+						className="mt-7 inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#2f3037] bg-[linear-gradient(180deg,rgba(255,255,255,0.25)_0%,rgba(255,255,255,0)_100%),linear-gradient(90deg,#1b1b18_0%,#1b1b18_100%)] bg-clip-padding px-3.5 text-sm font-medium whitespace-nowrap text-[#f9f9f8] shadow-[0px_2px_3px_rgba(34,42,53,0.2),inset_0px_1px_1px_rgba(255,255,255,0.03)] transition-all select-none hover:opacity-90 active:translate-y-px touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
 					>
 						Empezá ahora
-					</DitherButtonLink>
+					</Link>
 				</div>
 
 				<div className="lg:col-span-7 relative flex flex-col items-center lg:items-start justify-center gap-4">

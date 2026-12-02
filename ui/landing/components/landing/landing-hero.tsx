@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check } from "lucide-react";
-import { RimButtonLink } from "../designs-here/rim-button";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 const ROTATING_PHRASES = [
@@ -133,24 +133,55 @@ export function LandingHero() {
 									initial={
 										prefersReducedMotion
 											? { opacity: 1 }
-											: { opacity: 0, y: 10, filter: "blur(6px)" }
+											: {
+													opacity: 0,
+													y: 8,
+													filter: "blur(16px)",
+													backgroundPositionX: "100%",
+												}
 									}
 									animate={
 										prefersReducedMotion
 											? { opacity: 1 }
-											: { opacity: 1, y: 0, filter: "blur(0px)" }
+											: {
+													opacity: 1,
+													y: 0,
+													filter: "blur(0px)",
+													backgroundPositionX: "0%",
+												}
 									}
 									exit={
 										prefersReducedMotion
 											? { opacity: 0 }
-											: { opacity: 0, y: -10, filter: "blur(6px)" }
+											: { opacity: 0, y: -8, filter: "blur(16px)" }
 									}
 									transition={
 										prefersReducedMotion
 											? { duration: 0 }
-											: { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+											: {
+													duration: 0.75,
+													ease: [0.22, 1, 0.36, 1],
+													backgroundPositionX: { duration: 1.15, ease: [0.22, 1, 0.36, 1] },
+												}
 									}
-									className="col-start-1 row-start-1 block text-[#1b1b18]"
+									style={
+										prefersReducedMotion
+											? undefined
+											: {
+													top: "-0.15em",
+													bottom: "-0.15em",
+													paddingTop: "0.15em",
+													paddingBottom: "0.15em",
+													backgroundImage:
+														"linear-gradient(90deg in oklch, #1B1B18 0%, #1B1B18 38%, #c99eff 42%, #c99eff 58%, #1B1B18 62%, #1B1B18 100%)",
+													backgroundSize: "400% 100%",
+													backgroundRepeat: "no-repeat",
+													WebkitBackgroundClip: "text",
+													backgroundClip: "text",
+													color: "transparent",
+												}
+									}
+									className="col-start-1 row-start-1 block"
 								>
 									{ROTATING_PHRASES[phraseIndex]}
 								</motion.span>
@@ -164,18 +195,13 @@ export function LandingHero() {
 					</p>
 
 					<div className="mt-7 text-[16px]">
-						<RimButtonLink
+						<Link
 							href="/acceso"
-							withArrow
-							className="touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
-							style={
-								{
-									"--dh-rim-button-colour": "#1b1b18",
-								} as CSSProperties
-							}
+							className="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#2f3037] bg-[linear-gradient(180deg,rgba(255,255,255,0.25)_0%,rgba(255,255,255,0)_100%),linear-gradient(90deg,#1b1b18_0%,#1b1b18_100%)] bg-clip-padding px-3.5 text-sm font-medium whitespace-nowrap text-[#f9f9f8] shadow-[0px_2px_3px_rgba(34,42,53,0.2),inset_0px_1px_1px_rgba(255,255,255,0.03)] transition-all select-none hover:opacity-90 active:translate-y-px touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]"
 						>
-							Creá tu página
-						</RimButtonLink>
+							<span>Creá tu página</span>
+							<ArrowUpRight className="size-4" aria-hidden="true" />
+						</Link>
 					</div>
 				</div>
 
