@@ -29,7 +29,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "optional",
-  preload: true,
+  preload: false,
   adjustFontFallback: true,
 });
 
@@ -46,6 +46,7 @@ const interTightHeading = Inter_Tight({
   subsets: ["latin"],
   weight: ["500", "600"],
   display: "swap",
+  preload: false,
   adjustFontFallback: true,
 });
 
@@ -54,6 +55,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  preload: false,
   adjustFontFallback: true,
 });
 

@@ -101,7 +101,7 @@ export function ArtistSignal({ site }: SiteTemplateProps) {
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-black/10 ring-1 ring-black/10 sm:w-36">
-                  <MixCover mix={featuredMix} fallbackSrc={fallbackCover} />
+                  <MixCover mix={featuredMix} fallbackSrc={fallbackCover} priority />
                 </span>
                 <div className="min-w-0">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-card-muted)]">

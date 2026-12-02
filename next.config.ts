@@ -99,6 +99,9 @@ if (process.env.NODE_ENV === "production") {
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "motion"],
+  },
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   allowedDevOrigins: [
     "192.168.50.197",
@@ -137,6 +140,24 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/favicon/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
       {
         source: "/captcha",
         headers: captchaFrameHeaders,

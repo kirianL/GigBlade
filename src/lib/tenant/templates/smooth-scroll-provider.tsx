@@ -1,6 +1,6 @@
 "use client";
 
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import {
   createContext,
   useContext,
@@ -54,7 +54,6 @@ export function SmoothScrollProvider({
   );
 
   useEffect(() => {
-    // Detect reduced motion preference
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -63,44 +62,47 @@ export function SmoothScrollProvider({
       return;
     }
 
-    // Detect touch / mobile devices (including Instagram In-App Browser)
     const isTouchDevice =
       "ontouchstart" in window ||
       navigator.maxTouchPoints > 0 ||
       window.matchMedia("(pointer: coarse)").matches;
 
-    // Do NOT run virtual scroll interpolation on touch / mobile devices:
-    // Native mobile browsers (iOS Safari, Android Chrome) have 120Hz hardware momentum scrolling.
-    // Intercepting scroll on touch causes scroll fighting, rubber-band jumps,
-    // and layout shifts when the browser navigation bar expands/collapses.
     if (isTouchDevice) {
       return;
     }
 
-    const instance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      syncTouch: false,
-      touchMultiplier: 1.0,
-      wheelMultiplier: 1.0,
-      autoRaf: false,
+    let cancelled = false;
+    let rafId = 0;
+    let instance: Lenis | null = null;
+
+    void import("lenis").then(({ default: LenisCtor }) => {
+      if (cancelled) return;
+
+      instance = new LenisCtor({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        syncTouch: false,
+        touchMultiplier: 1.0,
+        wheelMultiplier: 1.0,
+        autoRaf: false,
+      });
+
+      store.set(instance);
+
+      function raf(time: number) {
+        instance?.raf(time);
+        rafId = requestAnimationFrame(raf);
+      }
+      rafId = requestAnimationFrame(raf);
     });
 
-    store.set(instance);
-
-    let rafId: number;
-    function raf(time: number) {
-      instance.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
-    rafId = requestAnimationFrame(raf);
-
     return () => {
-      cancelAnimationFrame(rafId);
-      instance.destroy();
+      cancelled = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      instance?.destroy();
       store.set(null);
     };
   }, [store]);

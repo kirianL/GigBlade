@@ -139,6 +139,16 @@
   overflow-x: clip;
 }
 
+[data-tenant-site] #galeria,
+[data-tenant-site] #bio,
+[data-tenant-site] #agenda,
+[data-tenant-site] #enlaces,
+[data-tenant-site] #sets,
+[data-tenant-site] #contacto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
 [data-tenant-site][data-surface="gradient"] {
   background-color: color-mix(in srgb, var(--site-fg) 18%, var(--site-bg));
   --site-wash: linear-gradient(

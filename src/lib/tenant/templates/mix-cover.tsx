@@ -6,9 +6,10 @@ import { mixCoverUrl, type SiteMix } from "@/domain/site-mixes";
 type MixCoverProps = {
   mix: SiteMix;
   fallbackSrc: string;
+  priority?: boolean;
 };
 
-export function MixCover({ mix, fallbackSrc }: MixCoverProps) {
+export function MixCover({ mix, fallbackSrc, priority = false }: MixCoverProps) {
   const baseSrc = mixCoverUrl(mix) ?? fallbackSrc;
   const [resolved, setResolved] = useState<{ url: string; src: string } | null>(null);
   const src = resolved?.url === mix.url ? resolved.src : baseSrc;
@@ -36,6 +37,8 @@ export function MixCover({ mix, fallbackSrc }: MixCoverProps) {
       src={src}
       alt=""
       aria-hidden="true"
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
       onError={() => {
         if (src !== fallbackSrc) {
           setResolved({ url: mix.url, src: fallbackSrc });

@@ -168,28 +168,28 @@ export function BioSection({ site }: SiteTemplateProps) {
       <div
         className={
           profile.bioStyle === "columns"
-            ? "mt-10 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
-            : "mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12"
+            ? "mt-8 grid grid-cols-1 items-start gap-8 md:grid-cols-2"
+            : "mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10"
         }
       >
-        <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-8"}>
-          <SiteReveal delay={0.08} yOffset={24}>
+        <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-7"}>
+          <SiteReveal delay={0.06} yOffset={20}>
             {profile.bio ? (
               <p
                 className={
                   profile.bioStyle === "columns"
                     ? "text-base font-normal leading-relaxed text-[var(--site-fg)]/90 sm:text-lg text-pretty"
-                    : "text-xl font-normal leading-relaxed text-[var(--site-fg)] sm:text-2xl md:text-[26px] text-pretty"
+                    : "text-lg font-normal leading-[1.65] text-[var(--site-fg)] sm:text-xl md:text-[22px] text-pretty"
                 }
               >
-                {profile.bioStyle === "columns" ? profile.bio : <>&ldquo;{profile.bio}&rdquo;</>}
+                {profile.bio}
               </p>
             ) : null}
           </SiteReveal>
 
           {profile.tagline ? (
-            <SiteReveal delay={0.16} yOffset={20}>
-              <p className="mt-5 text-sm sm:text-base text-[var(--site-muted)] leading-relaxed max-w-xl text-pretty">
+            <SiteReveal delay={0.12} yOffset={16}>
+              <p className="mt-6 border-l-2 border-[var(--site-fg)]/35 pl-4 text-sm sm:text-base font-medium text-[var(--site-fg)]/85 leading-relaxed max-w-xl text-pretty">
                 {profile.tagline}
               </p>
             </SiteReveal>
@@ -197,48 +197,57 @@ export function BioSection({ site }: SiteTemplateProps) {
         </div>
 
         {profile.city || hasContact ? (
-          <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-4"}>
-            <SiteReveal delay={0.12} yOffset={20}>
-              <div className="site-card rounded-2xl border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-5 text-[var(--site-card-fg)]">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-card-muted)]">
-                  Press Kit
-                </p>
-                <dl className="mt-3 divide-y divide-[var(--site-card-border)]">
+          <div className={profile.bioStyle === "columns" ? undefined : "lg:col-span-5"}>
+            <SiteReveal delay={0.1} yOffset={20}>
+              <div className="site-card rounded-[22px] border border-[var(--site-card-border)] bg-[var(--site-card-bg)] p-5 sm:p-6 text-[var(--site-card-fg)]">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold tracking-tight text-base text-[var(--site-card-fg)]">
+                    {profile.displayName}
+                  </span>
+                  <span className="rounded-full border border-[var(--site-card-border)] bg-[var(--site-card-hover)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
+                    Press Kit
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
                   {profile.city ? (
-                    <div className="flex items-baseline justify-between gap-4 py-2.5 first:pt-0">
-                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
+                    <div className="rounded-xl bg-[var(--site-card-hover)] p-3.5">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
                         Base
-                      </dt>
-                      <dd className="text-right text-sm font-medium text-[var(--site-card-fg)]">
+                      </span>
+                      <strong className="mt-1 block truncate text-sm font-semibold text-[var(--site-card-fg)]">
                         {profile.city}
-                      </dd>
+                      </strong>
                     </div>
                   ) : null}
-                  <div className="flex items-baseline justify-between gap-4 py-2.5">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
+
+                  <div className="rounded-xl bg-[var(--site-card-hover)] p-3.5">
+                    <span className="block font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
                       Agenda
-                    </dt>
-                    <dd className="text-right text-sm font-medium text-[var(--site-card-fg)] tabular-nums">
+                    </span>
+                    <strong className="mt-1 block truncate text-sm font-semibold text-[var(--site-card-fg)] tabular-nums">
                       {eventsCount > 0
                         ? `${eventsCount} ${eventsCount === 1 ? "fecha activa" : "fechas activas"}`
                         : "Fechas abiertas"}
-                    </dd>
+                    </strong>
                   </div>
-                  <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
-                      Formato
-                    </dt>
-                    <dd className="text-right text-sm font-medium text-[var(--site-card-fg)]">
-                      Club / Festival / Privado
-                    </dd>
-                  </div>
-                </dl>
+                </div>
+
+                <div className="mt-2.5 rounded-xl bg-[var(--site-card-hover)] px-3.5 py-3 flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--site-card-muted)]">
+                    Formato
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-[var(--site-card-fg)]">
+                    Club / Festival / Privado
+                  </span>
+                </div>
+
                 {hasContact ? (
                   <a
                     href="#contacto"
-                    className="pressable mt-4 inline-flex w-full min-h-10 items-center justify-between rounded-xl border border-[var(--site-card-border)] bg-[var(--site-card-hover)] px-3.5 text-xs font-medium text-[var(--site-card-fg)] transition-colors hover:border-[color-mix(in_srgb,var(--site-card-fg)_25%,transparent)]"
+                    className="pressable mt-4 inline-flex w-full min-h-11 items-center justify-between rounded-xl bg-[var(--site-card-fg)] px-4 text-xs font-medium text-[var(--site-card-bg)] transition-opacity hover:opacity-90"
                   >
-                    <span>Solicitar rider o cotización</span>
+                    <span>Solicitar rider y disponibilidad</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 ) : null}
