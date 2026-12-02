@@ -98,8 +98,8 @@ function DesktopShowcaseMockup({
 
 function PhoneShowcaseMockup() {
 	return (
-		<div className="relative z-10 flex h-full w-full items-end justify-center px-6 pt-6">
-			<div className="w-[38%] max-w-[172px] translate-y-4 overflow-hidden rounded-[14px] bg-[#111] aspect-[390/844] shadow-[0_22px_50px_rgba(0,0,0,0.22)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-2 motion-reduce:transform-none">
+		<div className="relative z-10 flex h-full w-full items-end justify-center px-6 pt-8">
+			<div className="w-[38%] max-w-[172px] translate-y-8 overflow-hidden rounded-[14px] bg-[#111] aspect-[390/844] shadow-[0_22px_50px_rgba(0,0,0,0.22)] ring-1 ring-black/10 transition-transform duration-300 ease-out md:group-hover:translate-y-6 motion-reduce:transform-none">
 				<img
 					src="/images/showcase/hndrxx-mobile.webp"
 					alt="Vista móvil de la página oficial de Hndrxx en GigBlades"
