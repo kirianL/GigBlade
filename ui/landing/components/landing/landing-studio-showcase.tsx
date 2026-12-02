@@ -219,22 +219,50 @@ export function LandingStudioShowcase() {
 						</AnimatePresence>
 					</div>
 
-					<div className="mt-5 max-w-full overflow-x-auto rounded-[12px] bg-white/95 p-1 text-[11px] ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-						<SegmentedControl
-							label="Secciones y temas disponibles en el panel"
-							options={STUDIO_TOPICS.map((t) => ({
-								value: t.id,
-								label: t.label,
-							}))}
-							value={activeTopic.id}
-							onChange={(nextId) => {
-								const idx = STUDIO_TOPICS.findIndex((t) => t.id === nextId);
-								if (idx >= 0) {
-									setActiveIndex(idx);
-									setIsPaused(true);
-								}
-							}}
-						/>
+					<div
+						role="tablist"
+						aria-label="Secciones disponibles en el panel"
+						className="mt-5 inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[12px] bg-[#f4f3ef] p-1 text-[12px] ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+					>
+						{STUDIO_TOPICS.map((topic, idx) => {
+							const active = topic.id === activeTopic.id;
+							return (
+								<button
+									key={topic.id}
+									type="button"
+									role="tab"
+									aria-selected={active}
+									onClick={() => {
+										setActiveIndex(idx);
+										setIsPaused(true);
+									}}
+									className={cn(
+										"relative z-10 cursor-pointer touch-manipulation whitespace-nowrap rounded-[8px] px-3 py-1.5 font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6]",
+										active
+											? "text-[#1b1b18]"
+											: "text-[#706f6c] hover:text-[#1b1b18]",
+									)}
+								>
+									{active && (
+										<motion.span
+											layoutId="studio-topic-pill"
+											transition={
+												prefersReducedMotion
+													? { duration: 0 }
+													: {
+															type: "spring",
+															stiffness: 420,
+															damping: 34,
+															mass: 0.8,
+														}
+											}
+											className="absolute inset-0 -z-10 rounded-[8px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] ring-1 ring-black/5"
+										/>
+									)}
+									{topic.label}
+								</button>
+							);
+						})}
 					</div>
 				</div>
 
