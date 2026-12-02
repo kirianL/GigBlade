@@ -81,14 +81,14 @@ export function LandingHero() {
 				className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] overflow-hidden"
 			>
 				<div
-					className="absolute left-1/2 top-[-120px] h-[640px] w-[1120px] -translate-x-1/2 rounded-full blur-3xl"
+					className="absolute left-1/2 top-[-120px] h-[640px] w-[1120px] -translate-x-1/2 rounded-full"
 					style={{
 						background:
 							"radial-gradient(ellipse 62% 52% at 50% 34%, rgba(91, 168, 255, 0.34) 0%, rgba(26, 86, 214, 0.16) 44%, rgba(249, 249, 248, 0) 76%)",
 					}}
 				/>
 				<div
-					className="absolute left-[56%] top-[60px] h-[480px] w-[760px] -translate-x-1/2 rounded-full blur-3xl"
+					className="absolute left-[56%] top-[60px] h-[480px] w-[760px] -translate-x-1/2 rounded-full"
 					style={{
 						background:
 							"radial-gradient(ellipse 56% 52% at 52% 45%, rgba(129, 140, 248, 0.2) 0%, rgba(249, 249, 248, 0) 72%)",
