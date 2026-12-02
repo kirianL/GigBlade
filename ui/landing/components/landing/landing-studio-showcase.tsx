@@ -170,7 +170,7 @@ export function LandingStudioShowcase() {
 						<div
 							key={capture.id}
 							className={cn(
-								"hidden md:block absolute z-[5] rounded-[10px] bg-white p-1 overflow-hidden ring-1 shadow-[0_14px_34px_rgba(0,0,0,0.12)] transition-[transform,box-shadow,opacity] duration-300 motion-reduce:transition-none",
+								"hidden md:block absolute z-[5] rounded-[10px] bg-white p-1 overflow-hidden ring-1 shadow-[0_10px_24px_rgba(0,0,0,0.10)] will-change-transform transform-gpu transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
 								capture.desktopPositionClass,
 								isHighlighted
 									? "ring-[#1a56d6]/55 scale-[1.03] opacity-100 motion-reduce:scale-100"
@@ -215,7 +215,7 @@ export function LandingStudioShowcase() {
 								transition={
 									prefersReducedMotion
 										? { duration: 0 }
-										: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+										: { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
 								}
 								className="paage-heading text-[28px] sm:text-[42px] leading-[1.08] font-medium tracking-[-0.03em] text-[#1b1b18] text-balance"
 							>
@@ -224,7 +224,7 @@ export function LandingStudioShowcase() {
 						</AnimatePresence>
 					</div>
 
-					<div className="mt-5 max-w-full overflow-x-auto rounded-[12px] bg-white/75 p-1 text-[11px] backdrop-blur-sm ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+					<div className="mt-5 max-w-full overflow-x-auto rounded-[12px] bg-white/95 p-1 text-[11px] ring-1 ring-[#e7e5e1] shadow-[0_6px_20px_rgba(0,0,0,0.06)] sm:text-[14px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 						<SegmentedControl
 							label="Secciones y temas disponibles en el panel"
 							options={STUDIO_TOPICS.map((t) => ({
