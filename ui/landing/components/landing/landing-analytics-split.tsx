@@ -16,7 +16,7 @@ const REGION_META: Record<
 		visitCountry: "CR / Costa Rica",
 	},
 	us: {
-		label: "USA",
+		label: "Estados Unidos",
 		bookingCity: "Miami, FL",
 		visitCountry: "US / Estados Unidos",
 	},
@@ -71,12 +71,19 @@ export function LandingAnalyticsSplit() {
 				</div>
 
 				<div className="lg:col-span-7 relative flex flex-col items-center lg:items-start justify-center gap-4">
-					{/* Minimalist Switch: Costa Rica <-> USA */}
+					{/* Minimalist Switch: Costa Rica <-> Estados Unidos */}
 					<div
 						role="tablist"
 						aria-label="Región del mapa"
-						className="inline-flex items-center gap-1 rounded-full border border-[#e7e5e1] bg-[#f1f0ed] p-1"
+						className="relative inline-grid grid-cols-2 items-center rounded-full border border-[#e7e5e1] bg-[#f1f0ed] p-1"
 					>
+						<span
+							aria-hidden="true"
+							className={cn(
+								"pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+								regionKey === "us" ? "translate-x-full" : "translate-x-0",
+							)}
+						/>
 						{(["cr", "us"] as const).map((key) => {
 							const active = regionKey === key;
 							return (
@@ -87,9 +94,9 @@ export function LandingAnalyticsSplit() {
 									aria-selected={active}
 									onClick={() => setRegionKey(key)}
 									className={cn(
-										"cursor-pointer touch-manipulation rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6]",
+										"relative z-10 cursor-pointer touch-manipulation whitespace-nowrap rounded-full px-3.5 py-1.5 text-center text-[13px] font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6]",
 										active
-											? "bg-white text-[#1b1b18] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+											? "text-[#1b1b18]"
 											: "text-[#706f6c] hover:text-[#1b1b18]",
 									)}
 								>
