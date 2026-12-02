@@ -15,21 +15,21 @@ type StudioTopic = {
 
 const STUDIO_TOPICS: readonly StudioTopic[] = [
 	{
-		id: "claro",
-		label: "Claro",
-		headline: "Tema Claro listo para publicar",
+		id: "color",
+		label: "Color",
+		headline: "Elegí tu color y estilo al instante",
 		matchingCaptureIds: ["hndrxx-desktop", "nico-desktop"],
 	},
 	{
-		id: "oscuro",
-		label: "Oscuro",
-		headline: "Tema Oscuro de alto contraste",
+		id: "bio",
+		label: "Bio",
+		headline: "Tu bio y fotos en alta calidad",
 		matchingCaptureIds: ["nico-desktop", "nico-mobile"],
 	},
 	{
-		id: "party",
-		label: "Party",
-		headline: "Tema Party con estética club",
+		id: "fechas",
+		label: "Fechas",
+		headline: "Agenda de shows siempre al día",
 		matchingCaptureIds: ["hndrxx-desktop", "kirian-desktop"],
 	},
 	{
@@ -39,9 +39,9 @@ const STUDIO_TOPICS: readonly StudioTopic[] = [
 		matchingCaptureIds: ["hndrxx-bookings"],
 	},
 	{
-		id: "sets",
-		label: "Sets",
-		headline: "Mostrá tus sets y sesiones en vivo",
+		id: "musica",
+		label: "Música",
+		headline: "Mostrá tus lanzamientos y sesiones",
 		matchingCaptureIds: ["hndrxx-sets"],
 	},
 ] as const;
