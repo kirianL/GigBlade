@@ -1,11 +1,19 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { BarChart3, CalendarCheck, Disc3, MousePointerClick } from "lucide-react";
 import { DitherButtonLink } from "../designs-here/dither-button";
-import { CentroamericaMap } from "./centroamerica-map";
+import {
+	CENTROAMERICA_PINS,
+	CentroamericaMap,
+	type CountryPinData,
+} from "./centroamerica-map";
 
 export function LandingAnalyticsSplit() {
+	const [selectedPin, setSelectedPin] = useState<CountryPinData>(
+		CENTROAMERICA_PINS[0],
+	);
+
 	return (
 		<section
 			id="bookings"
@@ -41,9 +49,12 @@ export function LandingAnalyticsSplit() {
 				</div>
 
 				<div className="lg:col-span-7 relative flex flex-col sm:flex-row items-center lg:items-stretch gap-5 sm:gap-0">
-					{/* Centroamérica Vector Map */}
+					{/* Centroamérica d3-geo + world-atlas Map */}
 					<div className="relative w-full sm:w-[82%] aspect-[720/460] overflow-hidden rounded-[18px] border border-[#e7e5e1] bg-[#f4f4f1] shadow-[0_12px_32px_rgba(0,0,0,0.06)]">
-						<CentroamericaMap />
+						<CentroamericaMap
+							selectedId={selectedPin.id}
+							onSelect={setSelectedPin}
+						/>
 					</div>
 
 					{/* Live Activity Cards */}
@@ -60,7 +71,7 @@ export function LandingAnalyticsSplit() {
 									Club / Festival
 								</div>
 								<div className="bg-[#fafaf9] ring-1 ring-[#eeeeec] rounded-[10px] px-3 py-2 text-[13px] text-[#1b1b18]">
-									San José, Costa Rica
+									{selectedPin.city}
 								</div>
 							</div>
 						</div>
@@ -77,7 +88,7 @@ export function LandingAnalyticsSplit() {
 							</div>
 							<div className="mt-2.5 flex flex-col gap-1.5">
 								<div className="bg-[#fafaf9] ring-1 ring-[#eeeeec] rounded-[10px] px-3 py-2 text-[13px] text-[#1b1b18]">
-									CR / Costa Rica
+									{selectedPin.code}
 								</div>
 								<div className="bg-[#fafaf9] ring-1 ring-[#eeeeec] rounded-[10px] px-3 py-2 text-[13px] text-[#1b1b18]">
 									Móvil

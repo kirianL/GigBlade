@@ -1,169 +1,230 @@
 "use client";
 
-type CountryPin = {
-  id: string;
-  label: string;
-  cx: number;
-  cy: number;
-  labelX: number;
-  labelY: number;
-  active?: boolean;
+import { useMemo } from "react";
+import { geoMercator, geoPath } from "d3-geo";
+import { feature } from "topojson-client";
+import type { Topology, GeometryCollection } from "topojson-specification";
+import topologyData from "world-atlas/countries-50m.json";
+
+const WIDTH = 720;
+const HEIGHT = 460;
+const HIGHLIGHTED = new Set([
+	"Costa Rica",
+	"Panama",
+	"Guatemala",
+	"El Salvador",
+	"Honduras",
+	"Nicaragua",
+]);
+
+export type CountryPinData = {
+	id: string;
+	country: string;
+	city: string;
+	code: string;
+	lat: number;
+	lon: number;
+	labelSide: "left" | "right";
 };
 
-const PINS: readonly CountryPin[] = [
-  { id: "gt", label: "Guatemala", cx: 196, cy: 138, labelX: 112, labelY: 162 },
-  { id: "sv", label: "El Salvador", cx: 232, cy: 184, labelX: 144, labelY: 204 },
-  { id: "hn", label: "Honduras", cx: 288, cy: 168, labelX: 304, labelY: 164 },
-  { id: "ni", label: "Nicaragua", cx: 318, cy: 232, labelX: 334, labelY: 228 },
-  {
-    id: "cr",
-    label: "Costa Rica",
-    cx: 372,
-    cy: 304,
-    labelX: 280,
-    labelY: 300,
-    active: true,
-  },
-  { id: "pa", label: "Panamá", cx: 488, cy: 336, labelX: 504, labelY: 332 },
+export const CENTROAMERICA_PINS: readonly CountryPinData[] = [
+	{
+		id: "cr",
+		country: "Costa Rica",
+		city: "San José, Costa Rica",
+		code: "CR / Costa Rica",
+		lat: 9.9281,
+		lon: -84.0907,
+		labelSide: "left",
+	},
+	{
+		id: "pa",
+		country: "Panamá",
+		city: "Ciudad de Panamá, Panamá",
+		code: "PA / Panamá",
+		lat: 8.9824,
+		lon: -79.5199,
+		labelSide: "right",
+	},
+	{
+		id: "gt",
+		country: "Guatemala",
+		city: "Ciudad de Guatemala, GT",
+		code: "GT / Guatemala",
+		lat: 14.6349,
+		lon: -90.5069,
+		labelSide: "left",
+	},
+	{
+		id: "sv",
+		country: "El Salvador",
+		city: "San Salvador, SV",
+		code: "SV / El Salvador",
+		lat: 13.6929,
+		lon: -89.2182,
+		labelSide: "left",
+	},
+	{
+		id: "hn",
+		country: "Honduras",
+		city: "Tegucigalpa, HN",
+		code: "HN / Honduras",
+		lat: 14.0723,
+		lon: -87.1921,
+		labelSide: "right",
+	},
+	{
+		id: "ni",
+		country: "Nicaragua",
+		city: "Managua, NI",
+		code: "NI / Nicaragua",
+		lat: 12.1149,
+		lon: -86.2362,
+		labelSide: "right",
+	},
 ];
 
-export function CentroamericaMap() {
-  return (
-    <svg
-      viewBox="0 0 720 460"
-      className="h-full w-full select-none"
-      role="group"
-      aria-label="Mapa interactivo de GigBlades en Centroamérica"
-    >
-      <title>Mapa interactivo de GigBlades en Centroamérica</title>
+interface CountryProperties {
+	name: string;
+}
 
-      {/* Neighboring landmasses (Mexico & Colombia) */}
-      <g fill="#e5e3de" stroke="#f9f9f8" strokeWidth={1.2} strokeLinejoin="round">
-        {/* Southern Mexico / Yucatan */}
-        <path d="M0 0 H215 L228 38 L244 74 L214 96 L186 96 L168 122 L144 138 L108 124 L68 106 L34 94 L0 86 Z" />
-        {/* Northern Colombia */}
-        <path d="M558 342 L594 334 L636 312 L682 316 L720 332 V460 H534 L544 402 L552 368 Z" />
-      </g>
+export function CentroamericaMap({
+	selectedId,
+	onSelect,
+}: {
+	selectedId: string;
+	onSelect: (pin: CountryPinData) => void;
+}) {
+	const { countryPaths, pins } = useMemo(() => {
+		const projection = geoMercator()
+			.center([-84.8, 12.1])
+			.scale(1750)
+			.translate([WIDTH / 2, HEIGHT / 2]);
+		const pathGen = geoPath(projection);
 
-      {/* Central America Countries */}
-      <g stroke="#f9f9f8" strokeWidth={1.3} strokeLinejoin="round">
-        {/* Belize */}
-        <path
-          d="M214 96 L236 74 L244 102 L236 132 L222 132 Z"
-          fill="#dbeafe"
-        />
-        {/* Guatemala */}
-        <path
-          d="M168 122 L186 96 L214 96 L222 132 L236 132 L228 164 L198 182 L166 172 L156 146 Z"
-          fill="#dbeafe"
-        />
-        {/* El Salvador */}
-        <path
-          d="M198 182 L228 164 L252 178 L248 198 L212 194 Z"
-          fill="#dbeafe"
-        />
-        {/* Honduras */}
-        <path
-          d="M228 164 L236 132 L292 128 L346 146 L364 176 L326 184 L294 196 L252 178 Z"
-          fill="#dbeafe"
-        />
-        {/* Nicaragua */}
-        <path
-          d="M252 178 L294 196 L326 184 L364 176 L366 238 L358 274 L318 268 L286 244 L268 208 Z"
-          fill="#dbeafe"
-        />
-        {/* Costa Rica (Highlighted) */}
-        <path
-          d="M318 268 L358 274 L388 302 L408 326 L388 344 L362 328 L338 302 L316 284 Z"
-          fill="#0081f1"
-        />
-        {/* Panama */}
-        <path
-          d="M408 326 L448 318 L496 320 L538 332 L558 342 L552 368 L522 362 L486 352 L442 356 L402 344 L388 344 Z"
-          fill="#dbeafe"
-        />
-      </g>
+		const topo = topologyData as unknown as Topology<{
+			countries: GeometryCollection<CountryProperties>;
+		}>;
+		const countries = feature(topo, topo.objects.countries).features;
 
-      {/* Country Pins & Labels */}
-      {PINS.map((pin) => {
-        const isActive = Boolean(pin.active);
-        return (
-          <g key={pin.id}>
-            {isActive ? (
-              <>
-                <circle
-                  cx={pin.cx}
-                  cy={pin.cy}
-                  r={14}
-                  fill="#0081f1"
-                  fillOpacity={0.18}
-                  className="motion-safe:animate-pulse"
-                />
-                <circle
-                  cx={pin.cx}
-                  cy={pin.cy}
-                  r={6.5}
-                  fill="#ffffff"
-                  stroke="#0081f1"
-                  strokeWidth={2.5}
-                />
-                <rect
-                  x={pin.labelX}
-                  y={pin.labelY - 12}
-                  width={80}
-                  height={24}
-                  rx={6}
-                  fill="#ffffff"
-                  stroke="#e7e5e1"
-                  strokeWidth={1}
-                />
-                <text
-                  x={pin.labelX + 40}
-                  y={pin.labelY + 4}
-                  textAnchor="middle"
-                  fontSize={11.5}
-                  fontWeight={600}
-                  fill="#1b1b18"
-                >
-                  {pin.label}
-                </text>
-              </>
-            ) : (
-              <>
-                <circle
-                  cx={pin.cx}
-                  cy={pin.cy}
-                  r={4.5}
-                  fill="#ffffff"
-                  stroke="#0081f1"
-                  strokeWidth={2}
-                />
-                <rect
-                  x={pin.labelX}
-                  y={pin.labelY - 10}
-                  width={pin.label.length * 6.8 + 16}
-                  height={20}
-                  rx={5}
-                  fill="#ffffff"
-                  fillOpacity={0.92}
-                  stroke="#e7e5e1"
-                  strokeWidth={1}
-                />
-                <text
-                  x={pin.labelX + (pin.label.length * 6.8 + 16) / 2}
-                  y={pin.labelY + 3.5}
-                  textAnchor="middle"
-                  fontSize={10.5}
-                  fontWeight={500}
-                  fill="#5c5b58"
-                >
-                  {pin.label}
-                </text>
-              </>
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  );
+		const countryPaths = countries
+			.filter((c) => c.properties?.name !== "Antarctica")
+			.map((c, idx) => {
+				const d = pathGen(c);
+				const name = c.properties?.name ?? `country-${idx}`;
+				return {
+					key: `${name}-${idx}`,
+					name,
+					d: d ?? "",
+					highlighted: HIGHLIGHTED.has(name),
+				};
+			})
+			.filter((c) => c.d.length > 0);
+
+		const pins = CENTROAMERICA_PINS.map((p) => {
+			const projected = projection([p.lon, p.lat]);
+			const [x, y] = projected ?? [0, 0];
+			return { ...p, x, y };
+		});
+
+		return { countryPaths, pins };
+	}, []);
+
+	const selectedPin =
+		CENTROAMERICA_PINS.find((p) => p.id === selectedId) ?? CENTROAMERICA_PINS[0];
+
+	return (
+		<svg
+			viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+			className="h-full w-full select-none"
+			role="group"
+			aria-label="Mapa interactivo de GigBlades en Centroamérica"
+		>
+			<title>Mapa interactivo de GigBlades en Centroamérica</title>
+			<g>
+				{countryPaths.map((c) => {
+					const isSelectedCountry =
+						c.highlighted &&
+						((c.name === "Costa Rica" && selectedPin.id === "cr") ||
+							(c.name === "Panama" && selectedPin.id === "pa") ||
+							(c.name === "Guatemala" && selectedPin.id === "gt") ||
+							(c.name === "El Salvador" && selectedPin.id === "sv") ||
+							(c.name === "Honduras" && selectedPin.id === "hn") ||
+							(c.name === "Nicaragua" && selectedPin.id === "ni"));
+
+					return (
+						<path
+							key={c.key}
+							d={c.d}
+							fill={
+								isSelectedCountry
+									? "#0081f1"
+									: c.highlighted
+										? "#dbeafe"
+										: "#e5e3de"
+							}
+							fillOpacity={c.highlighted ? 0.96 : 0.88}
+							stroke="#f9f9f8"
+							strokeWidth={0.6}
+						/>
+					);
+				})}
+			</g>
+
+			{pins.map((pin) => {
+				const isSelected = selectedPin.id === pin.id;
+				const badgeWidth = pin.country.length * 7.2 + 16;
+				const isLeft = pin.labelSide === "left";
+				const rectX = isLeft ? -12 - badgeWidth : 12;
+				const textX = isLeft ? -12 - badgeWidth + 8 : 20;
+
+				return (
+					<g
+						key={pin.id}
+						transform={`translate(${pin.x}, ${pin.y})`}
+						className="cursor-pointer outline-none"
+						onMouseEnter={() => onSelect(pin)}
+						onClick={() => onSelect(pin)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" || e.key === " ") {
+								e.preventDefault();
+								onSelect(pin);
+							}
+						}}
+						tabIndex={0}
+						role="button"
+						aria-label={`Seleccionar ${pin.country}`}
+						aria-pressed={isSelected}
+					>
+						<circle r={16} fill="transparent" />
+						<circle
+							r={isSelected ? 8 : 5.5}
+							fill="#ffffff"
+							stroke="#0081f1"
+							strokeWidth={isSelected ? 2.5 : 2}
+						/>
+						<rect
+							x={rectX}
+							y={-11}
+							width={badgeWidth}
+							height={22}
+							rx={5}
+							fill={isSelected ? "#1b1b18" : "#ffffff"}
+							stroke={isSelected ? "#1b1b18" : "#e7e5e1"}
+							strokeWidth={1}
+						/>
+						<text
+							x={textX}
+							y={3.5}
+							fontSize={11}
+							fontWeight={isSelected ? 600 : 500}
+							fill={isSelected ? "#ffffff" : "#5c5b58"}
+						>
+							{pin.country}
+						</text>
+					</g>
+				);
+			})}
+		</svg>
+	);
 }
