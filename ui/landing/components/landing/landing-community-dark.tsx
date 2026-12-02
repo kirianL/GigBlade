@@ -37,16 +37,6 @@ const LIVE_SITE_CARDS: readonly LiveSiteCard[] = [
 		objectPositionClass: "object-top",
 	},
 	{
-		id: "hndrxx-bookings",
-		title: "Hndrxx — Bookings",
-		initials: "HX",
-		domain: "itshndrxx.com/#contacto",
-		href: "https://itshndrxx.com/#contacto",
-		img: "/images/showcase/hndrxx-bookings.webp",
-		alt: "Formulario de bookings de Hndrxx en producción",
-		objectPositionClass: "object-top",
-	},
-	{
 		id: "hndrxx-sets",
 		title: "Hndrxx / Sets",
 		initials: "HX",
