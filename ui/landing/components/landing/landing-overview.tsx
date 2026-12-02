@@ -298,7 +298,7 @@ export function LandingOverview() {
 				<div
 					role="tablist"
 					aria-label="Secciones del resumen de GigBlades"
-					className="mt-8 flex flex-wrap items-center justify-center gap-2"
+					className="mt-8 flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2"
 				>
 					{OVERVIEW_TABS.map((tab) => {
 						const isActive = tab.id === activeTab;
@@ -312,7 +312,7 @@ export function LandingOverview() {
 								aria-controls={`overview-panel-${tab.id}`}
 								onClick={() => setActiveTab(tab.id)}
 								className={cn(
-									"inline-flex cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-[10px] py-[8px] text-sm font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8]",
+									"inline-flex shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a56d6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f9f9f8] sm:gap-2 sm:px-[10px] sm:py-[8px] sm:text-sm",
 									isActive
 										? "border border-[#d8d8d8] bg-white text-[#1b1b18] shadow-[0px_2px_1px_0px_rgba(0,0,0,0.05)]"
 										: "border border-transparent text-[#1b1b18] hover:bg-[#f1f0ed]",
