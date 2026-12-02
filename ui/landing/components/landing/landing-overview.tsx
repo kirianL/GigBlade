@@ -118,26 +118,26 @@ function PhoneShowcaseMockup() {
 
 function MiniPanelCard() {
 	return (
-		<div className="relative z-10 flex h-full w-full items-center justify-center p-5 sm:p-7">
-			<div className="w-full max-w-[388px] rounded-[16px] bg-white/96 p-4 shadow-[0_22px_50px_rgba(15,23,42,0.14)] ring-1 ring-black/8 backdrop-blur-sm transition-transform duration-300 ease-out md:group-hover:-translate-y-1 motion-reduce:transform-none sm:p-5">
-				<div className="flex items-center justify-between gap-3 border-b border-[#f0efec] pb-3">
-					<span className="text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
+		<div className="relative z-10 flex h-full w-full items-center justify-center p-3 sm:p-7">
+			<div className="w-full max-w-[340px] sm:max-w-[388px] rounded-[14px] sm:rounded-[16px] bg-white/96 p-3 shadow-[0_22px_50px_rgba(15,23,42,0.14)] ring-1 ring-black/8 transition-transform duration-300 ease-out md:group-hover:-translate-y-1 motion-reduce:transform-none sm:p-5">
+				<div className="flex items-center justify-between gap-2 border-b border-[#f0efec] pb-2 sm:pb-3">
+					<span className="text-[12px] sm:text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
 						Panel de gestión
 					</span>
-					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[11px] font-medium text-[#0081f1]">
+					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[10px] sm:px-2.5 sm:text-[11px] font-medium text-[#0081f1]">
 						<Check className="h-3 w-3 stroke-[2.25]" aria-hidden="true" />
 						<span>Publicado</span>
 					</span>
 				</div>
 
-				<ul className="mt-1 divide-y divide-[#f3f2ef]">
+				<ul className="mt-0.5 sm:mt-1 divide-y divide-[#f3f2ef]">
 					{PANEL_STATUS_ROWS.map((row) => (
 						<li
 							key={row}
-							className="flex items-center justify-between gap-3 py-2.5 text-[13px] text-[#1b1b18]"
+							className="flex items-center justify-between gap-2.5 py-1.5 sm:py-2.5 text-[11.5px] sm:text-[13px] text-[#1b1b18]"
 						>
-							<span className="flex min-w-0 items-center gap-2.5">
-								<span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#f4f3f0] text-[#1b1b18] ring-1 ring-[#e7e5e1]">
+							<span className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+								<span className="flex h-4 w-4 sm:h-5 sm:w-5 shrink-0 items-center justify-center rounded-full bg-[#f4f3f0] text-[#1b1b18] ring-1 ring-[#e7e5e1]">
 									<Check
 										className="h-3 w-3 stroke-[2.4]"
 										aria-hidden="true"
@@ -155,13 +155,13 @@ function MiniPanelCard() {
 
 function DomainsCard() {
 	return (
-		<div className="relative z-10 flex h-full w-full items-center justify-center p-5 sm:p-7">
-			<div className="w-full max-w-[388px] rounded-[16px] bg-white/96 p-4 shadow-[0_22px_50px_rgba(15,23,42,0.14)] ring-1 ring-black/8 backdrop-blur-sm transition-transform duration-300 ease-out md:group-hover:-translate-y-1 motion-reduce:transform-none sm:p-5">
-				<div className="flex items-center justify-between gap-3 border-b border-[#f0efec] pb-3">
-					<span className="text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
+		<div className="relative z-10 flex h-full w-full items-center justify-center p-3 sm:p-7">
+			<div className="w-full max-w-[340px] sm:max-w-[388px] rounded-[14px] sm:rounded-[16px] bg-white/96 p-3 shadow-[0_22px_50px_rgba(15,23,42,0.14)] ring-1 ring-black/8 transition-transform duration-300 ease-out md:group-hover:-translate-y-1 motion-reduce:transform-none sm:p-5">
+				<div className="flex items-center justify-between gap-2 border-b border-[#f0efec] pb-2 sm:pb-3">
+					<span className="text-[12px] sm:text-[13px] font-medium tracking-[-0.01em] text-[#1b1b18]">
 						Dominios conectados
 					</span>
-					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2.5 py-0.5 text-[11px] font-medium text-[#0081f1]">
+					<span className="inline-flex items-center gap-1 rounded-full border border-[rgba(0,129,241,0.1)] bg-[#f7fbff] px-2 py-0.5 text-[10px] sm:px-2.5 sm:text-[11px] font-medium text-[#0081f1]">
 						<ShieldCheck className="h-3 w-3" aria-hidden="true" />
 						<span>SSL activo</span>
 					</span>
