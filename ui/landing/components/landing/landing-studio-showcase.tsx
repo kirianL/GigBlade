@@ -7,7 +7,16 @@ import { SegmentedControl } from "../designs-here/segmented-control";
 import { cn } from "@/lib/cn";
 
 type StudioTopic = {
-	id: "claro" | "oscuro" | "party" | "bookings" | "sets";
+	id:
+		| "claro"
+		| "oscuro"
+		| "party"
+		| "bookings"
+		| "sets"
+		| "color"
+		| "bio"
+		| "fechas"
+		| "musica";
 	label: string;
 	headline: string;
 	matchingCaptureIds: readonly string[];

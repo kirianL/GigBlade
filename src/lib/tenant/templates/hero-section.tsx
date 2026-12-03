@@ -173,7 +173,6 @@ function HeroActions({ site }: SiteTemplateProps) {
 
 function CinematicHero({ site }: SiteTemplateProps) {
   const profile = site.profile;
-  const reduce = useReducedMotion();
   const bgImage = heroImage(site);
 
   return (
@@ -203,20 +202,8 @@ function CinematicHero({ site }: SiteTemplateProps) {
       {/* Hero Content Container */}
       <div className="site-hero-copy relative z-10 mx-auto w-full max-w-6xl">
 
-        {/* DJ Display Name (Editorial Display Typography) */}
+        {/* Solo el nombre del artista sobre la foto. El tagline vive en la sección de bio. */}
         <AnimatedHeroTitle title={profile.displayName} />
-
-        {/* Tagline / Subtitle */}
-        {profile.tagline ? (
-          <motion.p
-            initial={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(16px)" }}
-            animate={{ opacity: 1, transform: "translateY(0px)" }}
-            transition={{ duration: 0.4, delay: 0.16, ease: EMIL_EASE_OUT }}
-            className="site-hero-tagline mt-6 max-w-2xl text-base font-light leading-relaxed text-[var(--site-muted)] sm:text-lg md:text-xl"
-          >
-            {profile.tagline}
-          </motion.p>
-        ) : null}
 
         <HeroActions site={site} />
       </div>
