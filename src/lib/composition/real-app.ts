@@ -47,6 +47,12 @@ import { assignPlatformDomain } from "@/application/domains/assign-platform-doma
 import { listPlatformDomains } from "@/application/domains/list-platform-domains";
 import { removePlatformDomain } from "@/application/domains/remove-platform-domain";
 import { verifyPlatformDomain } from "@/application/domains/verify-platform-domain";
+import { getPolarBillingStatus } from "@/application/payments/get-polar-billing-status";
+import { handlePolarWebhook } from "@/application/payments/handle-polar-webhook";
+import { openPolarPortal } from "@/application/payments/open-polar-portal";
+import { startPolarCheckout } from "@/application/payments/start-polar-checkout";
+import { PolarSdkGateway } from "@/infrastructure/polar/polar-sdk-gateway";
+import { SupabasePolarBillingRepository } from "@/infrastructure/supabase/polar-billing-repository";
 
 export function createRealApp() {
   const tenants = new SupabaseTenantRepository();
@@ -64,11 +70,23 @@ export function createRealApp() {
   const bookings = new SupabaseBookingRepository();
   const projectDomains = new VercelProjectDomains();
   const referrals = new SupabaseReferralRepository();
+  const polarBilling = new SupabasePolarBillingRepository();
+  const polar = new PolarSdkGateway({
+    accessToken: process.env.POLAR_ACCESS_TOKEN,
+    webhookSecret: process.env.POLAR_WEBHOOK_SECRET,
+    environment:
+      process.env.POLAR_SERVER === "production" ? "production" : "sandbox",
+  });
+  const polarProducts = {
+    initialProductId: process.env.POLAR_INITIAL_PRODUCT_ID,
+    monthlyProductId: process.env.POLAR_MONTHLY_PRODUCT_ID,
+  };
 
   return {
     tenants,
     routing: domainRouting,
     tilopay,
+    polar,
     waitlistPayments,
     edgeConfigWriter,
     registrar: new CloudflareRegistrar(),
@@ -250,6 +268,41 @@ export function createRealApp() {
           sendAccessEmail: sendDjAccessEmail,
         },
         actor,
+        input,
+      ),
+    startPolarCheckout: (
+      actor: Parameters<typeof startPolarCheckout>[1],
+      input: Parameters<typeof startPolarCheckout>[2],
+      origin: string,
+    ) =>
+      startPolarCheckout(
+        {
+          billing: polarBilling,
+          gateway: polar,
+          tenants,
+          products: polarProducts,
+        },
+        actor,
+        input,
+        origin,
+      ),
+    getPolarBillingStatus: (actor: Parameters<typeof getPolarBillingStatus>[1]) =>
+      getPolarBillingStatus({ billing: polarBilling }, actor),
+    openPolarPortal: (
+      actor: Parameters<typeof openPolarPortal>[1],
+      origin: string,
+    ) =>
+      openPolarPortal({ billing: polarBilling, gateway: polar }, actor, origin),
+    handlePolarWebhook: (
+      input: Parameters<typeof handlePolarWebhook>[1],
+    ) =>
+      handlePolarWebhook(
+        {
+          billing: polarBilling,
+          tenants,
+          referrals,
+          products: polarProducts,
+        },
         input,
       ),
   };

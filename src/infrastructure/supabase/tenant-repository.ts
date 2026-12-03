@@ -129,4 +129,18 @@ export class SupabaseTenantRepository implements TenantRepository {
       throw notFound("Tenant no encontrado");
     }
   }
+
+  async updateStatus(id: string, status: Tenant["status"]): Promise<void> {
+    const supabase = createSupabaseAdminClient();
+    const { error } = await supabase
+      .from("tenants")
+      .update({ status })
+      .eq("id", id);
+    if (error) {
+      failPostgrestQuery(error, {
+        operation: "tenants.updateStatus",
+        tenantId: id,
+      });
+    }
+  }
 }

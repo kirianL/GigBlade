@@ -1,4 +1,4 @@
-import type { TenantContext, Tenant } from "@/domain/tenant";
+import type { TenantContext, Tenant, TenantStatus } from "@/domain/tenant";
 
 export interface TenantRepository {
   /** `null` si no existe. Lanza 503 si el almacenamiento no puede leer el esquema. */
@@ -10,5 +10,7 @@ export interface TenantRepository {
     context: TenantContext,
     next: Pick<Tenant, "templateId" | "themeConfig">,
   ): Promise<Tenant>;
+  /** Cambia el estado de acceso del sitio sin borrar contenido. */
+  updateStatus?(id: string, status: TenantStatus): Promise<void>;
   deleteById(id: string): Promise<void>;
 }

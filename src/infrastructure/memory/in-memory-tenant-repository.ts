@@ -88,6 +88,14 @@ export class InMemoryTenantRepository implements TenantRepository {
     this.flush();
   }
 
+  async updateStatus(id: string, status: Tenant["status"]): Promise<void> {
+    this.hydrate();
+    const current = this.tenants.get(id);
+    if (!current) return;
+    this.tenants.set(id, { ...current, status });
+    this.flush();
+  }
+
   private hydrate() {
     if (!this.persistPath) return;
     const stored = readStoredTenants(this.persistPath);

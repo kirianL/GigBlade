@@ -40,11 +40,17 @@ import { InMemoryTenantRepository } from "@/infrastructure/memory/in-memory-tena
 import { InMemoryTenantRoutingStore } from "@/infrastructure/memory/in-memory-tenant-routing-store";
 import { InMemoryWaitlistPaymentRepository } from "@/infrastructure/memory/in-memory-waitlist-payment-repository";
 import { InMemoryWaitlistRepository } from "@/infrastructure/memory/in-memory-waitlist-repository";
+import { InMemoryPolarBillingRepository } from "@/infrastructure/memory/in-memory-polar-billing-repository";
+import { PolarSdkGateway } from "@/infrastructure/polar/polar-sdk-gateway";
 import { HttpTilopayGateway } from "@/infrastructure/tilopay/client";
 import { assignPlatformDomain } from "@/application/domains/assign-platform-domain";
 import { listPlatformDomains } from "@/application/domains/list-platform-domains";
 import { removePlatformDomain } from "@/application/domains/remove-platform-domain";
 import { verifyPlatformDomain } from "@/application/domains/verify-platform-domain";
+import { getPolarBillingStatus } from "@/application/payments/get-polar-billing-status";
+import { handlePolarWebhook } from "@/application/payments/handle-polar-webhook";
+import { openPolarPortal } from "@/application/payments/open-polar-portal";
+import { startPolarCheckout } from "@/application/payments/start-polar-checkout";
 import {
   MEMORY_DEMO_ROUTING,
   MEMORY_DEMO_SEEDS,
@@ -103,11 +109,25 @@ export function createMemoryApp() {
   );
   const projectDomains = new InMemoryProjectDomains();
   const referrals = new InMemoryReferralRepository();
+  const polarBilling = new InMemoryPolarBillingRepository(
+    join(process.cwd(), ".next", "memory-polar-billing.json"),
+  );
+  const polar = new PolarSdkGateway({
+    accessToken: process.env.POLAR_ACCESS_TOKEN,
+    webhookSecret: process.env.POLAR_WEBHOOK_SECRET,
+    environment:
+      process.env.POLAR_SERVER === "production" ? "production" : "sandbox",
+  });
+  const polarProducts = {
+    initialProductId: process.env.POLAR_INITIAL_PRODUCT_ID,
+    monthlyProductId: process.env.POLAR_MONTHLY_PRODUCT_ID,
+  };
 
   return {
     tenants,
     routing,
     tilopay,
+    polar,
     waitlistPayments,
     visits,
     panelAuth,
@@ -254,6 +274,41 @@ export function createMemoryApp() {
           sendAccessEmail: sendDjAccessEmail,
         },
         actor,
+        input,
+      ),
+    startPolarCheckout: (
+      actor: Parameters<typeof startPolarCheckout>[1],
+      input: Parameters<typeof startPolarCheckout>[2],
+      origin: string,
+    ) =>
+      startPolarCheckout(
+        {
+          billing: polarBilling,
+          gateway: polar,
+          tenants,
+          products: polarProducts,
+        },
+        actor,
+        input,
+        origin,
+      ),
+    getPolarBillingStatus: (actor: Parameters<typeof getPolarBillingStatus>[1]) =>
+      getPolarBillingStatus({ billing: polarBilling }, actor),
+    openPolarPortal: (
+      actor: Parameters<typeof openPolarPortal>[1],
+      origin: string,
+    ) =>
+      openPolarPortal({ billing: polarBilling, gateway: polar }, actor, origin),
+    handlePolarWebhook: (
+      input: Parameters<typeof handlePolarWebhook>[1],
+    ) =>
+      handlePolarWebhook(
+        {
+          billing: polarBilling,
+          tenants,
+          referrals,
+          products: polarProducts,
+        },
         input,
       ),
   };

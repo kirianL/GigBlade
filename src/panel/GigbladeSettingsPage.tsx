@@ -4,6 +4,7 @@ import { SignOutIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { InstallDesktopCard } from "@/panel/InstallDesktop";
+import { PolarBillingCard } from "@/panel/PolarBillingCard";
 import { authClient, useSession } from "@/panel/auth-client";
 import { useLanguage } from "@/panel/LanguageProvider";
 import { useTheme } from "@/panel/ThemeProvider";
@@ -129,6 +130,8 @@ export default function GigbladeSettingsPage() {
           ]}
         />
       </section>
+
+      <PolarBillingCard />
 
       <section className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>

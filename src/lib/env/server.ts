@@ -30,6 +30,11 @@ const sharedEnvSchema = z.object({
   TILOPAY_MEETING_AMOUNT: z.string().optional(),
   TILOPAY_MEETING_CURRENCY: z.enum(["USD", "CRC"]).optional(),
   TILOPAY_WEBHOOK_SECRET: z.string().optional(),
+  POLAR_ACCESS_TOKEN: z.string().optional(),
+  POLAR_WEBHOOK_SECRET: z.string().optional(),
+  POLAR_SERVER: z.enum(["sandbox", "production"]).default("sandbox"),
+  POLAR_INITIAL_PRODUCT_ID: z.string().optional(),
+  POLAR_MONTHLY_PRODUCT_ID: z.string().optional(),
   TENANT_DEV_ID: z.uuid().optional(),
   TENANT_DEV_HOSTNAME: z.string().optional(),
 });
@@ -74,6 +79,12 @@ function envInput() {
       process.env.TILOPAY_MEETING_CURRENCY?.toUpperCase(),
     ),
     TILOPAY_WEBHOOK_SECRET: optional(process.env.TILOPAY_WEBHOOK_SECRET),
+    POLAR_ACCESS_TOKEN: optional(process.env.POLAR_ACCESS_TOKEN),
+    POLAR_WEBHOOK_SECRET: optional(process.env.POLAR_WEBHOOK_SECRET),
+    POLAR_SERVER:
+      process.env.POLAR_SERVER === "production" ? "production" : "sandbox",
+    POLAR_INITIAL_PRODUCT_ID: optional(process.env.POLAR_INITIAL_PRODUCT_ID),
+    POLAR_MONTHLY_PRODUCT_ID: optional(process.env.POLAR_MONTHLY_PRODUCT_ID),
     TENANT_DEV_ID: optional(process.env.TENANT_DEV_ID),
     TENANT_DEV_HOSTNAME: optional(process.env.TENANT_DEV_HOSTNAME),
   };
