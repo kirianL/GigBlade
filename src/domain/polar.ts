@@ -191,6 +191,16 @@ export const POLAR_METADATA = {
   referral: "gb_referral",
   tenantId: "gb_tenant_id",
   panelSlug: "gb_panel_slug",
+  waitlistOrder: "gb_waitlist_order",
+} as const;
+
+/**
+ * Precio de lista del producto de activación. Solo se usa para mostrar el
+ * monto en el formulario de acceso: el cobro real lo define Polar.
+ */
+export const INITIAL_ACTIVATION_PRICE = {
+  amount: 120,
+  currency: "USD",
 } as const;
 
 export const INITIAL_ACCESS_WINDOW_DAYS = 30;

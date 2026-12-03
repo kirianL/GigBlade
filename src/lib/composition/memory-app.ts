@@ -26,6 +26,8 @@ import {
   startTilopayWaitlistCheckout,
 } from "@/application/waitlist/start-tilopay-checkout";
 import { confirmTilopayWaitlistPayment } from "@/application/waitlist/confirm-tilopay-payment";
+import { getPolarWaitlistStatus } from "@/application/waitlist/get-polar-waitlist-status";
+import { startPolarWaitlistCheckout } from "@/application/waitlist/start-polar-waitlist-checkout";
 import { sendDjAccessEmail } from "@/infrastructure/mail/send-dj-access-email";
 import { createTenantRouting, type Tenant } from "@/domain/tenant";
 import { createBooking } from "@/application/bookings/create-booking";
@@ -247,6 +249,25 @@ export function createMemoryApp() {
         { waitlist, waitlistPayments, tilopay, referrals },
         input,
       ),
+    startPolarWaitlistCheckout: (
+      input: unknown,
+      origin: string,
+      remoteIp?: string | null,
+      supersedeOrderNumber?: string | null,
+    ) =>
+      startPolarWaitlistCheckout(
+        {
+          waitlist,
+          waitlistPayments,
+          billing: polarBilling,
+          gateway: polar,
+          products: polarProducts,
+          referrals,
+        },
+        { rawInput: input, origin, remoteIp, supersedeOrderNumber },
+      ),
+    getPolarWaitlistStatus: (orderNumber: string) =>
+      getPolarWaitlistStatus({ waitlist, waitlistPayments }, orderNumber),
     removeWaitlist: (
       actor: Parameters<typeof removeWaitlistSignup>[1],
       input: { id: unknown },
@@ -307,6 +328,8 @@ export function createMemoryApp() {
           billing: polarBilling,
           tenants,
           referrals,
+          waitlist,
+          waitlistPayments,
           products: polarProducts,
         },
         input,

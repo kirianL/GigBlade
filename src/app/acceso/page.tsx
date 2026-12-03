@@ -29,11 +29,12 @@ export default async function AccesoPage({
 	const params = await searchParams;
 	const hasOrder = Boolean(params.order || params.returnData);
 	const initialVerifying =
-		hasOrder &&
-		("code" in params ||
-			"OrderHash" in params ||
-			"tilopay-transaction" in params ||
-			"tpt" in params);
+		params.polar === "return" ||
+		(hasOrder &&
+			("code" in params ||
+				"OrderHash" in params ||
+				"tilopay-transaction" in params ||
+				"tpt" in params));
 
 	return (
 		<div

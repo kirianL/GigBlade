@@ -39,6 +39,7 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 type PaymentConfig = {
   required: boolean;
+  provider?: "polar" | "tilopay" | null;
   amount: number;
   currency: "USD" | "CRC";
   amountFormatted: string;
@@ -323,6 +324,9 @@ export default function AccesoForm({
   const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(
     null,
   );
+  const [verifyingProvider, setVerifyingProvider] = useState<
+    "polar" | "tilopay"
+  >("tilopay");
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const formStartedAtRef = useRef<number>(Date.now());
@@ -411,13 +415,112 @@ export default function AccesoForm({
     };
   }, [step]);
 
-  // Handle referral param + return redirect from Tilopay checkout
+  // Handle referral param + return redirect from Polar or Tilopay checkout
   useEffect(() => {
     if (typeof window === "undefined") return;
     let active = true;
+    let polarTimer: number | null = null;
+
+    const pollPolarStatus = async (attempt: number): Promise<void> => {
+      if (!active) return;
+      try {
+        const res = await fetch("/api/payments/polar/waitlist-status", {
+          cache: "no-store",
+        });
+        const payload = (await res.json().catch(() => null)) as {
+          confirmed?: boolean;
+          pending?: boolean;
+          artistName?: string;
+          country?: Country;
+          meetingAt?: string;
+          payment?: PaymentReceipt;
+          message?: string;
+          draft?: Partial<Fields> | null;
+        } | null;
+        if (!active) return;
+
+        if (payload?.confirmed) {
+          try {
+            sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+            localStorage.removeItem("gb_ref");
+            document.cookie = "gb_ref=; path=/; max-age=0;";
+          } catch {}
+          window.history.replaceState({}, "", window.location.pathname);
+          setFields((current) => ({
+            ...current,
+            artistName: payload.artistName ?? current.artistName,
+            country: payload.country ?? current.country,
+            meetingAt: payload.meetingAt ?? current.meetingAt,
+            referralCode: "",
+          }));
+          setPaymentReceipt(payload.payment ?? null);
+          setAlreadyJoined(false);
+          setStatus("done");
+          return;
+        }
+
+        if (payload?.pending && attempt < 20) {
+          polarTimer = window.setTimeout(() => {
+            void pollPolarStatus(attempt + 1);
+          }, 2000);
+          return;
+        }
+
+        if (payload?.draft) {
+          const restored = payload.draft;
+          setFields((current) => ({
+            ...current,
+            artistName: restored.artistName ?? current.artistName,
+            email: restored.email ?? current.email,
+            phone: restored.phone ?? current.phone,
+            country: restored.country ?? current.country,
+            city: restored.city ?? current.city,
+            instagram: restored.instagram ?? current.instagram,
+            meetingAt: restored.meetingAt ?? current.meetingAt,
+            referralCode: restored.referralCode ?? current.referralCode,
+          }));
+        }
+
+        window.history.replaceState({}, "", window.location.pathname);
+        void refreshSlotsAndConfig();
+        setTilopaySession(null);
+        sessionCacheKeyRef.current = "";
+        setStep(6);
+        setStatus("idle");
+        setError(
+          payload?.pending
+            ? "El pago todavía se está procesando. Esperá un momento y revisá de nuevo."
+            : (payload?.message ??
+                "No pudimos verificar el pago. Intentá de nuevo."),
+        );
+      } catch {
+        if (!active) return;
+        setStep(6);
+        setStatus("idle");
+        setError("No pudimos verificar el pago. Intentá de nuevo.");
+      }
+    };
 
     try {
       const params = new URLSearchParams(window.location.search);
+
+      if (params.get("polar") === "return") {
+        setVerifyingProvider("polar");
+        try {
+          const rawSaved = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+          if (rawSaved) {
+            const parsed = JSON.parse(rawSaved) as Partial<Fields>;
+            setFields((current) => ({ ...current, ...parsed }));
+          }
+        } catch {}
+        setStatus("verifying");
+        void pollPolarStatus(0);
+        return () => {
+          active = false;
+          if (polarTimer) window.clearTimeout(polarTimer);
+        };
+      }
+
       const orderParam = params.get("order") || params.get("returnData") || "";
       const hasTilopayCallback =
         Boolean(orderParam) &&
@@ -442,6 +545,7 @@ export default function AccesoForm({
           }
         } catch {}
 
+        setVerifyingProvider("tilopay");
         setStatus("verifying");
 
         if (!confirmPromiseRef.current) {
@@ -669,8 +773,9 @@ export default function AccesoForm({
 
   const startPaymentSession = async () => {
     const instagram = fields.instagram.replace(/^@+/, "").trim();
+    const isPolar = paymentConfig.provider === "polar";
     const cacheKey = `${fields.email.trim().toLowerCase()}|${fields.meetingAt.trim()}|${fields.artistName.trim()}|${fields.city.trim()}`;
-    if (tilopaySession && sessionCacheKeyRef.current === cacheKey) {
+    if (!isPolar && tilopaySession && sessionCacheKeyRef.current === cacheKey) {
       moveTo(7);
       return;
     }
@@ -680,31 +785,37 @@ export default function AccesoForm({
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 30_000);
     try {
-      const response = await fetch("/api/payments/tilopay/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          artistName: fields.artistName.trim(),
-          email: fields.email.trim(),
-          phone: fields.phone.trim() || undefined,
-          country: fields.country,
-          city: fields.city.trim(),
-          instagram: instagram || undefined,
-          meetingAt: fields.meetingAt.trim(),
-          website: fields.website,
-          referralCode: fields.referralCode.trim() || undefined,
-          packageId: "all_inclusive",
-          turnstileToken: turnstileToken || undefined,
-          formStartedAt: formStartedAtRef.current,
-        }),
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        isPolar
+          ? "/api/payments/polar/waitlist-checkout"
+          : "/api/payments/tilopay/session",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            artistName: fields.artistName.trim(),
+            email: fields.email.trim(),
+            phone: fields.phone.trim() || undefined,
+            country: fields.country,
+            city: fields.city.trim(),
+            instagram: instagram || undefined,
+            meetingAt: fields.meetingAt.trim(),
+            website: fields.website,
+            referralCode: fields.referralCode.trim() || undefined,
+            packageId: "all_inclusive",
+            turnstileToken: turnstileToken || undefined,
+            formStartedAt: formStartedAtRef.current,
+          }),
+          signal: controller.signal,
+        },
+      );
 
       const payload = (await response.json().catch(() => null)) as
         | ({
             alreadyJoined?: boolean;
             meetingAt?: string | null;
             message?: string;
+            checkoutUrl?: string;
           } & Partial<TilopayCheckoutSession>)
         | null;
 
@@ -736,6 +847,17 @@ export default function AccesoForm({
         }));
         setAlreadyJoined(true);
         setStatus("done");
+        return;
+      }
+
+      if (isPolar) {
+        if (!payload?.checkoutUrl) {
+          setStatus("idle");
+          setError("La respuesta de Polar vino incompleta. Intentá de nuevo.");
+          return;
+        }
+        saveDraftBeforeRedirect();
+        window.location.assign(payload.checkoutUrl);
         return;
       }
 
@@ -772,7 +894,7 @@ export default function AccesoForm({
       setStatus("idle");
       setError(
         caught instanceof DOMException && caught.name === "AbortError"
-          ? "La conexión con Tilopay tardó demasiado. Intentá de nuevo."
+          ? "La conexión con la pasarela de pago tardó demasiado. Intentá de nuevo."
           : "No hay conexión. Intentá de nuevo.",
       );
     } finally {
@@ -938,9 +1060,10 @@ export default function AccesoForm({
           ? `${formatMeetingSummary(fields.meetingAt)} — ${tilopaySession?.amountFormatted ?? paymentConfig.amountFormatted}`
           : HINTS[step];
 
-  const totalSteps = paymentConfig.required
-    ? QUESTIONS.length
-    : QUESTIONS.length - 1;
+  const totalSteps =
+    paymentConfig.required && paymentConfig.provider !== "polar"
+      ? QUESTIONS.length
+      : QUESTIONS.length - 1;
   const resolvedTheme = "dark" as const;
 
   useEffect(() => {
@@ -1055,16 +1178,25 @@ export default function AccesoForm({
                 className="flex w-full max-w-[340px] flex-col items-center justify-center px-4 text-center"
                 aria-live="polite"
               >
-                {/* Official minimalist Tilopay logo */}
+                {/* Checkout branding: Polar (hosted) or Tilopay (inline SDK) */}
                 <div className="select-none">
-                  <Image
-                    src="/images/tilopay-logo.png"
-                    width={140}
-                    height={42}
-                    alt="Tilopay"
-                    priority
-                    className="h-7 w-auto sm:h-8"
-                  />
+                  {verifyingProvider === "polar" ? (
+                    <span className="inline-flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.02em] text-grayscale-12">
+                      <span className="flex size-7 items-center justify-center rounded-lg border border-white/[0.14] bg-[#141413]">
+                        <GigbladeMark size={18} />
+                      </span>
+                      GigBlades
+                    </span>
+                  ) : (
+                    <Image
+                      src="/images/tilopay-logo.png"
+                      width={140}
+                      height={42}
+                      alt="Tilopay"
+                      priority
+                      className="h-7 w-auto sm:h-8"
+                    />
+                  )}
                 </div>
 
                 {/* Modern minimalist gliding beam loader */}

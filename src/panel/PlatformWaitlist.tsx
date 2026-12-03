@@ -407,7 +407,7 @@ export default function PlatformWaitlist() {
 		<PageContainer>
 			<PageHeader
 				title={t("nav.waitlist", "Lista de espera")}
-				subtitle="Solicitudes de acceso, citas agendadas y pagos de setup vía Tilopay"
+				subtitle="Solicitudes de acceso, citas agendadas y pagos de setup"
 			>
 				<PanelButton
 					variant="secondary"
@@ -444,7 +444,7 @@ export default function PlatformWaitlist() {
 					footer={
 						<>
 							<span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-							<span>Tilopay acreditado</span>
+							<span>Pago acreditado</span>
 						</>
 					}
 				/>

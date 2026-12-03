@@ -3,6 +3,8 @@ import type {
 } from "@/application/ports/polar-billing-repository";
 import type { ReferralRepository } from "@/application/ports/referral-repository";
 import type { TenantRepository } from "@/application/ports/tenant-repository";
+import type { WaitlistPaymentRepository } from "@/application/ports/waitlist-payment-repository";
+import type { WaitlistRepository } from "@/application/ports/waitlist-repository";
 import { serviceUnavailable, validationError } from "@/domain/errors";
 import {
   accessStatusForAccount,
@@ -28,6 +30,8 @@ export type PolarWebhookDeps = {
   billing: PolarBillingRepository;
   tenants?: TenantRepository;
   referrals?: ReferralRepository;
+  waitlist?: WaitlistRepository;
+  waitlistPayments?: WaitlistPaymentRepository;
   products: {
     initialProductId?: string | null;
     monthlyProductId?: string | null;
@@ -195,6 +199,72 @@ async function orderRecord(
   };
 }
 
+/**
+ * Si la orden de Polar nació del formulario de acceso, confirma la cita y
+ * registra el DJ en la lista de espera. Es idempotente: un reintento del
+ * webhook no duplica la inscripción ni vuelve a marcar la orden.
+ */
+async function completeWaitlistOrder(
+  deps: PolarWebhookDeps,
+  order: PolarOrderSnapshot,
+): Promise<void> {
+  const orderNumber = metadataString(
+    order.metadata,
+    POLAR_METADATA.waitlistOrder,
+  );
+  if (!orderNumber || !deps.waitlist || !deps.waitlistPayments) return;
+
+  const pending = await deps.waitlistPayments.findByOrderNumber(orderNumber);
+  if (!pending || pending.status === "paid") return;
+
+  const paidAt = order.paidAt ?? nowIso(deps);
+  let waitlistId = pending.waitlistId;
+  if (!waitlistId) {
+    let record = await deps.waitlist.findByEmail(pending.email);
+    if (!record) {
+      try {
+        record = await deps.waitlist.insert({
+          artistName: pending.artistName,
+          email: pending.email,
+          country: pending.country,
+          city: pending.city,
+          instagram: pending.instagram,
+          phone: pending.phone,
+          note: pending.note,
+          meetingAt: pending.meetingAt,
+          referralCode: pending.referralCode,
+          packageId: pending.packageId,
+          paymentStatus: "paid",
+          paymentAmount: pending.amount,
+          paymentCurrency: pending.currency,
+          tilopayOrderNumber: pending.orderNumber,
+          tilopayTransactionId: order.id,
+          tilopayAuthCode: null,
+          paidAt,
+        });
+      } catch {
+        record = await deps.waitlist.findByEmail(pending.email);
+        if (!record) {
+          throw serviceUnavailable(
+            "No se pudo registrar la cita después del pago.",
+          );
+        }
+      }
+    }
+    waitlistId = record.id;
+  }
+
+  await deps.waitlistPayments.markPaid({
+    orderNumber,
+    transactionId: order.id,
+    authCode: null,
+    responseCode: "polar",
+    description: `Polar ${order.id}`,
+    waitlistId,
+    paidAt,
+  });
+}
+
 async function handleOrderPaid(
   deps: PolarWebhookDeps,
   order: PolarOrderSnapshot,
@@ -235,6 +305,8 @@ async function handleOrderPaid(
   if (record.kind === "initial") {
     await syncAccountAccess(deps, account.id);
   }
+
+  await completeWaitlistOrder(deps, order);
 }
 
 async function handleOrderRefunded(
