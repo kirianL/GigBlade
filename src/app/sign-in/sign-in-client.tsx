@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import AppLink from "@/components/app-link";
 import { GbButton } from "@/components/ui/gb-button";
+import { getSafeNext } from "@/lib/http/safe-next";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
 	DEFAULT_LOCALE,
@@ -20,10 +21,7 @@ import { GigbladeMark } from "@/panel/GigbladeMark";
 
 const emailRegex = /^[^@]+@[^@]+\.[^@]+$/;
 
-function getSafeNext(raw: string | null): string {
-	if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
-	return raw;
-}
+
 
 export default function SignInClient({
 	locale: propLocale,

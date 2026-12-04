@@ -11,6 +11,9 @@ import {
 import { unauthorized } from "@/domain/errors";
 
 const SESSION_CACHE_TTL_MS = 10_000;
+// Hash con el mismo formato que uno real para gastar el mismo scrypt cuando la
+// cuenta no existe y no filtrar por tiempo si el correo está registrado.
+const DUMMY_PASSWORD_HASH = `${"0".repeat(32)}:${"0".repeat(64)}`;
 const sessionUserCache = new Map<
   string,
   { user: ReturnType<typeof publicPanelUser>; expiresAt: number }
@@ -27,7 +30,11 @@ export async function loginPanel(
   const email = assertPanelEmail(String(input.email ?? ""));
   const password = assertPanelPassword(String(input.password ?? ""));
   const account = await store.findAccount(email);
-  if (!account || !verifyPassword(password, account.passwordHash)) {
+  const passwordValid = verifyPassword(
+    password,
+    account?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
+  if (!account || !passwordValid) {
     throw unauthorized("El correo o la contraseña no coinciden.");
   }
 

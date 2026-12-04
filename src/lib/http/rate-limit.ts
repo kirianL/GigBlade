@@ -1,6 +1,23 @@
 import { rateLimited } from "@/domain/errors";
 
 const hits = new Map<string, number[]>();
+const MAX_TRACKED_KEYS = 10_000;
+const MAX_KEY_RETENTION_MS = 60 * 60 * 1000;
+
+function pruneHits(now: number) {
+	if (hits.size <= MAX_TRACKED_KEYS) return;
+	for (const [key, stamps] of hits) {
+		const last = stamps[stamps.length - 1] ?? 0;
+		if (now - last > MAX_KEY_RETENTION_MS) hits.delete(key);
+	}
+	// Still oversized (distributed flood): drop the oldest keys so memory
+	// stays bounded. A dropped key simply starts its window again.
+	while (hits.size > MAX_TRACKED_KEYS) {
+		const oldest = hits.keys().next();
+		if (oldest.done) break;
+		hits.delete(oldest.value);
+	}
+}
 
 export function clientIp(request: Request): string {
   const realIp =
@@ -40,6 +57,7 @@ export function assertCombinedRateLimit({
 }) {
   const key = [host, ip, userId ?? "-"].join(":");
   const now = Date.now();
+  pruneHits(now);
   const recent = (hits.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
 
   if (recent.length >= limit) {

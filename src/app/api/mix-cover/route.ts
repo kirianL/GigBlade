@@ -5,8 +5,15 @@ import {
   readSoundcloudArtworkUrl,
 } from "@/domain/site-mixes";
 import { errorResponse } from "@/lib/http/errors";
+import {
+	assertCombinedRateLimit,
+	clientIp,
+	requestHost,
+} from "@/lib/http/rate-limit";
 import { createRequestId } from "@/lib/http/request-id";
 
+const RATE_LIMIT = 30;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const SOUNDCLOUD_PAGE_UA =
@@ -73,6 +80,14 @@ export async function GET(request: Request) {
   const requestId = createRequestId();
 
   try {
+    assertCombinedRateLimit({
+      ip: clientIp(request),
+      host: requestHost(request),
+      userId: "mix-cover",
+      limit: RATE_LIMIT,
+      windowMs: RATE_WINDOW_MS,
+    });
+
     const rawUrl = new URL(request.url).searchParams.get("url") ?? "";
     const mix = readMixUrl(rawUrl);
     if (!mix || mix.platform !== "soundcloud") {
