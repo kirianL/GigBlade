@@ -75,7 +75,7 @@ export function ConnectDomainModal({
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!selectedSlug) {
-			toast.error("Seleccioná un DJ para asignar el dominio.");
+			toast.error("Seleccioná un artista para asignar el dominio.");
 			return;
 		}
 		if (!domain.trim()) {
@@ -139,7 +139,7 @@ export function ConnectDomainModal({
 							)
 						: t(
 								"modal.descPlatform",
-								"Configurá el enrutamiento DNS para el dominio propio del DJ.",
+								"Configurá el enrutamiento DNS para el dominio propio del artista.",
 							)
 				}
 			>
@@ -147,7 +147,7 @@ export function ConnectDomainModal({
 					{!fixedSlug ? (
 						<div>
 							<label className="block text-xs font-semibold text-grayscale-11 mb-1.5">
-								{t("modal.assignedDj", "DJ asignado")} *
+								{t("modal.assignedDj", "Artista asignado")} *
 							</label>
 							<select
 								value={selectedSlug}
@@ -156,11 +156,11 @@ export function ConnectDomainModal({
 								required
 							>
 								<option value="">
-									{t("modal.selectDj", "Seleccioná un DJ…")}
+									{t("modal.selectDj", "Seleccioná un artista…")}
 								</option>
 								{djs.map((dj) => (
 									<option key={dj.slug} value={dj.slug}>
-										{dj.name} ({dj.slug}){dj.domain ? ` · ${dj.domain}` : ""}
+										{dj.name} ({dj.slug}){dj.domain ? ` - ${dj.domain}` : ""}
 									</option>
 								))}
 							</select>

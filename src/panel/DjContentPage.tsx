@@ -60,7 +60,7 @@ const SECTION_ROWS: { id: DjSectionId; label: string }[] = [
 	{ id: "agenda", label: "Fechas / Agenda" },
 	{ id: "bio", label: "Biografía" },
 	{ id: "enlaces", label: "Redes y música" },
-	{ id: "sets", label: "Sets y mixes" },
+	{ id: "sets", label: "Música y videos" },
 	{ id: "contacto", label: "Contacto" },
 ];
 
@@ -319,7 +319,7 @@ export default function DjContentPage() {
 					{ value: "fotos", label: "Fotos", count: draft.photos.length },
 					{
 						value: "agenda",
-						label: "Fechas y sets",
+						label: "Fechas y música",
 						count: draft.events.length + draft.mixes.length,
 					},
 					{ value: "estilo", label: "Apariencia y bloques" },
@@ -349,7 +349,7 @@ export default function DjContentPage() {
 										required
 										value={draft.displayName}
 										onChange={(e) => patch("displayName", e.target.value)}
-										placeholder="Ej. DJ Marco"
+										placeholder="Ej. Nox"
 									/>
 									{errors.displayName ? (
 										<p className="text-[11px] text-red-600 mt-1">
@@ -376,7 +376,7 @@ export default function DjContentPage() {
 									<PanelInput
 										value={draft.tagline}
 										onChange={(e) => patch("tagline", e.target.value)}
-										placeholder="Ej. Tech House · Club & Festival Sets"
+										placeholder="Ej. Música en vivo, proyecto solista o DJ"
 									/>
 								</div>
 
@@ -388,7 +388,7 @@ export default function DjContentPage() {
 										rows={4}
 										value={draft.bio}
 										onChange={(e) => patch("bio", e.target.value)}
-										placeholder="Contá tu trayectoria, estilo musical y eventos destacados…"
+										placeholder="Contá tu trayectoria, propuesta artística y presentaciones destacadas…"
 									/>
 								</div>
 
@@ -400,7 +400,7 @@ export default function DjContentPage() {
 										type="email"
 										value={draft.email}
 										onChange={(e) => patch("email", e.target.value)}
-										placeholder="bookings@dj.com"
+										placeholder="bookings@correo.com"
 									/>
 									{errors.email ? (
 										<p className="text-[11px] text-red-600 mt-1">{errors.email}</p>
@@ -622,7 +622,7 @@ export default function DjContentPage() {
 												className="bg-grayscale-1 dark:bg-[#1b1b1a]"
 											/>
 											<PanelInput
-												placeholder="Club / Festival"
+												placeholder="Venue / Festival"
 												value={ev.venue}
 												onChange={(e) =>
 													patch(
@@ -692,7 +692,7 @@ export default function DjContentPage() {
 								<div>
 									<h2 className="text-sm font-semibold text-grayscale-12 flex items-center gap-2">
 										<Music size={15} className="text-grayscale-9" />
-										<span>Sets y mixes ({draft.mixes.length}/{maxMixes})</span>
+										<span>Música y videos ({draft.mixes.length}/{maxMixes})</span>
 									</h2>
 									<p className="text-xs text-grayscale-9 mt-0.5">
 										Enlaces directos de YouTube o SoundCloud.
@@ -710,13 +710,13 @@ export default function DjContentPage() {
 									}
 								>
 									<Plus size={13} />
-									<span>Agregar set</span>
+									<span>Agregar enlace</span>
 								</PanelButton>
 							</div>
 
 							{draft.mixes.length === 0 ? (
 								<p className="text-xs text-grayscale-9 py-4 text-center bg-grayscale-2/50 rounded-xl border border-grayscale-3/80">
-									No hay sets agregados todavía.
+									No hay lanzamientos o videos agregados todavía.
 								</p>
 							) : (
 								<div className="space-y-3">
@@ -726,7 +726,7 @@ export default function DjContentPage() {
 											className="p-4 surface-soft flex flex-col sm:flex-row gap-3"
 										>
 											<PanelInput
-												placeholder="Título del set"
+												placeholder="Título"
 												value={mix.title}
 												onChange={(e) =>
 													patch(
@@ -990,7 +990,7 @@ export default function DjContentPage() {
 									Disposición de bloques
 								</h2>
 								<p className="text-xs text-grayscale-9 mt-0.5">
-									Cómo se presentan tus fechas, biografía, sets y redes en la página.
+									Cómo se presentan tus fechas, biografía, lanzamientos y redes en la página.
 								</p>
 							</div>
 
@@ -1022,11 +1022,11 @@ export default function DjContentPage() {
 								</div>
 
 								<div className="space-y-2">
-									<span className="section-label block">Sets y mixes</span>
+									<span className="section-label block">Música y videos</span>
 									<SegmentedControl
 										value={draft.mixStyle}
 										onChange={(val) => patch("mixStyle", val)}
-										ariaLabel="Diseño de sets"
+										ariaLabel="Diseño de música y videos"
 										options={[
 											{ value: "grid", label: "Grilla" },
 											{ value: "row", label: "Fila" },

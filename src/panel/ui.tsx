@@ -931,7 +931,7 @@ export function DjSelect({
 
   return (
     <select
-      aria-label="Elegí un DJ"
+      aria-label="Elegí un artista"
       value={value}
       onChange={(event) => onValueChange(event.target.value)}
       className="campo h-8 min-w-[130px] max-w-full sm:max-w-[200px] cursor-pointer truncate px-2.5 text-[16px] sm:text-[12px] font-medium"

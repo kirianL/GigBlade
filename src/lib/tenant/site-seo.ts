@@ -9,6 +9,8 @@ import type { PublicTenant } from "@/domain/tenant";
 const PRIVATE_PATHS = [
   "/login",
   "/sign-in",
+  "/es/sign-in",
+  "/en/sign-in",
   "/overview",
   "/studio",
   "/dashboard",
@@ -86,10 +88,10 @@ export function tenantPageTitle(profile: Pick<SiteProfile, "displayName" | "city
   const titled = city
     ? namedAsDj
       ? `${name} en ${city}`
-      : `${name} | DJ en ${city}`
+      : `${name} | Artista en ${city}`
     : namedAsDj
       ? name
-      : `${name} | DJ`;
+      : `${name} | Artista`;
 
   if (titled.length <= 60) return titled;
   if (name.length <= 60) return name;
@@ -97,13 +99,14 @@ export function tenantPageTitle(profile: Pick<SiteProfile, "displayName" | "city
 }
 
 export function tenantMetaDescription(profile: SiteProfile): string {
-  const name = profile.displayName.trim() || "DJ";
+  const name = profile.displayName.trim() || "Artista";
   const city = profile.city.trim();
   const tagline = profile.tagline.trim();
   const bio = profile.bio.trim();
   const lead = tagline || bio || `Sitio oficial de ${name}`;
   const place = city ? ` en ${city}` : "";
-  const withRole = /\bdj\b/i.test(lead) ? lead : `${lead}. DJ${place}`;
+  const role = /\bdj\b/i.test(`${name} ${lead}`) ? "DJ" : "Artista";
+  const withRole = /\b(dj|artista)\b/i.test(lead) ? lead : `${lead}. ${role}${place}`;
   const withPlace =
     city && !withRole.toLowerCase().includes(city.toLowerCase())
       ? `${withRole.replace(/[.]+$/, "")}${place}.`
@@ -319,13 +322,37 @@ export function tenantSitemap(canonicalHostname: string): MetadataRoute.Sitemap 
 }
 
 export function platformSitemap(siteUrl: string): MetadataRoute.Sitemap {
-  return [
-    { url: siteUrl, changeFrequency: "weekly", priority: 1 },
-    { url: `${siteUrl}/pricing`, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${siteUrl}/acceso`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+  const routes: Array<{
+    suffix: string;
+    changeFrequency: "weekly" | "monthly" | "yearly";
+    priority: number;
+  }> = [
+    { suffix: "", changeFrequency: "weekly", priority: 1 },
+    { suffix: "/pricing", changeFrequency: "monthly", priority: 0.9 },
+    { suffix: "/acceso", changeFrequency: "monthly", priority: 0.8 },
+    { suffix: "/terms", changeFrequency: "yearly", priority: 0.3 },
+    { suffix: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   ];
+
+  const entries: MetadataRoute.Sitemap = [];
+  for (const route of routes) {
+    const esUrl = `${siteUrl}/es${route.suffix}`;
+    const enUrl = `${siteUrl}/en${route.suffix}`;
+    const alternates = { languages: { es: esUrl, en: enUrl } };
+    entries.push({
+      url: esUrl,
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+      alternates,
+    });
+    entries.push({
+      url: enUrl,
+      changeFrequency: route.changeFrequency,
+      priority: route.priority,
+      alternates,
+    });
+  }
+  return entries;
 }
 
 export function platformRobots(

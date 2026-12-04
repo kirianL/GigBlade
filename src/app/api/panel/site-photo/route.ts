@@ -40,10 +40,10 @@ export async function POST(request: Request) {
     const slug = String(formData.get("slug") ?? "").trim().toLowerCase();
 
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      throw validationError("El DJ no es válido.");
+      throw validationError("El identificador de artista no es válido.");
     }
     if (actor.role !== "platform" && actor.slug !== slug) {
-      throw unauthorized("No podés editar las fotos de este DJ.");
+      throw unauthorized("No podés editar las fotos de este artista.");
     }
     if (!(file instanceof File)) {
       throw validationError("Seleccioná una imagen.");

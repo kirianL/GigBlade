@@ -26,10 +26,10 @@ export async function GET(request: Request) {
     let targetSlug: string;
     if (actor.role === "dj") {
       if (!actor.slug) {
-        throw forbidden("Tu cuenta de DJ no tiene un sitio asociado.");
+        throw forbidden("Tu cuenta no tiene un sitio asociado.");
       }
       if (requestedSlug && requestedSlug !== actor.slug) {
-        throw forbidden("No podés ver contrataciones de otro DJ.");
+        throw forbidden("No podés ver contrataciones de otro artista.");
       }
       targetSlug = actor.slug;
     } else {
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     }
 
     const tenant = await resolveTenantBySlug(targetSlug).catch(() => {
-      throw notFound("DJ no encontrado.");
+      throw notFound("Artista no encontrado.");
     });
 
     const context: TenantContext = {
@@ -76,10 +76,10 @@ export async function PATCH(request: Request) {
     let targetSlug: string;
     if (actor.role === "dj") {
       if (!actor.slug) {
-        throw forbidden("Tu cuenta de DJ no tiene un sitio asociado.");
+        throw forbidden("Tu cuenta no tiene un sitio asociado.");
       }
       if (body.slug && body.slug !== actor.slug) {
-        throw forbidden("No podés modificar contrataciones de otro DJ.");
+        throw forbidden("No podés modificar contrataciones de otro artista.");
       }
       targetSlug = actor.slug;
     } else {
@@ -87,7 +87,7 @@ export async function PATCH(request: Request) {
     }
 
     const tenant = await resolveTenantBySlug(targetSlug).catch(() => {
-      throw notFound("DJ no encontrado.");
+      throw notFound("Artista no encontrado.");
     });
 
     const context: TenantContext = {

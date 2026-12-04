@@ -158,7 +158,7 @@ export function artistInitials(name: string): string {
 	if (parts.length >= 2) {
 		return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 	}
-	return (parts[0]?.slice(0, 2) || "DJ").toUpperCase();
+	return (parts[0]?.slice(0, 2) || "AR").toUpperCase();
 }
 
 export function GigBladesMark() {
@@ -1324,7 +1324,7 @@ export function CheckoutSummaryPanel({
 							className="flex w-full cursor-pointer items-center justify-between text-left"
 						>
 							<span className="text-[13px] font-semibold text-[#111827]">
-								GigBlades · Demo 1:1
+								GigBlades - Demo 1:1
 							</span>
 							<svg
 								width="12"
@@ -1409,7 +1409,7 @@ export function CheckoutSummaryPanel({
 						{openAccordion === "artist" ? (
 							<div className="mt-3 flex flex-col gap-2 border-t border-[#F3F4F6] pt-3 text-[12.5px]">
 								<div className="flex items-center justify-between gap-2 text-[#6B7280]">
-									<span>DJ</span>
+									<span>Artista</span>
 									<span className="truncate text-[#111827]">
 										{artistName.trim() || "Por ingresar"}
 									</span>
@@ -1486,8 +1486,8 @@ export function CheckoutSummaryPanel({
 									<span>Protección</span>
 									<span className="text-[#111827]">
 										{environment === "TEST"
-											? "Modo prueba · Cloudflare"
-											: "Cifrado 3DS · Cloudflare"}
+											? "Modo prueba, Cloudflare"
+											: "Cifrado 3DS y Cloudflare"}
 									</span>
 								</div>
 							</div>

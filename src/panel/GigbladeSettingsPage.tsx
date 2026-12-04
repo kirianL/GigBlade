@@ -17,7 +17,7 @@ import {
 
 const ROLE_LABEL: Record<string, string> = {
   platform: "Plataforma",
-  dj: "DJ",
+  dj: "Artista",
 };
 
 export default function GigbladeSettingsPage() {
@@ -137,7 +137,7 @@ export default function GigbladeSettingsPage() {
         <div>
           <h2 className="text-[14px] font-semibold text-grayscale-12">Plan</h2>
           <p className="mt-0.5 text-[12.5px] text-grayscale-10">
-            El plan de GigBlades y los DJs activos están disponibles en Plan.
+            El plan de GigBlades y los artistas activos están disponibles en Plan.
           </p>
         </div>
         <Link

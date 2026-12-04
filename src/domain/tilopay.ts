@@ -130,13 +130,13 @@ export function splitCardholderName(
 ): { firstName: string; lastName: string } {
   const primary = fullName.trim().replace(/\s+/g, " ");
   const fallback = fallbackArtistName.trim().replace(/\s+/g, " ");
-  const source = primary || fallback || "DJ";
+  const source = primary || fallback || "Artista";
   const parts = source.split(" ").filter(Boolean);
-  const firstName = (parts[0] || "DJ").slice(0, 60);
+  const firstName = (parts[0] || "Artista").slice(0, 60);
   const rest = parts.slice(1).join(" ").slice(0, 60);
   return {
     firstName,
-    lastName: rest || "DJ",
+    lastName: rest || "Artista",
   };
 }
 

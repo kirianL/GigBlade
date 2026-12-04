@@ -1,4 +1,3 @@
-import createMDX from "@next/mdx";
 import path from "node:path";
 import type { NextConfig } from "next";
 
@@ -100,9 +99,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   experimental: {
-    optimizePackageImports: ["lucide-react", "motion"],
+    optimizePackageImports: ["lucide-react", "motion", "@phosphor-icons/react"],
   },
-  pageExtensions: ["ts", "tsx", "md", "mdx"],
+  pageExtensions: ["ts", "tsx"],
   allowedDevOrigins: [
     "192.168.50.197",
     "localhost:3001",
@@ -206,14 +205,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX({
-  options: {
-    remarkPlugins: ["remark-frontmatter"],
-    rehypePlugins: [
-      ["rehype-pretty-code", { theme: "github-dark-dimmed", keepBackground: false }],
-      "rehype-slug",
-    ],
-  },
-});
-
-export default withMDX(nextConfig);
+export default nextConfig;

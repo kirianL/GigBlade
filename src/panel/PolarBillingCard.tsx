@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
 	ArrowSquareOutIcon,
@@ -220,50 +221,82 @@ export function PolarBillingCard() {
 					</div>
 				) : null}
 
-				<div className="flex flex-wrap items-center gap-2">
-					{!query.isPending && status?.nextStep === "payment" ? (
-						<PanelButton
-							onClick={() => void startCheckout("initial")}
-							disabled={busy !== null}
-						>
-							<CreditCardIcon size={15} />
-							{busy === "initial" ? "Abriendo pago..." : "Pagar activación ($120)"}
-						</PanelButton>
-					) : null}
+				<div className="space-y-2.5">
+					<div className="flex flex-wrap items-center gap-2">
+						{!query.isPending && status?.nextStep === "payment" ? (
+							<PanelButton
+								onClick={() => void startCheckout("initial")}
+								disabled={busy !== null}
+							>
+								<CreditCardIcon size={15} />
+								{busy === "initial"
+									? "Abriendo checkout seguro..."
+									: "Pagar activación ($120)"}
+							</PanelButton>
+						) : null}
 
-					{!query.isPending && status?.nextStep === "subscription" ? (
-						<PanelButton
-							onClick={() => void startCheckout("subscription")}
-							disabled={busy !== null}
-						>
-							<CreditCardIcon size={15} />
-							{busy === "subscription"
-								? "Abriendo pago..."
-								: "Configurar cobro mensual"}
-						</PanelButton>
-					) : null}
+						{!query.isPending && status?.nextStep === "subscription" ? (
+							<PanelButton
+								onClick={() => void startCheckout("subscription")}
+								disabled={busy !== null}
+							>
+								<CreditCardIcon size={15} />
+								{busy === "subscription"
+									? "Abriendo checkout seguro..."
+									: "Configurar cobro mensual"}
+							</PanelButton>
+						) : null}
+
+						{!query.isPending &&
+						(status?.initialPaid || status?.subscriptionStatus) ? (
+							<PanelButton
+								variant="secondary"
+								onClick={() => void openPortal()}
+								disabled={busy !== null}
+							>
+								<ArrowSquareOutIcon size={15} />
+								{busy === "portal"
+									? "Abriendo portal..."
+									: "Portal de facturación"}
+							</PanelButton>
+						) : null}
+
+						{query.isPending ? (
+							<span className="text-[12.5px] text-grayscale-9">
+								Leyendo estado de facturación...
+							</span>
+						) : null}
+					</div>
 
 					{!query.isPending &&
-					(status?.initialPaid || status?.subscriptionStatus) ? (
-						<PanelButton
-							variant="secondary"
-							onClick={() => void openPortal()}
-							disabled={busy !== null}
-						>
-							<ArrowSquareOutIcon size={15} />
-							{busy === "portal" ? "Abriendo portal..." : "Portal de facturación"}
-						</PanelButton>
-					) : null}
-
-					{query.isPending ? (
-						<span className="text-[12.5px] text-grayscale-9">
-							Leyendo estado de facturación...
-						</span>
+					(status?.nextStep === "payment" ||
+						status?.nextStep === "subscription") ? (
+						<p className="text-[11.5px] leading-relaxed text-grayscale-9">
+							La activación de $120 incluye los primeros 30 días. Al activar el
+							plan mensual se renueva por $30 USD/mes automáticamente desde el
+							día 31 hasta que cancelés desde el portal de Polar. Al continuar
+							aceptás nuestros{" "}
+							<Link
+								href="/es/terms"
+								className="underline decoration-grayscale-6 underline-offset-2 hover:text-grayscale-12"
+							>
+								Términos de servicio
+							</Link>{" "}
+							y{" "}
+							<Link
+								href="/es/privacy"
+								className="underline decoration-grayscale-6 underline-offset-2 hover:text-grayscale-12"
+							>
+								Política de privacidad
+							</Link>
+							.
+						</p>
 					) : null}
 				</div>
 			</div>
 			<div className="px-5 py-2.5 text-[11px] text-grayscale-9">
-				Polar procesa los pagos. GigBlades no guarda datos de tarjeta.
+				Polar (Merchant of Record) procesa los pagos e impuestos. GigBlades no
+				guarda datos de tarjeta.
 			</div>
 		</section>
 	);

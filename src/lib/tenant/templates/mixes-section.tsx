@@ -79,11 +79,11 @@ export function MixesSection({ site }: SiteTemplateProps) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98]">
-              Sets
+              Música & Videos
             </h2>
           </div>
           <span className="text-xs font-mono text-[var(--site-muted)] uppercase tracking-wider tabular-nums">
-            {mixes.length} {mixes.length === 1 ? "sesión" : "sesiones"}
+            {mixes.length} {mixes.length === 1 ? "lanzamiento" : "lanzamientos"}
           </span>
         </div>
       </SiteReveal>
@@ -91,7 +91,7 @@ export function MixesSection({ site }: SiteTemplateProps) {
       {!hasMixes ? (
         <SiteReveal delay={0.08}>
           <div className="p-8 rounded-2xl border border-dashed border-[var(--site-card-border)] text-center text-sm font-mono text-[var(--site-muted)] uppercase tracking-widest">
-            Cuando el DJ publique un mix, el link directo aparece acá.
+            Cuando el artista publique música o videos, el enlace directo aparece acá.
           </div>
         </SiteReveal>
       ) : site.profile.mixStyle === "row" ? (

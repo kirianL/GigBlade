@@ -24,7 +24,7 @@ export async function deleteDj(
   actor: PanelPublicUser,
   input: { slug: unknown },
 ) {
-  requirePlatform(actor, "Solo la plataforma puede eliminar un DJ.");
+  requirePlatform(actor, "Solo la plataforma puede eliminar un artista.");
 
   const slug = assertValidSlug(String(input.slug ?? ""));
   const tenant = deps.tenants.findBySlug

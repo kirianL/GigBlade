@@ -1,4 +1,5 @@
 import { PLATFORM_DASHBOARD_ORIGIN } from "@/domain/hostname";
+import type { Locale } from "@/lib/i18n/locales";
 
 /** URL antigua del panel en Vercel; se reemplaza por el panel integrado en Next.js */
 const LEGACY_DASHBOARD_URLS = new Set([
@@ -39,4 +40,8 @@ export function getDashboardUrl() {
 export function getDashboardSignInUrl() {
 	const origin = getDashboardOrigin();
 	return origin ? `${origin}/sign-in` : "/sign-in";
+}
+
+export function getLocalizedSignInHref(locale: Locale) {
+	return `/${locale}/sign-in`;
 }

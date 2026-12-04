@@ -27,7 +27,6 @@ import { createSupabaseAdminClient } from "@/infrastructure/supabase/admin";
 import {
   failPostgrestQuery,
   isPostgrestSchemaFailure,
-  readPostgrestResult,
 } from "@/infrastructure/supabase/postgrest";
 
 export class SupabaseReferralRepository implements ReferralRepository {

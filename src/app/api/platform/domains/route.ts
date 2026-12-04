@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const actor = await requirePanelActor(request);
     const body = (await readJsonBody(request)) as { slug?: unknown; domain?: unknown };
     if (typeof body.slug !== "string" || !body.slug.trim()) {
-      throw validationError("Slug de DJ requerido");
+      throw validationError("Slug de artista requerido");
     }
 
     if (actor.role === "dj") {

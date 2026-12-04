@@ -1,25 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
 import Navbar from "@/components/navbar";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import type { LayoutProps, PageStyle } from "@/lib/types";
 
-export default function SiteFrame({ children }: LayoutProps) {
-	useEffect(() => {
-		const html = document.documentElement;
-		const prevHtmlBg = html.style.backgroundColor;
-		html.style.backgroundColor = "#f9f9f8";
-
-		for (const root of [html, document.body]) {
-			if (root.classList.contains("dark")) {
-				root.classList.remove("dark");
-			}
-		}
-
-		return () => {
-			html.style.backgroundColor = prevHtmlBg;
-		};
-	}, []);
+export default function SiteFrame({
+	children,
+	locale = DEFAULT_LOCALE,
+}: LayoutProps & { locale?: Locale }) {
+	const dict = getDictionary(locale);
 
 	return (
 		<div
@@ -34,9 +24,9 @@ export default function SiteFrame({ children }: LayoutProps) {
 				href="#contenido"
 				className="sr-only rounded-full bg-[#1b1b18] px-4 py-2 text-[14px] font-medium text-[#fdfdfc] focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100]"
 			>
-				Saltar al contenido
+				{dict.nav.skipToContent}
 			</a>
-			<Navbar />
+			<Navbar locale={locale} />
 			<main id="contenido" className="w-full">
 				{children}
 			</main>

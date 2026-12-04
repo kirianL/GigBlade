@@ -238,7 +238,7 @@ export function BioSection({ site }: SiteTemplateProps) {
                     Formato
                   </span>
                   <span className="text-xs sm:text-sm font-medium text-[var(--site-card-fg)]">
-                    Club / Festival / Privado
+                    Shows / Festivales / Privado
                   </span>
                 </div>
 
@@ -247,7 +247,7 @@ export function BioSection({ site }: SiteTemplateProps) {
                     href="#contacto"
                     className="pressable mt-4 inline-flex w-full min-h-11 items-center justify-between rounded-xl bg-[var(--site-card-fg)] px-4 text-xs font-medium text-[var(--site-card-bg)] transition-opacity hover:opacity-90"
                   >
-                    <span>Solicitar rider y disponibilidad</span>
+                    <span>Consultar disponibilidad</span>
                     <span aria-hidden="true">↗</span>
                   </a>
                 ) : null}

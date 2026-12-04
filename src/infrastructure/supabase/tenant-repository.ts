@@ -75,14 +75,14 @@ export class SupabaseTenantRepository implements TenantRepository {
       .maybeSingle();
 
     if (result.error?.code === "23505") {
-      throw conflict("Ya hay un DJ con ese slug.");
+      throw conflict("Ya hay un artista con ese slug.");
     }
 
     const tenant = readTenantQueryResult(result, {
       operation: "tenants.create",
     });
     if (!tenant) {
-      throw serviceUnavailable("No se pudo crear el DJ.");
+      throw serviceUnavailable("No se pudo crear el artista.");
     }
     return tenant;
   }

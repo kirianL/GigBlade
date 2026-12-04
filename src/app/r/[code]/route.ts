@@ -1,4 +1,21 @@
 import { NextResponse } from "next/server";
+import {
+  DEFAULT_LOCALE,
+  isLocale,
+  LOCALE_COOKIE,
+  type Locale,
+} from "@/lib/i18n/locales";
+
+function readLocaleFromCookieHeader(cookieHeader: string | null): Locale {
+  if (!cookieHeader) return DEFAULT_LOCALE;
+  for (const part of cookieHeader.split(";")) {
+    const [k, v] = part.trim().split("=");
+    if (k === LOCALE_COOKIE && v && isLocale(v)) {
+      return v;
+    }
+  }
+  return DEFAULT_LOCALE;
+}
 
 export async function GET(
   request: Request,
@@ -6,8 +23,9 @@ export async function GET(
 ) {
   const { code } = await params;
   const cleanCode = (code || "").trim().toUpperCase();
+  const locale = readLocaleFromCookieHeader(request.headers.get("cookie"));
   const url = new URL(request.url);
-  const target = new URL("/acceso", url.origin);
+  const target = new URL(`/${locale}/acceso`, url.origin);
   if (cleanCode) {
     target.searchParams.set("ref", cleanCode);
   }

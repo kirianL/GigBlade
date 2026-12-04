@@ -162,6 +162,7 @@ export class PolarSdkGateway implements PolarGateway {
       customer_email: input.customerEmail,
       ...(input.customerName ? { customer_name: input.customerName } : {}),
       success_url: input.successUrl,
+      ...(input.returnUrl ? { return_url: input.returnUrl } : {}),
       metadata: input.metadata,
     };
 

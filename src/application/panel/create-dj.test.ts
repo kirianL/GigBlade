@@ -72,7 +72,7 @@ describe("create dj", () => {
 
     await expect(
       createDj({ tenants, routing, panelAuth }, actor, input),
-    ).rejects.toThrow("Ya hay un DJ con ese slug.");
+    ).rejects.toThrow("Ya hay un artista con ese slug.");
 
     await expect(
       createDj(
@@ -108,6 +108,6 @@ describe("create dj", () => {
         djActor,
         { name: "Luna", email: "luna@gigblade.dev", slug: "luna" },
       ),
-    ).rejects.toThrow("Solo la plataforma puede agregar un DJ.");
+    ).rejects.toThrow("Solo la plataforma puede agregar un artista.");
   });
 });

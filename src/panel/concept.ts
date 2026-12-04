@@ -45,18 +45,18 @@ export const PLAN = {
 		"Panel para contenido",
 	],
 	domainNote:
-		"El dominio lo compra el DJ. No va incluido en el pago inicial ni en la mensualidad.",
+		"El dominio lo compra el artista. No va incluido en el pago inicial ni en la mensualidad.",
 } as const;
 
 export const CONCEPT = {
-	what: "Cada DJ que se suma tiene su propia página en internet, con su propio nombre de dominio (por ejemplo djmarco.com), donde la gente puede ver su información y contactarlo. Todos los DJs comparten por detrás la misma base técnica: no hay que armar un sistema nuevo cada vez que entra un cliente.",
+	what: "Cada artista que se suma tiene su propia página en internet, con su propio nombre de dominio (por ejemplo tunombre.com), donde la gente puede ver su información y contactarlo. Todos los artistas comparten por detrás la misma base técnica: no hay que armar un sistema nuevo cada vez que entra un cliente.",
 	problem:
-		"Hoy un DJ que quiere verse profesional en internet tiene dos opciones: pagarle a alguien para que le arme una página desde cero (caro y lento), o quedarse dependiendo solo de Instagram. GigBlades publica la página. El dominio lo compra el DJ.",
+		"Hoy un artista que quiere verse profesional en internet tiene dos opciones: pagarle a alguien para que le arme una página desde cero (caro y lento), o quedarse dependiendo solo de Instagram. GigBlades publica la página. El dominio lo compra el artista.",
 	how: [
 		{
 			id: "01",
 			title: "Plan y dominio",
-			detail: "Elige el plan. El dominio lo compra el DJ, aparte.",
+			detail: "Elige el plan. El dominio lo compra el artista, aparte.",
 		},
 		{
 			id: "02",
@@ -74,10 +74,10 @@ export const CONCEPT = {
 			detail: "La página queda publicada en su dominio.",
 		},
 	],
-	ops: "Todo el trabajo técnico — que la página funcione rápido, que esté segura, que el dominio esté activo — lo maneja la plataforma, no el DJ.",
-	model: `US$ ${PLAN.setupUsd} para dejar la página lista. Después US$ ${PLAN.priceUsd} al mes cubre la página, la seguridad y el hosting. El dominio lo compra el DJ y no va incluido.`,
+	ops: "Todo el trabajo técnico — que la página funcione rápido, que esté segura, que el dominio esté activo — lo maneja la plataforma, no el artista.",
+	model: `US$ ${PLAN.setupUsd} para dejar la página lista. Después US$ ${PLAN.priceUsd} al mes cubre la página, la seguridad y el hosting. El dominio lo compra el artista y no va incluido.`,
 	scale:
-		"El costo de mantener la plataforma es prácticamente el mismo con 1 DJ o con 50. Cuantos más DJs se sumen, menos cuesta cada uno mantener esa base, y más queda de ganancia por cada suscripción nueva. Con pocos DJs activos ya se cubre el costo fijo.",
+		"El costo de mantener la plataforma es prácticamente el mismo con 1 artista o con 50. Cuantos más artistas se sumen, menos cuesta cada uno mantener esa base, y más queda de ganancia por cada suscripción nueva. Con pocos artistas activos ya se cubre el costo fijo.",
 } as const;
 
 export const GIGBLADE_DJS: GigbladeDj[] = [];
@@ -85,7 +85,7 @@ export const GIGBLADE_DJS: GigbladeDj[] = [];
 export function blankDj(slug: string): GigbladeDj {
 	return {
 		slug: slug || "dj",
-		name: slug || "DJ",
+		name: slug || "Artista",
 		email: "",
 		domain: "",
 		city: "",

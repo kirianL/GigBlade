@@ -43,7 +43,8 @@ export function raisePlatformAlert(
     return;
   }
 
-  const { immediate: _ignored, ...fields } = entry;
+  const fields = { ...entry };
+  delete fields.immediate;
   logPlatformEvent({
     level: "error",
     event: "platform_alert",

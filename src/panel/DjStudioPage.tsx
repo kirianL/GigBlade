@@ -245,7 +245,7 @@ export default function DjStudioPage() {
 							<KeyRound size={15} className="text-grayscale-8 shrink-0" />
 						</div>
 						<p className="text-xs text-grayscale-9 leading-relaxed">
-							Generá una nueva contraseña y pasásela al DJ. La anterior deja de
+							Generá una nueva contraseña y pasásela al artista. La anterior deja de
 							servir inmediatamente.
 						</p>
 						<div className="flex flex-wrap gap-2 pt-2 border-t border-grayscale-3/70 dark:border-white/[0.08]">
@@ -270,7 +270,7 @@ export default function DjStudioPage() {
 							<DjStatusCell status={dj.status} />
 						</div>
 						<p className="text-sm font-semibold text-grayscale-12">
-							{PLAN.name} · US${PLAN.setupUsd} setup + US${PLAN.priceUsd}/mes
+							{PLAN.name} - US${PLAN.setupUsd} setup + US${PLAN.priceUsd}/mes
 						</p>
 						<p className="text-xs text-grayscale-9 leading-relaxed">
 							Incluye la página personalizable, seguridad, hosting y este panel

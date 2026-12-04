@@ -96,7 +96,7 @@ function SidebarNavContent({
 	const platformPrincipales: NavItem[] = useMemo(
 		() => [
 			{ href: "/overview", label: t("nav.overview", "Resumen"), icon: SquaresFourIcon },
-			{ href: "/djs", label: t("nav.djs", "DJs"), icon: UsersIcon, count: djs.length },
+			{ href: "/djs", label: t("nav.djs", "Artistas"), icon: UsersIcon, count: djs.length },
 			{ href: "/bookings", label: t("nav.bookings", "Contrataciones"), icon: CalendarCheckIcon },
 			{ href: "/lista", label: t("nav.waitlist", "Lista de espera"), icon: ClockIcon },
 		],
@@ -241,7 +241,7 @@ function SidebarNavContent({
 				{isDjStudio ? (
 					<div className="flex flex-col gap-1.5">
 						{!colapsado ? (
-							<div className="section-label px-3 pb-0.5">Estudio DJ</div>
+							<div className="section-label px-3 pb-0.5">Estudio</div>
 						) : null}
 						{studioLinks.map(renderNavLink)}
 					</div>
@@ -336,9 +336,9 @@ function SidebarNavContent({
 									<span className="mt-1 truncate text-[10.5px] text-grayscale-9">
 										{isPlatformAccount
 											? isDjStudio
-												? "plataforma | estudio dj"
+												? "plataforma | estudio"
 												: "plataforma | admin"
-											: "dj | estudio"}
+											: "artista | estudio"}
 									</span>
 								</div>
 							) : null}
@@ -403,7 +403,7 @@ function SidebarNavContent({
 													: "text-grayscale-11 hover:bg-grayscale-2 dark:hover:bg-grayscale-3/70",
 											)}
 										>
-											<span>DJ Studio</span>
+											<span>Estudio artista</span>
 											{isDjStudio ? <CheckIcon size={13} weight="bold" /> : null}
 										</button>
 										<div className="my-1 border-t border-grayscale-3/70 dark:border-white/[0.11]" />

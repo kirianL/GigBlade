@@ -1,8 +1,6 @@
 const PLATFORM_CAPTCHA_HOSTS = new Set(["gigblades.com", "www.gigblades.com"]);
 
-const CAPTCHA_THEMES = ["light", "dark", "auto"] as const;
-
-export type CaptchaTheme = (typeof CAPTCHA_THEMES)[number];
+export type CaptchaTheme = "light" | "dark" | "auto";
 
 export function parseCaptchaTheme(value: string | undefined): CaptchaTheme {
   if (value === "light" || value === "dark" || value === "auto") return value;

@@ -11,6 +11,7 @@ export type CreatePolarCheckoutInput = {
   customerEmail: string;
   customerName?: string | null;
   successUrl: string;
+  returnUrl?: string | null;
   metadata: Record<string, string | number | boolean>;
   /** Solo para la suscripción: días de prueba antes del primer cobro mensual. */
   trialDays?: number | null;

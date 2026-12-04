@@ -67,7 +67,7 @@ export function DjsTable({
 					<SegmentedControl
 						value={statusFilter}
 						onChange={setStatusFilter}
-						ariaLabel="Filtrar DJs por estado"
+						ariaLabel="Filtrar artistas por estado"
 						options={[
 							{ value: "all", label: "Todos", count: counts.all },
 							{ value: "active", label: "Activos", count: counts.active },
@@ -102,8 +102,8 @@ export function DjsTable({
 			) : filtered.length === 0 ? (
 				<EmptyState
 					icon={<UsersIcon size={20} />}
-					title={emptyStateText ?? "No hay DJs registrados"}
-					description="Cuando agregues un DJ o apruebes una solicitud de la lista de espera, aparecerá aquí."
+					title={emptyStateText ?? "No hay artistas registrados"}
+					description="Cuando agregues un artista o apruebes una solicitud de la lista de espera, aparecerá aquí."
 				/>
 			) : (
 				<div className="stagger grid grid-cols-1 gap-3">

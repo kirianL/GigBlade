@@ -28,8 +28,9 @@ export class InMemoryProjectDomains implements ProjectDomains {
 
   async add(
     domain: string,
-    _options?: ProjectDomainAddOptions,
+    options?: ProjectDomainAddOptions,
   ): Promise<ProjectDomainStatus> {
+    void options;
     const existing = this.domains.get(domain);
     if (existing) return existing;
 
@@ -63,7 +64,8 @@ export class InMemoryProjectDomains implements ProjectDomains {
     return verified;
   }
 
-  async getDnsTargets(_domain: string): Promise<ProjectDnsTargets> {
+  async getDnsTargets(domain: string): Promise<ProjectDnsTargets> {
+    void domain;
     return { a: GIGBLADE_TARGET_IP, cname: GIGBLADE_TARGET_CNAME };
   }
 }

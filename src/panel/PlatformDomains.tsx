@@ -154,7 +154,7 @@ export default function PlatformDomains() {
 				<MetricCard
 					label="Dominios propios"
 					value={totalWithCustomDomain}
-					suffix={`de ${rows.length} DJs`}
+					suffix={`de ${rows.length} artistas`}
 					footer={<span>Vinculados en plataforma</span>}
 				/>
 				<MetricCard
@@ -178,8 +178,8 @@ export default function PlatformDomains() {
 			{rows.length === 0 ? (
 				<EmptyState
 					icon={<Globe size={22} />}
-					title="Todavía no hay DJs creados"
-					description="Cuando agregues un DJ podrás conectar y verificar su dominio desde aquí."
+					title="Todavía no hay artistas creados"
+					description="Cuando agregues un artista podrás conectar y verificar su dominio desde aquí."
 				/>
 			) : (
 				<div className="grid grid-cols-1 gap-4">

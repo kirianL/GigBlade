@@ -17,8 +17,8 @@ type SiteShellProps = SiteTemplateProps & {
 const NAV_LABEL: Partial<Record<SiteSectionId, string>> = {
   agenda: "Fechas",
   bio: "Bio",
-  enlaces: "Música",
-  sets: "Sets",
+  enlaces: "Enlaces",
+  sets: "Lanzamientos",
 };
 
 export function SiteShell({ site, children }: SiteShellProps) {

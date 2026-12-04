@@ -46,10 +46,10 @@ export default function PlatformPlan() {
 					tone="emerald"
 					icon={CurrencyDollarIcon}
 					delay={1}
-					footer={<span>Hosting, SSL y panel DJ</span>}
+					footer={<span>Hosting, SSL y panel de artista</span>}
 				/>
 				<MetricCard
-					label="DJs activos"
+					label="Artistas activos"
 					value={activeCount}
 					tone="blue"
 					icon={UsersIcon}

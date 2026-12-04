@@ -409,10 +409,10 @@ export async function fetchPlatformSites(
 			);
 		}
 		if (!response.ok) {
-			throw new Error(body?.message || "No se pudieron cargar los DJs.");
+			throw new Error(body?.message || "No se pudieron cargar los artistas.");
 		}
 		if (!Array.isArray(body?.sites)) {
-			throw new Error("No se pudieron cargar los DJs.");
+			throw new Error("No se pudieron cargar los artistas.");
 		}
 		return body.sites;
 	} catch (error) {
@@ -420,7 +420,7 @@ export async function fetchPlatformSites(
 			throw new Error("La API no respondió.");
 		}
 		if (error instanceof Error) throw error;
-		throw new Error("No se pudieron cargar los DJs.");
+		throw new Error("No se pudieron cargar los artistas.");
 	} finally {
 		timeout.cancel();
 	}
@@ -574,7 +574,7 @@ export async function deleteDj(input: {
 		},
 	)) as { slug?: string };
 	if (!body?.slug) {
-		throw new Error("No se pudo eliminar el DJ.");
+		throw new Error("No se pudo eliminar el artista.");
 	}
 	return { slug: body.slug };
 }
@@ -602,7 +602,7 @@ export async function createDj(input: {
 		timeoutMs: 15000,
 	})) as Partial<CreatedDj>;
 	if (!body?.slug || !body.password || !body.email || !body.site) {
-		throw new Error("No se pudo crear el DJ.");
+		throw new Error("No se pudo crear el artista.");
 	}
 	return body as CreatedDj;
 }

@@ -1,46 +1,27 @@
-import { Inter, JetBrains_Mono } from "next/font/google";
-import AccesoForm from "@/components/acceso-form";
-import { pageSeo } from "@/lib/seo";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "@/lib/i18n/locales";
 
-const inter = Inter({
-	variable: "--font-inter",
-	subsets: ["latin"],
-	display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-	variable: "--font-jetbrains-mono",
-	subsets: ["latin"],
-	display: "swap",
-});
-
-export const metadata = pageSeo({
-	title: "Acceso para DJs",
-	description:
-		"Anotate en la lista de GigBlades. Reservá tu sesión y confirmá tu lugar.",
-	path: "/acceso",
-});
-
-export default async function AccesoPage({
+export default async function AccesoRedirectPage({
 	searchParams,
 }: {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-	const params = await searchParams;
-	const hasOrder = Boolean(params.order || params.returnData);
-	const initialVerifying =
-		params.polar === "return" ||
-		(hasOrder &&
-			("code" in params ||
-				"OrderHash" in params ||
-				"tilopay-transaction" in params ||
-				"tpt" in params));
+	const [cookieStore, params] = await Promise.all([cookies(), searchParams]);
+	const rawLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+	const locale = rawLocale && isLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
 
-	return (
-		<div
-			className={`${inter.variable} ${jetbrainsMono.variable} dark min-h-dvh overflow-x-hidden bg-black text-white`}
-		>
-			<AccesoForm initialVerifying={initialVerifying} />
-		</div>
-	);
+	const sp = new URLSearchParams();
+	for (const [key, value] of Object.entries(params)) {
+		if (typeof value === "string") {
+			sp.set(key, value);
+		} else if (Array.isArray(value)) {
+			for (const item of value) {
+				if (typeof item === "string") sp.append(key, item);
+			}
+		}
+	}
+
+	const qs = sp.toString();
+	redirect(qs ? `/${locale}/acceso?${qs}` : `/${locale}/acceso`);
 }

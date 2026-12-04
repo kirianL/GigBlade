@@ -76,7 +76,7 @@ describe("delete dj", () => {
 
     await expect(
       deleteDj({ tenants, routing, visits, panelAuth }, djActor, { slug: "nox" }),
-    ).rejects.toThrow("Solo la plataforma puede eliminar un DJ.");
+    ).rejects.toThrow("Solo la plataforma puede eliminar un artista.");
     await expect(tenants.findById(tenant.id)).resolves.toMatchObject({
       slug: "nox",
     });

@@ -96,7 +96,7 @@ async function auditTenant(input: {
         "route_alignment",
         "critical",
         "Ruta ausente",
-        "No hay registro de dominio/ruta para este DJ.",
+        "No hay registro de dominio/ruta para este artista.",
       ),
     );
   } else if (preview) {
@@ -230,8 +230,8 @@ async function auditTenant(input: {
       hasPanelAccount ? "ok" : "warn",
       hasPanelAccount ? "Acceso al panel" : "Sin cuenta de panel",
       hasPanelAccount
-        ? "Existe una cuenta DJ asociada a este slug."
-        : "Nadie puede entrar al panel con rol DJ para editar este sitio.",
+        ? "Existe una cuenta de artista asociada a este slug."
+        : "Nadie puede entrar al panel para editar este sitio.",
     ),
   );
 

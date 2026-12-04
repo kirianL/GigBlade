@@ -38,15 +38,15 @@ const site: PublicTenant = {
   },
 };
 
-describe("SEO de sitios DJ", () => {
+describe("SEO de sitios de artista", () => {
   it("arma un título propio, sin la marca de la plataforma", () => {
     expect(tenantPageTitle(site.profile)).toBe("DJ Marco en San José");
     expect(tenantPageTitle({ displayName: "Nox", city: "Heredia" })).toBe(
-      "Nox | DJ en Heredia",
+      "Nox | Artista en Heredia",
     );
   });
 
-  it("describe al DJ con su ciudad y recorta textos largos", () => {
+  it("describe al artista con su ciudad y recorta textos largos", () => {
     expect(tenantMetaDescription(site.profile)).toContain("San José");
     expect(tenantMetaDescription(site.profile).length).toBeLessThanOrEqual(155);
   });
@@ -72,7 +72,7 @@ describe("SEO de sitios DJ", () => {
     ).toBe(false);
   });
 
-  it("canonical y Open Graph apuntan al dominio del DJ", () => {
+  it("canonical y Open Graph apuntan al dominio del artista", () => {
     const metadata = buildTenantMetadata(site, "djmarco.com");
     expect(metadata.title).toEqual({ absolute: "DJ Marco en San José" });
     expect(metadata.metadataBase).toEqual(new URL("https://djmarco.com"));
@@ -140,13 +140,18 @@ describe("SEO de sitios DJ", () => {
 });
 
 describe("SEO de GigBlade", () => {
-  it("lista solo páginas públicas e indexables", () => {
+  it("lista solo páginas públicas e indexables en /es y /en", () => {
     expect(platformSitemap("https://gigblades.com").map((entry) => entry.url)).toEqual([
-      "https://gigblades.com",
-      "https://gigblades.com/pricing",
-      "https://gigblades.com/acceso",
-      "https://gigblades.com/terms",
-      "https://gigblades.com/privacy",
+      "https://gigblades.com/es",
+      "https://gigblades.com/en",
+      "https://gigblades.com/es/pricing",
+      "https://gigblades.com/en/pricing",
+      "https://gigblades.com/es/acceso",
+      "https://gigblades.com/en/acceso",
+      "https://gigblades.com/es/terms",
+      "https://gigblades.com/en/terms",
+      "https://gigblades.com/es/privacy",
+      "https://gigblades.com/en/privacy",
     ]);
   });
 });

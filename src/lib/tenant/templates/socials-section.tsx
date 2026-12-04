@@ -25,7 +25,7 @@ const PLATFORMS: Record<SiteLinkKey, PlatformMeta> = {
   },
   soundcloud: {
     label: "SoundCloud",
-    action: "Escuchar Sets",
+    action: "Escuchar Música",
     category: "music",
     icon: (className = "w-7 h-7") => (
       <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -55,7 +55,7 @@ const PLATFORMS: Record<SiteLinkKey, PlatformMeta> = {
   },
   youtube: {
     label: "YouTube",
-    action: "Ver Sets & Shows",
+    action: "Ver Videos & Shows",
     category: "social",
     icon: (className = "w-7 h-7") => (
       <svg className={className} viewBox="0 0 24 24" fill="currentColor">

@@ -105,7 +105,7 @@ export function ArtistSignal({ site }: SiteTemplateProps) {
                 </span>
                 <div className="min-w-0">
                   <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--site-card-muted)]">
-                    Set destacado
+                    Destacado
                   </span>
                   <strong className="mt-1 block truncate text-base font-semibold tracking-tight sm:text-[17px]">
                     {featuredMix.title}

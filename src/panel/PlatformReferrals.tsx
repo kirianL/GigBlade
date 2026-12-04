@@ -273,7 +273,7 @@ export default function PlatformReferrals() {
 					<EmptyState
 						icon={<Share2 size={22} />}
 						title="Aún no hay conversiones registradas"
-						description="Cuando un DJ se registre usando un enlace /r/CODIGO y se cree su página, aparecerá aquí."
+						description="Cuando un artista se registre usando un enlace /r/CODIGO y se cree su página, aparecerá aquí."
 					/>
 				) : (
 					<div className="grid grid-cols-1 gap-3">

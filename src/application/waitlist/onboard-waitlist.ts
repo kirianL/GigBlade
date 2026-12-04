@@ -15,7 +15,7 @@ function slugFromName(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
-  if (!slug) throw validationError("Escribí el nombre del DJ.");
+  if (!slug) throw validationError("Escribí el nombre del artista.");
   return slug;
 }
 

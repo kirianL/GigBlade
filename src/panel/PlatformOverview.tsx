@@ -43,13 +43,13 @@ export default function PlatformOverview() {
       <PageHeader
         eyebrow="Supervisión Operativa"
         title={t("nav.overview", "Resumen")}
-        subtitle="Estado de páginas DJ, ingresos recurrentes y actividad del mes"
+        subtitle="Estado de páginas de artistas, ingresos recurrentes y actividad del mes"
       >
         <Link
           href="/djs"
           className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-transparent bg-grayscale-12 px-3.5 text-[12.5px] font-medium text-grayscale-1 shadow-[0_1px_2px_rgba(28,22,16,0.14)] transition-[background-color,transform] duration-150 ease-[var(--ease-out-soft)] hover:bg-grayscale-11 active:scale-[0.97]"
         >
-          <span>{t("action.viewAll", "Ver todos los DJs")}</span>
+          <span>{t("action.viewAll", "Ver todos los artistas")}</span>
         </Link>
       </PageHeader>
 
@@ -78,7 +78,7 @@ export default function PlatformOverview() {
           footer={<span>En {totalDjs} páginas</span>}
         />
         <MetricCard
-          label="DJs activos"
+          label="Artistas activos"
           value={isLoading ? "—" : paying}
           suffix={`de ${totalDjs}`}
           tone="neutral"
@@ -143,7 +143,7 @@ export default function PlatformOverview() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-[13.5px] font-semibold text-grayscale-12">
-            Directorio reciente de DJs
+            Directorio reciente de artistas
           </h2>
           <Link
             href="/djs"
@@ -158,7 +158,7 @@ export default function PlatformOverview() {
           showSearch={false}
           emptyStateText={
             status === "error"
-              ? "No se pudieron cargar los DJs. Recargá la página."
+              ? "No se pudieron cargar los artistas. Recargá la página."
               : undefined
           }
           getRowHref={(dj) => `/studio?dj=${dj.slug}`}

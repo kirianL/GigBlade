@@ -57,7 +57,7 @@ export function CreateDjButton({
 		event.preventDefault();
 		const session = readPanelAuthSession();
 		if (!session) {
-			setError("Entrá de nuevo para agregar un DJ.");
+			setError("Entrá de nuevo para agregar un artista.");
 			return;
 		}
 		setLoading(true);
@@ -77,7 +77,7 @@ export function CreateDjButton({
 			toast.success(`Se creó la página de ${next.name}.`);
 		} catch (caught) {
 			setError(
-				caught instanceof Error ? caught.message : "No se pudo crear el DJ.",
+				caught instanceof Error ? caught.message : "No se pudo crear el artista.",
 			);
 		} finally {
 			setLoading(false);
@@ -94,13 +94,13 @@ export function CreateDjButton({
 				}}
 			>
 				<Plus size={14} />
-				<span>Agregar DJ</span>
+				<span>Agregar artista</span>
 			</PanelButton>
 
 			<PanelModal
 				open={open}
 				onClose={close}
-				title={created ? `Acceso para ${created.name}` : "Agregar DJ"}
+				title={created ? `Acceso para ${created.name}` : "Agregar artista"}
 				description={
 					created
 						? "Pasale estos datos. La contraseña no se vuelve a mostrar."
@@ -162,7 +162,7 @@ export function CreateDjButton({
 									setName(next);
 									if (!slugTouched) setSlug(slugFromName(next));
 								}}
-								placeholder="Ej. DJ Marco"
+								placeholder="Ej. Nox"
 								autoComplete="off"
 								required
 								minLength={2}
@@ -182,7 +182,7 @@ export function CreateDjButton({
 								type="email"
 								value={email}
 								onChange={(event) => setEmail(event.target.value)}
-								placeholder="dj@correo.com"
+								placeholder="nombre@correo.com"
 								autoComplete="off"
 								required
 							/>
@@ -202,7 +202,7 @@ export function CreateDjButton({
 									setSlugTouched(true);
 									setSlug(event.target.value.toLowerCase());
 								}}
-								placeholder="dj-marco"
+								placeholder="nox"
 								autoComplete="off"
 								required
 								pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -223,7 +223,7 @@ export function CreateDjButton({
 								Cancelar
 							</PanelButton>
 							<PanelButton type="submit" disabled={loading}>
-								{loading ? "Creando…" : "Crear DJ"}
+								{loading ? "Creando…" : "Crear artista"}
 							</PanelButton>
 						</div>
 					</form>

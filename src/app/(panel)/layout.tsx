@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 		default: "GigBlades | Panel de gestión",
 		template: "%s | GigBlades",
 	},
-	description: "Gestión de plataforma y estudio de DJs de GigBlades",
+	description: "Gestión de plataforma y estudio de artistas de GigBlades",
 	robots: { index: false, follow: false },
 };
 

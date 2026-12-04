@@ -1,11 +1,10 @@
 "use client";
 
-import { MessageCircleQuestion, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useState } from "react";
-import { faqItems } from "@/lib/faq-items";
+import { getDictionary, type FaqItem } from "@/lib/i18n/dictionaries";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
-
-type FaqItem = (typeof faqItems)[number];
 
 function FaqRow({
 	faq,
@@ -27,7 +26,7 @@ function FaqRow({
 				onClick={onToggle}
 				aria-expanded={isOpen}
 				aria-controls={panelId}
-				className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg py-4 text-left text-[16px] leading-6 font-medium text-[#1b1b18] transition-colors duration-150 motion-reduce:transition-none hover:text-[#1b1b18]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0081f1]"
+				className="flex w-full cursor-pointer touch-manipulation items-center justify-between gap-4 rounded-lg py-4 text-left text-[16px] leading-6 font-medium text-[#1b1b18] transition-colors duration-150 motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#1b1b18]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0081f1]"
 			>
 				<span className="min-w-0 flex-1 text-pretty">{faq.question}</span>
 				<span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center text-[#706f6c]">
@@ -71,8 +70,13 @@ function FaqRow({
 	);
 }
 
-export default function FAQDesktop() {
-	const [openId, setOpenId] = useState<number | null>(faqItems[0]?.id ?? null);
+export default function FAQDesktop({
+	locale = DEFAULT_LOCALE,
+}: {
+	locale?: Locale;
+}) {
+	const dict = getDictionary(locale).faq;
+	const [openId, setOpenId] = useState<number | null>(dict.items[0]?.id ?? null);
 
 	return (
 		<section
@@ -81,29 +85,20 @@ export default function FAQDesktop() {
 		>
 			<div className="flex w-full max-w-[720px] flex-col gap-10">
 				<div className="flex flex-col items-center gap-4 text-center">
-					<div className="paage-eyebrow">
-						<MessageCircleQuestion
-							className="size-3.5"
-							strokeWidth={2}
-							aria-hidden="true"
-						/>
-						<span>FAQ</span>
-					</div>
-
 					<h2
 						id="faq-heading"
-						className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-[#1b1b18] md:text-[48px]"
+						className="paage-heading text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-balance text-[#1b1b18] md:text-[48px]"
 					>
-						¿Tenés dudas?
+						{dict.heading}
 					</h2>
 
-					<p className="max-w-[540px] text-[18px] leading-[28px] text-[#1b1b18] text-balance">
-						Lo que más nos preguntan los DJs antes de empezar con su página.
+					<p className="max-w-[540px] text-[17px] leading-[27px] text-balance text-[#575652] sm:text-[18px] sm:leading-[28px]">
+						{dict.subtitle}
 					</p>
 				</div>
 
 				<div className="flex flex-col">
-					{faqItems.map((faq) => (
+					{dict.items.map((faq) => (
 						<FaqRow
 							key={faq.id}
 							faq={faq}

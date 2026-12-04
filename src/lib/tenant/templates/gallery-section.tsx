@@ -110,7 +110,7 @@ export function GallerySection({ site }: SiteTemplateProps) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <h2 className="font-display text-[clamp(2.15rem,4.5vw,3.5rem)] tracking-tight text-[var(--site-fg)] uppercase leading-[0.98] text-balance">
-              Momentos & Cabina
+              Galería & En vivo
             </h2>
           </div>
 

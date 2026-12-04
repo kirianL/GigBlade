@@ -9,7 +9,6 @@ import {
 	CreditCard,
 	Mail,
 	MapPin,
-	MessageCircle,
 	Plus,
 	RefreshCw,
 	Share2,
@@ -89,7 +88,7 @@ function formatMeetingDateTime(value: string, lang = "es") {
 		timeZone: "America/Costa_Rica",
 	}).format(date);
 	const capDay = day.charAt(0).toUpperCase() + day.slice(1).replace(/\./g, "");
-	return `${capDay} · ${time}`;
+	return `${capDay} | ${time}`;
 }
 
 function buildAdminGoogleCalendarHref(signup: WaitlistSignup): string | null {
@@ -369,7 +368,7 @@ export default function PlatformWaitlist() {
 		return map;
 	}, [referralsQuery.data]);
 
-	const signups = query.data ?? [];
+	const signups = useMemo(() => query.data ?? [], [query.data]);
 
 	const counts = useMemo(
 		() => ({
@@ -488,7 +487,7 @@ export default function PlatformWaitlist() {
 				<EmptyState
 					icon={<Clock size={22} />}
 					title="No hay solicitudes en este filtro"
-					description="Cuando un DJ solicite acceso o agende demo en gigblades.com/acceso, aparecerá aquí."
+					description="Cuando un artista solicite acceso o agende demo en gigblades.com/acceso, aparecerá aquí."
 				/>
 			) : (
 				<div className="grid grid-cols-1 gap-3">
@@ -530,7 +529,7 @@ export default function PlatformWaitlist() {
 												<StatusBadge tone="purple" dot={false}>
 													<Share2 size={11} />
 													{signup.referralCode}
-													{affiliateName ? ` · ${affiliateName}` : ""}
+													{affiliateName ? ` - ${affiliateName}` : ""}
 												</StatusBadge>
 											) : null}
 										</div>

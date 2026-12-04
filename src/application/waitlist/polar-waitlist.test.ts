@@ -120,6 +120,7 @@ describe("cita cobrada con Polar", () => {
     expect(checkout.productId).toBe(PRODUCTS.initialProductId);
     expect(checkout.stage).toBe("initial");
     expect(checkout.successUrl).toBe("https://gigblades.com/acceso?polar=return");
+    expect(checkout.returnUrl).toBe("https://gigblades.com/acceso?polar=cancelled");
     expect(checkout.metadata.gb_waitlist_order).toBe(started.orderNumber);
     expect(checkout.metadata.gb_stage).toBe("initial");
 

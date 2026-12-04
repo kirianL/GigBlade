@@ -83,11 +83,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 	const rafRef = useRef<number | null>(null);
 
 	useEffect(() => {
-		applyThemeToDom(resolvedTheme, rafRef);
+		const rafHandle = rafRef;
+		applyThemeToDom(resolvedTheme, rafHandle);
 
 		return () => {
-			if (rafRef.current !== null) {
-				cancelAnimationFrame(rafRef.current);
+			if (rafHandle.current !== null) {
+				cancelAnimationFrame(rafHandle.current);
 			}
 		};
 	}, [resolvedTheme]);

@@ -25,7 +25,7 @@ export async function removePlatformDomain(
   if (slug) {
     const tenant = await tenants.findById(route.id);
     if (!tenant || tenant.slug.toLowerCase() !== slug.trim().toLowerCase()) {
-      throw unauthorized("No puedes desconectar un dominio que pertenece a otro DJ");
+      throw unauthorized("No puedes desconectar un dominio que pertenece a otro artista");
     }
   }
 

@@ -25,7 +25,7 @@ export function DeleteDjButton({
 	const remove = async () => {
 		const session = readPanelAuthSession();
 		if (!session) {
-			setError("Entrá de nuevo para eliminar un DJ.");
+			setError("Entrá de nuevo para eliminar un artista.");
 			return;
 		}
 		setLoading(true);
@@ -39,7 +39,7 @@ export function DeleteDjButton({
 			setError(
 				caught instanceof Error
 					? caught.message
-					: "No se pudo eliminar el DJ.",
+					: "No se pudo eliminar el artista.",
 			);
 		} finally {
 			setLoading(false);
@@ -90,7 +90,7 @@ export function DeleteDjButton({
 							onClick={() => void remove()}
 							disabled={loading}
 						>
-							{loading ? "Eliminando…" : "Eliminar DJ"}
+							{loading ? "Eliminando…" : "Eliminar artista"}
 						</PanelButton>
 					</div>
 				</div>

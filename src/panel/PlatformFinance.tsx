@@ -395,7 +395,7 @@ export default function PlatformFinance() {
 					<EmptyState
 						icon={<DollarSign size={22} />}
 						title="Aún no hay cobros registrados"
-						description="Cuando los DJs completen el registro mediante enlaces de afiliados o directo, verás el reparto exacto aquí."
+						description="Cuando los artistas completen el registro mediante enlaces de afiliados o directo, verás el reparto exacto aquí."
 					/>
 				) : (
 					<div className="card overflow-hidden">
@@ -416,7 +416,7 @@ export default function PlatformFinance() {
 							<table className="w-full text-left text-xs">
 								<thead className="bg-grayscale-2/70 border-b border-grayscale-3/70 dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-grayscale-8 font-semibold">
 									<tr>
-										<th className="py-3.5 px-5">DJ / Cliente</th>
+										<th className="py-3.5 px-5">Artista / Cliente</th>
 										<th className="py-3.5 px-3">Tipo</th>
 										<th className="py-3.5 px-3">Bruto</th>
 										<th className="py-3.5 px-3">Afiliado</th>
@@ -551,7 +551,7 @@ export default function PlatformFinance() {
 								onChange={setActiveSimChannel}
 								options={[
 									{ value: "referral", label: "Con referido" },
-									{ value: "direct", label: "DJ directo (100%)" },
+									{ value: "direct", label: "Artista directo (100%)" },
 								]}
 							/>
 							<div className="inline-flex items-center gap-2 px-3 py-1.5 bg-grayscale-2 border border-grayscale-4 rounded-xl text-xs">
@@ -583,7 +583,7 @@ export default function PlatformFinance() {
 					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
 						<div className="p-4 surface-soft space-y-1">
 							<span className="text-[11px] font-semibold text-grayscale-8 uppercase tracking-wider">
-								1. Cobro al DJ
+								1. Cobro al artista
 							</span>
 							<p className="text-2xl font-bold text-grayscale-12 tabular-nums">
 								{formatUsd(simCalculation.grossUsd)}
@@ -709,7 +709,7 @@ export default function PlatformFinance() {
 							{
 								name: "Vercel",
 								tag: "Next.js & Edge",
-								desc: "Despliegue unificado para landing, panel y todos los sitios DJ multitenant.",
+								desc: "Despliegue unificado para landing, panel y todos los sitios de artista multitenant.",
 							},
 							{
 								name: "Supabase",

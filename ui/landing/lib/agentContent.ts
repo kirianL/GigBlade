@@ -9,23 +9,27 @@ export function buildHomeMarkdown(): string {
 	const lines: string[] = [
 		"# GigBlades",
 		"",
-		"> Presencia digital para DJs: página personalizable con bookings, panel, hosting y seguridad. El dominio lo comprás vos.",
+		"> Official artist website platform by Sorin Labs: customizable site, bookings, studio panel, hosting, and SSL. $120 USD one-time activation (includes first 30 days) and $30 USD/month starting day 31. Custom domain sold separately.",
 		"",
-		"## Qué incluye",
-		"- Una página con tema, bio, fotos, agenda y sets",
-		"- Formulario de bookings",
-		"- Panel para editar la página",
-		"- Hosting y seguridad en la mensualidad",
-		"- El dominio lo compra el DJ",
+		"## Included",
+		"- Artist website with Light, Dark, and Party themes",
+		"- Direct booking inquiry form and WhatsApp reply flow",
+		"- No-code editing panel and visit analytics",
+		"- Managed hosting and automatic SSL certificates",
+		"- Bring your own custom domain",
 		"",
-		"## Páginas",
-		`- [Plan](${SITE_URL}/pricing)`,
-		`- [Acceso](${SITE_URL}/acceso)`,
-		`- [Términos](${SITE_URL}/terms)`,
-		`- [Privacidad](${SITE_URL}/privacy)`,
+		"## Pages (ES / EN)",
+		`- [Inicio (ES)](${SITE_URL}/es)`,
+		`- [Home (EN)](${SITE_URL}/en)`,
+		`- [Precios (ES)](${SITE_URL}/es/pricing)`,
+		`- [Pricing (EN)](${SITE_URL}/en/pricing)`,
+		`- [Acceso (ES)](${SITE_URL}/es/acceso)`,
+		`- [Create page (EN)](${SITE_URL}/en/acceso)`,
+		`- [Terms](${SITE_URL}/en/terms)`,
+		`- [Privacy](${SITE_URL}/en/privacy)`,
 		"",
 		"---",
-		`Source: ${SITE_URL}/`,
+		`Source: ${SITE_URL}/en`,
 	];
 
 	return `${lines.join("\n").trim()}\n`;
@@ -35,7 +39,7 @@ export function buildTermsMarkdown(): string {
 	const lines: string[] = [
 		"# Terms of Service",
 		"",
-		`GigBlades — Effective Date: ${TERMS_EFFECTIVE_DATE}`,
+		`GigBlades (Sorin Labs) - Effective Date: ${TERMS_EFFECTIVE_DATE}`,
 		"",
 	];
 
@@ -43,7 +47,7 @@ export function buildTermsMarkdown(): string {
 		lines.push(`## ${term.title}`, "", term.content, "");
 	}
 
-	lines.push("---", `Source: ${SITE_URL}/terms`);
+	lines.push("---", `Source: ${SITE_URL}/en/terms`);
 
 	return `${lines.join("\n").trim()}\n`;
 }
@@ -52,7 +56,7 @@ export function buildPrivacyMarkdown(): string {
 	const lines: string[] = [
 		"# Privacy Policy",
 		"",
-		`GigBlades — Effective Date: ${PRIVACY_EFFECTIVE_DATE}`,
+		`GigBlades (Sorin Labs) - Effective Date: ${PRIVACY_EFFECTIVE_DATE}`,
 		"",
 	];
 
@@ -60,7 +64,7 @@ export function buildPrivacyMarkdown(): string {
 		lines.push(`## ${section.title}`, "", section.content, "");
 	}
 
-	lines.push("---", `Source: ${SITE_URL}/privacy`);
+	lines.push("---", `Source: ${SITE_URL}/en/privacy`);
 
 	return `${lines.join("\n").trim()}\n`;
 }

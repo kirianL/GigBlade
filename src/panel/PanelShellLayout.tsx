@@ -17,7 +17,7 @@ import { cn } from "@/panel/cn";
 
 function getRouteLabel(pathname: string): string {
   if (pathname === "/overview") return "Resumen";
-  if (pathname === "/djs") return "DJs";
+  if (pathname === "/djs") return "Artistas";
   if (pathname === "/referidos") return "Referidos y comisiones";
   if (pathname === "/distribucion") return "Finanzas y reparto";
   if (pathname === "/bookings" || pathname === "/studio/bookings")

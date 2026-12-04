@@ -164,6 +164,8 @@ export async function startPolarWaitlistCheckout(
   const cleanOrigin = input.origin.replace(/\/+$/, "");
   const successUrl = new URL("/acceso", cleanOrigin);
   successUrl.searchParams.set("polar", "return");
+  const returnUrl = new URL("/acceso", cleanOrigin);
+  returnUrl.searchParams.set("polar", "cancelled");
 
   const metadata: Record<string, string | number | boolean> = {
     [POLAR_METADATA.accountId]: account.id,
@@ -185,6 +187,7 @@ export async function startPolarWaitlistCheckout(
       customerEmail: account.email,
       customerName: account.name,
       successUrl: successUrl.toString(),
+      returnUrl: returnUrl.toString(),
       metadata,
     });
   } catch (error) {

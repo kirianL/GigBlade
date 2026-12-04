@@ -12,7 +12,7 @@ export const BOOKING_EVENT_TYPES = [
 export type BookingEventType = (typeof BOOKING_EVENT_TYPES)[number];
 
 export const BOOKING_EVENT_TYPE_LABELS: Record<BookingEventType, string> = {
-  club: "Club / Discoteca",
+  club: "Show / Club",
   festival: "Festival",
   private: "Fiesta privada",
   wedding: "Boda",
@@ -159,7 +159,7 @@ export function buildBookingInquiryWhatsappMessage(
   if (draft.email?.trim()) contactBits.push(draft.email.trim());
   if (draft.phone?.trim()) contactBits.push(draft.phone.trim());
   if (contactBits.length > 0) {
-    lines.push("", `Mis datos: ${contactBits.join(" · ")}`);
+    lines.push("", `Mis datos: ${contactBits.join(" | ")}`);
   }
 
   if (draft.note?.trim()) {

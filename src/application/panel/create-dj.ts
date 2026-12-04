@@ -34,7 +34,7 @@ const RESERVED_SLUGS = new Set([
 function assertDjName(value: string): string {
   const name = value.trim().replace(/\s+/g, " ");
   if (name.length < 2 || name.length > 80) {
-    throw validationError("Escribí el nombre del DJ.");
+    throw validationError("Escribí el nombre del artista.");
   }
   return name;
 }
@@ -59,7 +59,7 @@ export async function createDj(
     instagram?: unknown;
   },
 ) {
-  requirePlatform(actor, "Solo la plataforma puede agregar un DJ.");
+  requirePlatform(actor, "Solo la plataforma puede agregar un artista.");
 
   const name = assertDjName(String(input.name ?? ""));
   let slug: string;
@@ -84,7 +84,7 @@ export async function createDj(
   ]);
 
   if (existingTenant || takenHost) {
-    throw conflict("Ya hay un DJ con ese slug.");
+    throw conflict("Ya hay un artista con ese slug.");
   }
   if (existingAccount?.role === "platform") {
     throw conflict("Ese correo pertenece a la plataforma.");

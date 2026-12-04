@@ -1,5 +1,3 @@
-"use client";
-
 import {
 	BadgeCheck,
 	CalendarCheck,
@@ -7,9 +5,8 @@ import {
 	Check,
 	Database,
 	Globe,
-	Image,
+	Image as ImageIcon,
 	KeyRound,
-	LayoutGrid,
 	LayoutTemplate,
 	Lock,
 	MessageSquare,
@@ -19,138 +16,53 @@ import {
 	ShieldCheck,
 	SlidersHorizontal,
 	Smartphone,
+	type LucideIcon,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { useState } from "react";
-import AppLink from "./app-link";
-import { Toggle } from "./designs-here/toggle";
+import { GbButtonLink } from "@/components/ui/gb-button";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { DEFAULT_LOCALE, localizePath, type Locale } from "@/lib/i18n/locales";
 import { cn } from "@/lib/utils";
+import AppLink from "./app-link";
 
-type CardFeature = {
-	icon: LucideIcon;
-	label: string;
-};
-
-type ComparisonRow = {
-	title: string;
-	description: string;
-	separate: string;
-};
-
-const SETUP_FEATURES: readonly CardFeature[] = [
-	{
-		icon: Palette,
-		label: "Tres temas listos: Claro, Oscuro y Party",
-	},
-	{
-		icon: LayoutTemplate,
-		label: "Bio, fotos, agenda y sets configurados",
-	},
-	{
-		icon: CalendarCheck,
-		label: "Formulario directo de bookings",
-	},
-	{
-		icon: Share2,
-		label: "Redes musicales completas en un solo lugar",
-	},
-	{
-		icon: Image,
-		label: "Fotos optimizadas a WebP",
-	},
+const SETUP_ICONS: readonly LucideIcon[] = [
+	Palette,
+	LayoutTemplate,
+	CalendarCheck,
+	Share2,
+	ImageIcon,
 ];
 
-const PLAN_FEATURES: readonly CardFeature[] = [
-	{
-		icon: Smartphone,
-		label: "Móvil y escritorio listos para compartir",
-	},
-	{
-		icon: SlidersHorizontal,
-		label: "Panel propio editable sin código",
-	},
-	{
-		icon: MessageSquare,
-		label: "Bookings por panel, correo y WhatsApp",
-	},
-	{
-		icon: ShieldCheck,
-		label: "Hosting rápido y SSL automático",
-	},
-	{
-		icon: Database,
-		label: "Datos aislados por DJ",
-	},
-	{
-		icon: BadgeCheck,
-		label: "Cero comisiones por booking",
-	},
+const PLAN_ICONS: readonly LucideIcon[] = [
+	Smartphone,
+	SlidersHorizontal,
+	MessageSquare,
+	ShieldCheck,
+	Database,
+	BadgeCheck,
 ];
 
-const DOMAIN_FEATURES: readonly CardFeature[] = [
-	{
-		icon: KeyRound,
-		label: "Propiedad 100% tuya, sin intermediarios",
-	},
-	{
-		icon: Receipt,
-		label: "Sin cargos extra en setup ni mensualidad",
-	},
-	{
-		icon: Globe,
-		label: "Conectá .com, .cr o .dev directo",
-	},
-	{
-		icon: Lock,
-		label: "HTTPS automático al apuntar DNS",
-	},
-	{
-		icon: CalendarX2,
-		label: "Cancelá la mensualidad cuando querás",
-	},
+const DOMAIN_ICONS: readonly LucideIcon[] = [
+	KeyRound,
+	Receipt,
+	Globe,
+	Lock,
+	CalendarX2,
 ];
 
-const COMPARISON_ROWS: readonly ComparisonRow[] = [
-	{
-		title: "Sitio oficial y link en bio",
-		description:
-			"Tu página propia en móvil y escritorio lista para compartir en redes y press kits.",
-		separate: "Bio genérica",
-	},
-	{
-		title: "Formulario de bookings y WhatsApp",
-		description:
-			"Recibí consultas de eventos en tu panel, por correo o directo a tu teléfono.",
-		separate: "Formulario externo",
-	},
-	{
-		title: "Agenda de fechas y sets",
-		description:
-			"Mostrá tus próximas presentaciones y mixes en orden sin depender de mensajes sueltos.",
-		separate: "DM dispersos",
-	},
-	{
-		title: "Panel editable y WebP",
-		description:
-			"Actualizá bio, fotos y enlaces cuando querás con compresión automática de imágenes.",
-		separate: "Web DIY sin soporte",
-	},
-	{
-		title: "Hosting, SSL y datos aislados",
-		description:
-			"Seguridad, certificado HTTPS y espacio propio incluidos en tu mensualidad.",
-		separate: "Hosting aparte",
-	},
-];
-
-function FeatureList({ features }: { features: readonly CardFeature[] }) {
+function FeatureList({
+	features,
+	icons,
+}: {
+	features: readonly string[];
+	icons: readonly LucideIcon[];
+}) {
 	return (
 		<ul className="flex flex-col gap-3">
-			{features.map((feature) => {
-				const Icon = feature.icon;
+			{features.map((label, idx) => {
+				const Icon = icons[idx] ?? Check;
 				return (
 					<li
-						key={feature.label}
+						key={label}
 						className="flex items-start gap-2.5 text-[14px] leading-5 text-[#1b1b18]"
 					>
 						<Icon
@@ -158,7 +70,7 @@ function FeatureList({ features }: { features: readonly CardFeature[] }) {
 							strokeWidth={1.75}
 							aria-hidden="true"
 						/>
-						<span>{feature.label}</span>
+						<span>{label}</span>
 					</li>
 				);
 			})}
@@ -166,8 +78,15 @@ function FeatureList({ features }: { features: readonly CardFeature[] }) {
 	);
 }
 
-export default function Pricing() {
-	const [showYearly, setShowYearly] = useState(false);
+export default function Pricing({
+	locale = DEFAULT_LOCALE,
+}: {
+	locale?: Locale;
+}) {
+	const dict = getDictionary(locale).pricing;
+	const accesoHref = localizePath(locale, "/acceso");
+	const termsHref = localizePath(locale, "/terms");
+	const privacyHref = localizePath(locale, "/privacy");
 
 	return (
 		<>
@@ -176,162 +95,172 @@ export default function Pricing() {
 				className="w-full scroll-mt-20 bg-[#f9f9f8] px-4 pt-28 pb-16 sm:px-6 sm:pt-32"
 			>
 				<div className="mx-auto flex w-full max-w-[1006px] flex-col items-center">
-					<h1 className="paage-heading text-center text-[40px] leading-[40px] font-medium tracking-[-1.86px] text-[#1b1b18] md:text-[62px] md:leading-[1.1]">
-						Un solo plan.
+					<h1 className="paage-heading text-center text-[38px] leading-[1.06] font-medium tracking-[-1.86px] text-balance text-[#1b1b18] md:text-[62px] md:leading-[1.1]">
+						{dict.headingLine1}
 						<br />
-						Todo listo para tu música.
+						{dict.headingLine2}
 					</h1>
 
-					<p className="mt-5 text-center text-[18px] leading-[28px] text-[#1b1b18]">
-						Precios simples y transparentes.
+					<p className="mt-5 max-w-[680px] text-center text-[17px] leading-[27px] text-[#575652] text-pretty sm:text-[18px] sm:leading-[28px]">
+						{dict.subtitleLine1}
 						<br />
-						Sin comisiones por booking ni costos ocultos.
+						{dict.subtitleLine2}
 					</p>
 
-					<div className="mt-8 flex items-center justify-center gap-2.5 text-[13px] sm:gap-3 sm:text-[14px]">
-						<button
-							type="button"
-							onClick={() => setShowYearly(false)}
-							className={cn(
-								"shrink-0 cursor-pointer whitespace-nowrap font-medium transition-colors duration-150 motion-reduce:transition-none",
-								!showYearly ? "text-[#1b1b18]" : "text-[#706f6c]",
-							)}
-						>
-							Vista mensual
-						</button>
-
-						<span className="inline-flex shrink-0 text-[11px]">
-							<Toggle
-								checked={showYearly}
-								onChange={setShowYearly}
-								label="Alternar entre vista mensual y vista anual"
-							/>
-						</span>
-
-						<div className="flex flex-col items-start text-left leading-tight">
-							<button
-								type="button"
-								onClick={() => setShowYearly(true)}
-								className={cn(
-									"shrink-0 cursor-pointer whitespace-nowrap font-medium transition-colors duration-150 motion-reduce:transition-none",
-									showYearly ? "text-[#1b1b18]" : "text-[#706f6c]",
-								)}
-							>
-								Vista anual
-							</button>
-							<span className="mt-0.5 text-[13px] font-medium text-[#0081f1]">
-								{showYearly
-									? "US$ 360 al año (12 meses de US$ 30)"
-									: "Dominio aparte, 100% tuyo"}
-							</span>
-						</div>
-					</div>
-
 					<div className="mx-auto mt-12 grid w-full max-w-[1006px] grid-cols-1 items-stretch gap-5 md:grid-cols-3">
-						{/* Card 1: Puesta en marcha */}
-						<article className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[rgba(41,41,5,0.03)] bg-top bg-no-repeat shadow-[0px_2px_4px_rgba(0,0,0,0.05)]">
-							<div className="relative z-0 -mx-px -mt-px flex min-h-[105px] flex-col gap-2 border-x border-t border-[#e7e5e1] p-5">
+						{/* Card 1: Initial activation */}
+						<article className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[rgba(41,41,5,0.03)] shadow-[0px_2px_4px_rgba(0,0,0,0.05)]">
+							<div className="relative z-0 -mx-px -mt-px flex min-h-[120px] flex-col gap-1.5 border-x border-t border-[#e7e5e1] p-5">
+								<span className="paage-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#706f6c]">
+									{dict.setupCard.stepLabel}
+								</span>
 								<h2 className="text-[15px] leading-5 font-medium text-[#1b1b18]">
-									Puesta en marcha
+									{dict.setupCard.title}
 								</h2>
-								<div className="mt-auto flex items-baseline gap-1.5">
+								<div className="mt-auto pt-2 flex items-baseline gap-1.5">
 									<span className="text-2xl leading-none font-semibold tracking-[-0.02em] text-[#1b1b18]">
-										US$ 120
-									</span>
-									<span className="text-sm text-[#706f6c]">pago único</span>
-								</div>
-							</div>
-
-							<div className="-mx-px -mb-px flex flex-1 flex-col gap-5 rounded-2xl border border-[#e7e5e1] bg-white p-5">
-								<p className="text-[14px] leading-5 text-[#706f6c]">
-									Dejamos tu sitio oficial diseñado, conectado y publicado desde
-									el día uno.
-								</p>
-
-								<AppLink
-									href="/acceso"
-									className="paage-btn-secondary h-10 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0081f1]"
-								>
-									Agendar reunión
-								</AppLink>
-
-								<FeatureList features={SETUP_FEATURES} />
-							</div>
-						</article>
-
-						{/* Card 2: Featured Plan DJ */}
-						<article
-							className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[#f4f8ff] bg-[length:100%_auto] bg-top bg-no-repeat shadow-[0px_2px_4px_rgba(0,0,0,0.05)]"
-							style={{
-								backgroundImage:
-									"url(/images/showcase/pricing-featured-gradient.webp)",
-							}}
-						>
-							<div className="relative z-0 -mx-px -mt-px flex min-h-[105px] flex-col gap-2 border-x border-t border-[#e7e5e1] p-5">
-								<div className="flex items-center justify-between gap-2">
-									<h2 className="text-[15px] leading-5 font-medium text-[#1b1b18]">
-										Plan DJ
-									</h2>
-									<span className="paage-popular-badge">Principal</span>
-								</div>
-								<div className="mt-auto flex items-baseline gap-1.5">
-									<span className="text-2xl leading-none font-semibold tracking-[-0.02em] text-[#1b1b18]">
-										{showYearly ? "US$ 360" : "US$ 30"}
+										{dict.setupCard.price}
 									</span>
 									<span className="text-sm text-[#706f6c]">
-										{showYearly ? "/ año" : "/ mes"}
+										{dict.setupCard.unit}
 									</span>
 								</div>
 							</div>
 
 							<div className="-mx-px -mb-px flex flex-1 flex-col gap-5 rounded-2xl border border-[#e7e5e1] bg-white p-5">
-								<p className="text-[14px] leading-5 text-[#706f6c]">
-									Tu página activa, panel editable sin código, hosting rápido y
-									seguridad continua.
+								<p className="text-[14px] leading-5 text-[#706f6c] text-pretty">
+									{dict.setupCard.description}
 								</p>
 
-								<AppLink
-									href="/acceso"
-									className="paage-btn-primary h-10 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0081f1]"
+								<GbButtonLink
+									href={accesoHref}
+									variant="secondary"
+									size="lg"
+									trailingArrow
+									className="w-full justify-center"
 								>
-									Empezá ahora
-								</AppLink>
+									{dict.setupCard.cta}
+								</GbButtonLink>
 
-								<FeatureList features={PLAN_FEATURES} />
+								<FeatureList
+									features={dict.setupCard.features}
+									icons={SETUP_ICONS}
+								/>
 							</div>
 						</article>
 
-						{/* Card 3: Tu dominio */}
-						<article className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[rgba(41,41,5,0.03)] bg-top bg-no-repeat shadow-[0px_2px_4px_rgba(0,0,0,0.05)]">
-							<div className="relative z-0 -mx-px -mt-px flex min-h-[105px] flex-col gap-2 border-x border-t border-[#e7e5e1] p-5">
+						{/* Card 2: Monthly Plan */}
+						<article
+							className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[#fafbff] shadow-[0px_2px_4px_rgba(0,0,0,0.05)]"
+							style={{
+								backgroundImage: [
+									"radial-gradient(58% 125% at -4% 28%, rgba(102, 212, 232, 0.84) 0%, rgba(132, 222, 238, 0.46) 44%, rgba(168, 232, 244, 0.14) 70%, rgba(250, 251, 255, 0) 92%)",
+									"radial-gradient(66% 112% at 80% 88%, rgba(178, 128, 255, 0.82) 0%, rgba(196, 156, 255, 0.54) 40%, rgba(218, 192, 255, 0.22) 68%, rgba(250, 251, 255, 0) 94%)",
+									"radial-gradient(55% 85% at 100% 0%, rgba(212, 184, 255, 0.40) 0%, rgba(232, 216, 255, 0.16) 55%, rgba(250, 251, 255, 0) 88%)",
+								].join(", "),
+								backgroundSize: "100% 172px",
+								backgroundPosition: "top center",
+								backgroundRepeat: "no-repeat",
+							}}
+						>
+							<div className="relative z-0 -mx-px -mt-px flex min-h-[120px] flex-col gap-1.5 border-x border-t border-[#e7e5e1] p-5">
+								<span className="paage-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#52514e]">
+									{dict.monthlyCard.stepLabel}
+								</span>
 								<h2 className="text-[15px] leading-5 font-medium text-[#1b1b18]">
-									Tu dominio
+									{dict.monthlyCard.title}
 								</h2>
-								<div className="mt-auto flex items-baseline gap-1.5">
+								<div className="mt-auto pt-2 flex items-baseline gap-1.5">
 									<span className="text-2xl leading-none font-semibold tracking-[-0.02em] text-[#1b1b18]">
-										Aparte
+										{dict.monthlyCard.price}
 									</span>
-									<span className="text-sm text-[#706f6c]">a tu nombre</span>
+									<span className="text-sm text-[#575652]">
+										{dict.monthlyCard.unit}
+									</span>
 								</div>
 							</div>
 
 							<div className="-mx-px -mb-px flex flex-1 flex-col gap-5 rounded-2xl border border-[#e7e5e1] bg-white p-5">
-								<p className="text-[14px] leading-5 text-[#706f6c]">
-									Comprás tu dominio en el registrador que prefirás; nosotros lo
-									conectamos.
+								<p className="text-[14px] leading-5 text-[#706f6c] text-pretty">
+									{dict.monthlyCard.description}
 								</p>
 
-								<AppLink
-									href="/acceso"
-									className="paage-btn-secondary h-10 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0081f1]"
+								<GbButtonLink
+									href={accesoHref}
+									variant="primary"
+									size="lg"
+									trailingArrow
+									className="w-full justify-center"
 								>
-									Consultar conexión
-								</AppLink>
+									{dict.monthlyCard.cta}
+								</GbButtonLink>
 
-								<FeatureList features={DOMAIN_FEATURES} />
+								<FeatureList
+									features={dict.monthlyCard.features}
+									icons={PLAN_ICONS}
+								/>
+							</div>
+						</article>
+
+						{/* Card 3: Custom Domain */}
+						<article className="relative z-0 flex w-full flex-1 flex-col overflow-hidden rounded-2xl border border-[#e7e5e1] bg-[rgba(41,41,5,0.03)] shadow-[0px_2px_4px_rgba(0,0,0,0.05)]">
+							<div className="relative z-0 -mx-px -mt-px flex min-h-[120px] flex-col gap-1.5 border-x border-t border-[#e7e5e1] p-5">
+								<span className="paage-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#706f6c]">
+									{dict.domainCard.stepLabel}
+								</span>
+								<h2 className="text-[15px] leading-5 font-medium text-[#1b1b18]">
+									{dict.domainCard.title}
+								</h2>
+								<div className="mt-auto pt-2 flex items-baseline gap-1.5">
+									<span className="text-2xl leading-none font-semibold tracking-[-0.02em] text-[#1b1b18]">
+										{dict.domainCard.price}
+									</span>
+									<span className="text-sm text-[#706f6c]">
+										{dict.domainCard.unit}
+									</span>
+								</div>
+							</div>
+
+							<div className="-mx-px -mb-px flex flex-1 flex-col gap-5 rounded-2xl border border-[#e7e5e1] bg-white p-5">
+								<p className="text-[14px] leading-5 text-[#706f6c] text-pretty">
+									{dict.domainCard.description}
+								</p>
+
+								<GbButtonLink
+									href={accesoHref}
+									variant="secondary"
+									size="lg"
+									trailingArrow
+									className="w-full justify-center"
+								>
+									{dict.domainCard.cta}
+								</GbButtonLink>
+
+								<FeatureList
+									features={dict.domainCard.features}
+									icons={DOMAIN_ICONS}
+								/>
 							</div>
 						</article>
 					</div>
+
+					<p className="mx-auto mt-6 max-w-[740px] text-center text-[12.5px] leading-[1.6] text-[#706f6c] text-pretty">
+						{dict.polarDisclosurePrefix}{" "}
+						<AppLink
+							href={termsHref}
+							className="font-medium text-[#1b1b18] underline decoration-[#d8d8d8] underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-[#1b1b18]"
+						>
+							{dict.polarDisclosureTerms}
+						</AppLink>{" "}
+						{dict.polarDisclosureAnd}{" "}
+						<AppLink
+							href={privacyHref}
+							className="font-medium text-[#1b1b18] underline decoration-[#d8d8d8] underline-offset-2 [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-[#1b1b18]"
+						>
+							{dict.polarDisclosurePrivacy}
+						</AppLink>
+						.
+					</p>
 				</div>
 			</section>
 
@@ -340,25 +269,15 @@ export default function Pricing() {
 				className="flex w-full flex-col items-center gap-10 bg-[#f9f9f8] px-4 py-16 md:py-20"
 			>
 				<div className="flex flex-col items-center gap-4 text-center">
-					<div className="paage-eyebrow">
-						<LayoutGrid
-							className="size-3.5"
-							strokeWidth={2}
-							aria-hidden="true"
-						/>
-						<span>Todo en uno</span>
-					</div>
-
 					<h2
 						id="todo-en-uno-heading"
 						className="paage-heading max-w-[640px] text-center text-[32px] leading-[1.1] font-medium tracking-[-1.44px] text-balance text-[#1b1b18] md:text-[48px]"
 					>
-						Un solo GigBlades en lugar de herramientas sueltas
+						{dict.compare.heading}
 					</h2>
 
-					<p className="max-w-[640px] text-center text-[18px] leading-[28px] text-balance text-[#1b1b18]">
-						Centralizá tu sitio oficial, bookings, agenda y hosting en un único
-						panel pensado para tu proyecto musical.
+					<p className="max-w-[640px] text-center text-[17px] leading-[27px] text-balance text-[#575652] sm:text-[18px] sm:leading-[28px]">
+						{dict.compare.subtitle}
 					</p>
 				</div>
 
@@ -375,7 +294,7 @@ export default function Pricing() {
 									scope="col"
 									className="border-b border-[#eeeeec] pr-4 pb-5 text-left align-bottom text-[13px] font-medium text-[#706f6c]"
 								>
-									Comparar
+									{dict.compare.columnCompare}
 								</th>
 								<th
 									scope="col"
@@ -385,7 +304,7 @@ export default function Pricing() {
 										GigBlades
 									</span>
 									<span className="mt-1 block text-[11px] font-semibold tracking-[0.08em] text-[#0081f1] uppercase">
-										TODO EN UNO
+										{dict.compare.columnBrandSubtitle}
 									</span>
 								</th>
 								<th
@@ -393,17 +312,17 @@ export default function Pricing() {
 									className="border-b border-[#eeeeec] px-4 py-5 text-center align-bottom"
 								>
 									<span className="paage-heading block text-[18px] leading-6 font-medium tracking-[-0.02em] text-[#1b1b18]">
-										Por separado
+										{dict.compare.columnSeparate}
 									</span>
 									<span className="mt-1 block text-[11px] font-semibold tracking-[0.08em] text-[#706f6c] uppercase">
-										MÚLTIPLES CUENTAS
+										{dict.compare.columnSeparateSubtitle}
 									</span>
 								</th>
 							</tr>
 						</thead>
 						<tbody>
-							{COMPARISON_ROWS.map((row, index) => {
-								const isLast = index === COMPARISON_ROWS.length - 1;
+							{dict.compare.rows.map((row, index) => {
+								const isLast = index === dict.compare.rows.length - 1;
 
 								return (
 									<tr key={row.title}>
@@ -430,7 +349,7 @@ export default function Pricing() {
 										>
 											<span
 												className="mx-auto inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0081f1] text-white"
-												aria-label="Incluido en GigBlades"
+												aria-label={dict.compare.includedAriaLabel}
 											>
 												<Check
 													className="h-3.5 w-3.5"

@@ -19,7 +19,6 @@ export function SiteReveal({
   className = "",
   delay = 0,
   yOffset = 12,
-  scaleInitial = 1,
 }: RevealProps) {
   const shouldReduceMotion = useReducedMotion();
 

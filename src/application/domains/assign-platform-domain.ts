@@ -26,7 +26,7 @@ export async function assignPlatformDomain(
 ): Promise<DomainAutomationDetail> {
   const body = (input ?? {}) as { slug?: unknown; domain?: unknown };
   if (typeof body.slug !== "string" || !body.slug.trim()) {
-    throw validationError("Slug del DJ requerido");
+    throw validationError("Slug del artista requerido");
   }
   if (typeof body.domain !== "string" || !body.domain.trim()) {
     throw validationError("Dominio requerido");
@@ -44,7 +44,7 @@ export async function assignPlatformDomain(
     ? await tenants.findBySlug(slug)
     : (await tenants.list()).find((t) => t.slug === slug) ?? null;
   if (!tenant) {
-    throw notFound("DJ no encontrado");
+    throw notFound("Artista no encontrado");
   }
 
   const profile = readSiteProfile(tenant.slug, tenant.themeConfig);

@@ -72,7 +72,7 @@ function AuditCard({ site }: { site: PlatformSiteAudit }) {
               href={`/studio?dj=${site.slug}`}
               className="inline-flex h-8 items-center rounded-md border border-grayscale-4 bg-grayscale-1 px-3 text-[12px] font-medium text-grayscale-11 hover:bg-grayscale-2 hover:text-grayscale-12 dark:bg-grayscale-2"
             >
-              Panel DJ
+              Panel artista
             </Link>
             <Link
               href={`/studio/content?dj=${site.slug}`}

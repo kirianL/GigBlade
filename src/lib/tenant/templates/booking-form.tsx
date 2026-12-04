@@ -190,7 +190,7 @@ export function BookingForm({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ej: Club Vertigo / Productora"
+            placeholder="Ej: Festival / Marca / Productora"
             className={fieldClass}
           />
         </div>

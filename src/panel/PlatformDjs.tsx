@@ -21,7 +21,7 @@ export default function PlatformDjs() {
 	return (
 		<PageContainer>
 			<PageHeader
-				title={t("djs.title", "Directorio de DJs")}
+				title={t("djs.title", "Directorio de artistas")}
 				subtitle="Administración de cuentas activas, páginas publicadas y accesos al estudio"
 			>
 				{isPlatform ? <CreateDjButton onCreated={add} /> : null}
@@ -32,8 +32,8 @@ export default function PlatformDjs() {
 				isLoading={status === "loading"}
 				emptyStateText={
 					status === "error"
-						? "No se pudieron cargar los DJs. Recargá la página."
-						: t("djs.empty", "Todavía no hay DJs.")
+						? "No se pudieron cargar los artistas. Recargá la página."
+						: t("djs.empty", "Todavía no hay artistas.")
 				}
 				rowActions={(dj) => {
 					const publicUrl = djPublicUrl(dj) || (dj.domain ? `https://${dj.domain}` : null);

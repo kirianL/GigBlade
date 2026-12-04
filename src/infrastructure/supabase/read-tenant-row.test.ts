@@ -71,7 +71,8 @@ describe("readTenantQueryResult", () => {
 
   it("falla cerrado si la fila llega sin template_id", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const { template_id: _omitted, ...withoutTemplate } = row;
+    const withoutTemplate: Record<string, unknown> = { ...row };
+    delete withoutTemplate.template_id;
 
     try {
       mapTenantRow(withoutTemplate, {

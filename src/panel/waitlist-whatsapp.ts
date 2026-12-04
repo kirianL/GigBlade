@@ -23,12 +23,12 @@ export function buildWaitlistWhatsappMessage(
 	signup: WaitlistSignup,
 	monthlyPriceUsd: number,
 ): string {
-	const name = signup.artistName.trim() || "DJ";
+	const name = signup.artistName.trim() || "artista";
 	const monthly = formatUsdAmount(monthlyPriceUsd);
 	const lines = [
 		`¡Hola ${name}!`,
 		"",
-		"Soy del equipo de GigBlades. Recibimos tu solicitud en la lista de espera para crear tu página web de DJ.",
+		"Soy del equipo de GigBlades. Recibimos tu solicitud en la lista de espera para crear tu página web de artista.",
 		"",
 		`El pago para dejar tu página lista es de $120 USD. La mensualidad es de ${monthly} USD.`,
 		"El dominio lo comprás vos, aparte. No va incluido.",

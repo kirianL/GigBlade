@@ -19,6 +19,19 @@ import {
 } from "./lib/tenant/headers";
 import { resolveProxyRouting } from "./lib/tenant/resolve-proxy-routing";
 import { tenantCanonicalRedirectUrl } from "./lib/tenant/site-seo";
+import {
+  detectLocaleFromHeader,
+  isLocale,
+  LOCALE_COOKIE,
+} from "@/lib/i18n/locales";
+
+const LOCALIZED_MARKETING_PATHS = new Set([
+  "/",
+  "/pricing",
+  "/acceso",
+  "/terms",
+  "/privacy",
+]);
 
 function stripClientTenantHeaders(headers: Headers) {
   headers.delete(TENANT_ID_HEADER);
@@ -59,6 +72,17 @@ export async function proxy(request: NextRequest) {
     ((isLocalHostname(hostname) || isLocalNetworkHostname(hostname)) &&
       !isTenantPreviewHostname(hostname))
   ) {
+    if (LOCALIZED_MARKETING_PATHS.has(pathname)) {
+      const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+      const locale =
+        cookieLocale && isLocale(cookieLocale)
+          ? cookieLocale
+          : detectLocaleFromHeader(request.headers.get("accept-language"));
+      const url = request.nextUrl.clone();
+      url.pathname = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
+      return NextResponse.redirect(url, 307);
+    }
+
     const headers = new Headers(request.headers);
     stripClientTenantHeaders(headers);
     return NextResponse.next({ request: { headers } });

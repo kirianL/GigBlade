@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { faqData } from "@/app/constant";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { DEFAULT_LOCALE, localizePath, type Locale } from "@/lib/i18n/locales";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const SITE_URL = getSiteUrl();
@@ -12,41 +13,62 @@ export function absoluteUrl(path: string) {
 	return path.startsWith("http") ? path : `${SITE_URL}${path}`;
 }
 
-const OG_IMAGE = {
-	url: "/OpenGraph.jpg",
-	width: 2848,
-	height: 1504,
-	alt: "GigBlades — Página propia para DJs",
-};
+function normalizedSuffix(path: string): string {
+	const stripped = path.replace(/^\/(es|en)(?=\/|$)/, "");
+	if (!stripped || stripped === "/") return "";
+	return stripped.startsWith("/") ? stripped : `/${stripped}`;
+}
 
 export function pageSeo(input: {
 	title: string;
 	description: string;
 	path: string;
+	locale?: Locale;
 }): Metadata {
+	const locale = input.locale ?? DEFAULT_LOCALE;
+	const dict = getDictionary(locale);
+	const suffix = normalizedSuffix(input.path);
+	const canonicalPath = localizePath(locale, suffix || "/");
+	const esUrl = absoluteUrl(`/es${suffix}`);
+	const enUrl = absoluteUrl(`/en${suffix}`);
+
+	const ogImage = {
+		url: "/OpenGraph.jpg",
+		width: 2848,
+		height: 1504,
+		alt: dict.seo.ogAlt,
+	};
+
 	return {
 		title: input.title,
 		description: input.description,
-		alternates: { canonical: input.path },
+		alternates: {
+			canonical: canonicalPath,
+			languages: {
+				es: esUrl,
+				en: enUrl,
+				"x-default": esUrl,
+			},
+		},
 		openGraph: {
 			title: input.title,
 			description: input.description,
-			url: absoluteUrl(input.path),
+			url: absoluteUrl(canonicalPath),
 			type: "website",
-			locale: "es_CR",
+			locale: locale === "en" ? "en_US" : "es_CR",
+			alternateLocale: locale === "en" ? ["es_CR"] : ["en_US"],
 			siteName: ORG_NAME,
-			images: [OG_IMAGE],
+			images: [ogImage],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title: input.title,
 			description: input.description,
-			images: [OG_IMAGE.url],
+			images: [ogImage.url],
 		},
 	};
 }
 
-// Strip markdown artifacts so schema text is plain prose for crawlers/LLMs.
 function toPlainText(value: string) {
 	return value
 		.replace(/`/g, "")
@@ -54,52 +76,76 @@ function toPlainText(value: string) {
 		.trim();
 }
 
-export function organizationSchema() {
+export function organizationSchema(locale: Locale = DEFAULT_LOCALE) {
+	const dict = getDictionary(locale);
 	return {
 		"@context": "https://schema.org",
 		"@type": "Organization",
 		"@id": `${SITE_URL}/#organization`,
 		name: ORG_NAME,
+		legalName: "Sorin Labs",
 		url: SITE_URL,
 		logo: LOGO_URL,
-		description:
-			"Presencia digital para DJs: página personalizable, bookings, panel, hosting y seguridad. El dominio lo compra el DJ.",
+		email: "hola@gigblades.com",
+		description: dict.seo.orgDescription,
 		sameAs: SAME_AS,
 	};
 }
 
-export function websiteSchema() {
+export function websiteSchema(locale: Locale = DEFAULT_LOCALE) {
 	return {
 		"@context": "https://schema.org",
 		"@type": "WebSite",
 		"@id": `${SITE_URL}/#website`,
 		name: ORG_NAME,
 		alternateName: "GigBlades",
-		url: SITE_URL,
+		inLanguage: locale,
+		url: `${SITE_URL}/${locale}`,
 		publisher: { "@id": `${SITE_URL}/#organization` },
 	};
 }
 
-export function softwareApplicationSchema() {
+export function softwareApplicationSchema(locale: Locale = DEFAULT_LOCALE) {
+	const dict = getDictionary(locale);
 	return {
 		"@context": "https://schema.org",
 		"@type": "SoftwareApplication",
 		name: ORG_NAME,
 		applicationCategory: "BusinessApplication",
 		operatingSystem: "Web",
-		url: SITE_URL,
-		description:
-			"Presencia digital para DJs. Página personalizable con bookings. US$ 120 para dejar la página lista y US$ 30 al mes. El dominio lo compra el DJ.",
-		offers: { "@type": "Offer", price: "30", priceCurrency: "USD" },
+		inLanguage: locale,
+		url: `${SITE_URL}/${locale}`,
+		description: dict.seo.orgDescription,
+		offers: [
+			{
+				"@type": "Offer",
+				name:
+					locale === "en"
+						? "Initial activation (includes first 30 days)"
+						: "Activación inicial (incluye primeros 30 días)",
+				price: "120",
+				priceCurrency: "USD",
+			},
+			{
+				"@type": "Offer",
+				name:
+					locale === "en"
+						? "Monthly plan (starts day 31)"
+						: "Plan mensual (desde el día 31)",
+				price: "30",
+				priceCurrency: "USD",
+			},
+		],
 		publisher: { "@id": `${SITE_URL}/#organization` },
 	};
 }
 
-export function faqPageSchema() {
+export function faqPageSchema(locale: Locale = DEFAULT_LOCALE) {
+	const { items } = getDictionary(locale).faq;
 	return {
 		"@context": "https://schema.org",
 		"@type": "FAQPage",
-		mainEntity: faqData.map((faq) => ({
+		mainEntity: items.map((faq) => ({
 			"@type": "Question",
 			name: faq.question,
 			acceptedAnswer: { "@type": "Answer", text: toPlainText(faq.answer) },
