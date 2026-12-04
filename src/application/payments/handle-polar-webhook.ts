@@ -237,9 +237,9 @@ async function completeWaitlistOrder(
           paymentStatus: "paid",
           paymentAmount: pending.amount,
           paymentCurrency: pending.currency,
-          tilopayOrderNumber: pending.orderNumber,
-          tilopayTransactionId: order.id,
-          tilopayAuthCode: null,
+          paymentOrderNumber: pending.orderNumber,
+          paymentTransactionId: order.id,
+          paymentAuthCode: null,
           paidAt,
         });
       } catch {

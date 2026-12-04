@@ -145,9 +145,9 @@ export type WaitlistSignup = {
 	paymentStatus?: "unpaid" | "paid";
 	paymentAmount?: number | null;
 	paymentCurrency?: "USD" | "CRC" | null;
-	tilopayOrderNumber?: string | null;
-	tilopayTransactionId?: string | null;
-	tilopayAuthCode?: string | null;
+	paymentOrderNumber?: string | null;
+	paymentTransactionId?: string | null;
+	paymentAuthCode?: string | null;
 	paidAt?: string | null;
 	status: "pending" | "contacted" | "onboarded" | "declined";
 	createdAt: string;

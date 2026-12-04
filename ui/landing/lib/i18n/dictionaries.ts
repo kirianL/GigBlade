@@ -264,7 +264,6 @@ export type Dictionary = {
 			paymentVerifyFailed: string;
 			paymentStartFailed: string;
 			paymentIncompletePolar: string;
-			paymentIncompleteTilopay: string;
 			paymentTimeout: string;
 			networkError: string;
 			waitlistFailed: string;
@@ -889,7 +888,6 @@ const es: Dictionary = {
 			paymentVerifyFailed: "No pudimos verificar el pago. Intentá de nuevo.",
 			paymentStartFailed: "No pudimos iniciar el checkout. Intentá de nuevo.",
 			paymentIncompletePolar: "No recibimos la URL de pago de Polar. Intentá de nuevo.",
-			paymentIncompleteTilopay: "La sesión de pago vino incompleta. Intentá de nuevo.",
 			paymentTimeout: "La pasarela tardó demasiado en responder. Intentá de nuevo.",
 			networkError: "Sin conexión en este momento. Intentá de nuevo.",
 			waitlistFailed: "No pudimos guardar tu registro. Intentá de nuevo.",
@@ -1521,7 +1519,6 @@ const en: Dictionary = {
 			paymentVerifyFailed: "We could not verify payment. Please try again.",
 			paymentStartFailed: "Could not start checkout. Please try again.",
 			paymentIncompletePolar: "Polar did not return a checkout URL. Try again.",
-			paymentIncompleteTilopay: "Payment session response was incomplete.",
 			paymentTimeout: "Payment gateway timed out. Please try again.",
 			networkError: "Network connection error. Please try again.",
 			waitlistFailed: "Could not save your request. Please try again.",

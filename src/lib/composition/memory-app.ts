@@ -21,11 +21,7 @@ import { joinWaitlist } from "@/application/waitlist/join-waitlist";
 import { listWaitlist } from "@/application/waitlist/list-waitlist";
 import { onboardWaitlistSignup } from "@/application/waitlist/onboard-waitlist";
 import { removeWaitlistSignup } from "@/application/waitlist/remove-waitlist";
-import {
-  collectBookedMeetingSlots,
-  startTilopayWaitlistCheckout,
-} from "@/application/waitlist/start-tilopay-checkout";
-import { confirmTilopayWaitlistPayment } from "@/application/waitlist/confirm-tilopay-payment";
+import { collectBookedMeetingSlots } from "@/application/waitlist/collect-booked-meeting-slots";
 import { getPolarWaitlistStatus } from "@/application/waitlist/get-polar-waitlist-status";
 import { startPolarWaitlistCheckout } from "@/application/waitlist/start-polar-waitlist-checkout";
 import { sendDjAccessEmail } from "@/infrastructure/mail/send-dj-access-email";
@@ -44,7 +40,6 @@ import { InMemoryWaitlistPaymentRepository } from "@/infrastructure/memory/in-me
 import { InMemoryWaitlistRepository } from "@/infrastructure/memory/in-memory-waitlist-repository";
 import { InMemoryPolarBillingRepository } from "@/infrastructure/memory/in-memory-polar-billing-repository";
 import { PolarSdkGateway } from "@/infrastructure/polar/polar-sdk-gateway";
-import { HttpTilopayGateway } from "@/infrastructure/tilopay/client";
 import { assignPlatformDomain } from "@/application/domains/assign-platform-domain";
 import { listPlatformDomains } from "@/application/domains/list-platform-domains";
 import { removePlatformDomain } from "@/application/domains/remove-platform-domain";
@@ -96,9 +91,8 @@ export function createMemoryApp() {
   );
   const waitlist = new InMemoryWaitlistRepository();
   const waitlistPayments = new InMemoryWaitlistPaymentRepository(
-    join(process.cwd(), ".next", "memory-tilopay-orders.json"),
+    join(process.cwd(), ".next", "memory-payment-orders.json"),
   );
-  const tilopay = new HttpTilopayGateway();
   const visits = new InMemorySiteVisitStore(
     join(process.cwd(), ".next", "memory-site-visits.json"),
   );
@@ -128,7 +122,6 @@ export function createMemoryApp() {
   return {
     tenants,
     routing,
-    tilopay,
     polar,
     waitlistPayments,
     visits,
@@ -232,23 +225,6 @@ export function createMemoryApp() {
     listWaitlist: () => listWaitlist(waitlist),
     listBookedMeetingSlots: () =>
       collectBookedMeetingSlots(waitlist, waitlistPayments),
-    startTilopayWaitlistCheckout: (
-      input: unknown,
-      origin: string,
-      remoteIp?: string | null,
-      supersedeOrderNumber?: string | null,
-    ) =>
-      startTilopayWaitlistCheckout(
-        { waitlist, waitlistPayments, tilopay, referrals },
-        { rawInput: input, origin, remoteIp, supersedeOrderNumber },
-      ),
-    confirmTilopayWaitlistPayment: (
-      input: Parameters<typeof confirmTilopayWaitlistPayment>[1],
-    ) =>
-      confirmTilopayWaitlistPayment(
-        { waitlist, waitlistPayments, tilopay, referrals },
-        input,
-      ),
     startPolarWaitlistCheckout: (
       input: unknown,
       origin: string,

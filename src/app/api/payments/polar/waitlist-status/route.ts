@@ -7,11 +7,11 @@ import {
 } from "@/lib/http/rate-limit";
 import { createRequestId } from "@/lib/http/request-id";
 import {
-  clearTilopayOrderCookieHeader,
+  clearOrderCookieHeader,
+  POLAR_ORDER_COOKIE,
   readCookieFromHeader,
-  TILOPAY_ORDER_COOKIE,
-  verifyTilopayOrderCookie,
-} from "@/infrastructure/tilopay/signed-order-cookie";
+  verifyOrderCookie,
+} from "@/infrastructure/payments/signed-order-cookie";
 
 const STATUS_RATE_LIMIT = 120;
 const STATUS_RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -29,9 +29,9 @@ export async function GET(request: Request) {
 
     const rawCookie = readCookieFromHeader(
       request.headers.get("cookie"),
-      TILOPAY_ORDER_COOKIE,
+      POLAR_ORDER_COOKIE,
     );
-    const order = verifyTilopayOrderCookie(rawCookie);
+    const order = verifyOrderCookie(rawCookie);
 
     const headers = new Headers({
       "x-request-id": requestId,
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
 
     const result = await getApp().getPolarWaitlistStatus(order.orderNumber);
     if (result.confirmed) {
-      headers.set("Set-Cookie", clearTilopayOrderCookieHeader());
+      headers.set("Set-Cookie", clearOrderCookieHeader());
     }
 
     return Response.json(result, { status: 200, headers });

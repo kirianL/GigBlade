@@ -8,10 +8,10 @@ import type {
 } from "@/application/ports/waitlist-payment-repository";
 import { serviceUnavailable } from "@/domain/errors";
 import type {
-  TilopayCurrency,
+  PaymentCurrency,
   WaitlistPaymentOrder,
   WaitlistPaymentStatus,
-} from "@/domain/tilopay";
+} from "@/domain/waitlist-payment";
 import { InMemoryWaitlistPaymentRepository } from "@/infrastructure/memory/in-memory-waitlist-payment-repository";
 import { createSupabaseAdminClient } from "@/infrastructure/supabase/admin";
 import {
@@ -34,8 +34,10 @@ type OrderRow = {
   referral_code: string | null;
   package_id: string;
   amount: number | string;
-  currency: TilopayCurrency;
+  currency: PaymentCurrency;
   status: WaitlistPaymentStatus;
+  // tilopay_* son nombres legacy de columna en la base; el dominio usa
+  // transactionId / authCode / responseCode / description.
   tilopay_transaction_id: string | null;
   tilopay_auth_code: string | null;
   tilopay_response_code: string | null;
@@ -67,10 +69,10 @@ function mapOrder(row: OrderRow): WaitlistPaymentOrder {
     amount: Number(row.amount),
     currency: row.currency,
     status: row.status,
-    tilopayTransactionId: row.tilopay_transaction_id,
-    tilopayAuthCode: row.tilopay_auth_code,
-    tilopayResponseCode: row.tilopay_response_code,
-    tilopayDescription: row.tilopay_description,
+    transactionId: row.tilopay_transaction_id,
+    authCode: row.tilopay_auth_code,
+    responseCode: row.tilopay_response_code,
+    description: row.tilopay_description,
     waitlistId: row.waitlist_id,
     expiresAt: row.expires_at,
     paidAt: row.paid_at,
@@ -176,6 +178,7 @@ export class SupabaseWaitlistPaymentRepository
       .from("waitlist_payment_orders")
       .update({
         status: "paid",
+        // Nombres legacy de columna; el dominio ya usa campos neutrales.
         tilopay_transaction_id: input.transactionId,
         tilopay_auth_code: input.authCode,
         tilopay_response_code: input.responseCode,
@@ -206,6 +209,7 @@ export class SupabaseWaitlistPaymentRepository
       .from("waitlist_payment_orders")
       .update({
         status: "failed",
+        // Nombres legacy de columna; el dominio ya usa campos neutrales.
         tilopay_response_code: input.responseCode,
         tilopay_description: input.description,
         updated_at: new Date().toISOString(),

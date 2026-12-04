@@ -5,8 +5,6 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { CR, US } from "country-flag-icons/react/3x2";
 import { ArrowLeft, CalendarPlus, Check } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import {
 	useCallback,
@@ -40,23 +38,14 @@ import {
 } from "@/lib/tenant/templates/turnstile-widget";
 import { cn } from "@/lib/utils";
 import { GigbladeMark } from "@/panel/GigbladeMark";
-import type {
-	TilopayCheckoutHandle,
-	TilopayCheckoutSession,
-} from "./tilopay-sdk-checkout";
-
-const TilopaySdkCheckout = dynamic(
-	() => import("./tilopay-sdk-checkout").then((mod) => mod.TilopaySdkCheckout),
-	{ ssr: false },
-);
 
 type Country = "CR" | "US";
-type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 type FormStatus = "idle" | "submitting" | "redirecting" | "verifying" | "done";
 
 type PaymentConfig = {
 	required: boolean;
-	provider?: "polar" | "tilopay" | null;
+	provider?: "polar" | null;
 	amount: number;
 	currency: "USD" | "CRC";
 	amountFormatted: string;
@@ -225,15 +214,9 @@ export default function AccesoForm({
 		currency: "USD",
 		amountFormatted: "US$ 120",
 	});
-	const [tilopaySession, setTilopaySession] =
-		useState<TilopayCheckoutSession | null>(null);
-	const [tilopayPaying, setTilopayPaying] = useState(false);
 	const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(
 		null,
 	);
-	const [verifyingProvider, setVerifyingProvider] = useState<
-		"polar" | "tilopay"
-	>("polar");
 	const [pendingPolarUrl, setPendingPolarUrl] = useState<string | null>(null);
 	const [showRedirectFallback, setShowRedirectFallback] = useState(false);
 	const [showVerifyCancel, setShowVerifyCancel] = useState(false);
@@ -248,8 +231,6 @@ export default function AccesoForm({
 	const formRef = useRef<HTMLFormElement>(null);
 	const activeStepRef = useRef<HTMLDivElement | null>(null);
 	const stageObserverRef = useRef<ResizeObserver | null>(null);
-	const tilopayCheckoutRef = useRef<TilopayCheckoutHandle>(null);
-	const sessionCacheKeyRef = useRef<string>("");
 	const shakeTimerRef = useRef<number | null>(null);
 	const redirectTimerRef = useRef<number | null>(null);
 	const redirectFallbackTimerRef = useRef<number | null>(null);
@@ -258,19 +239,6 @@ export default function AccesoForm({
 	const redirectedAtRef = useRef<number | null>(null);
 	const verifyRunIdRef = useRef<number>(0);
 
-	const confirmPromiseRef = useRef<Promise<{
-		ok: boolean;
-		payload: {
-			confirmed?: boolean;
-			alreadyJoined?: boolean;
-			artistName?: string;
-			country?: Country;
-			meetingAt?: string;
-			payment?: PaymentReceipt;
-			message?: string;
-			draft?: Partial<Fields> | null;
-		} | null;
-	}> | null>(null);
 	const turnstileSiteKey = configuredTurnstileSiteKey();
 
 	useEffect(() => {
@@ -408,9 +376,6 @@ export default function AccesoForm({
 			setShowRedirectFallback(false);
 			setShowVerifyCancel(false);
 			setPendingPolarUrl(null);
-			setTilopaySession(null);
-			setTilopayPaying(false);
-			sessionCacheKeyRef.current = "";
 			setError(null);
 			setNotice(showNotice ? dict.checkoutReturnedNotice : null);
 			setDirection(-1);
@@ -645,7 +610,6 @@ export default function AccesoForm({
 			}
 
 			if (polarParam === "return") {
-				setVerifyingProvider("polar");
 				const saved = readSavedDraft();
 				if (saved) {
 					restoreFieldsFromDraft(saved);
@@ -660,101 +624,6 @@ export default function AccesoForm({
 						window.clearTimeout(pollTimerRef.current);
 						pollTimerRef.current = null;
 					}
-				};
-			}
-
-			const orderParam = params.get("order") || params.get("returnData") || "";
-			const hasTilopayCallback =
-				Boolean(orderParam) &&
-				(params.has("code") ||
-					params.has("OrderHash") ||
-					params.has("tilopay-transaction") ||
-					params.has("tpt"));
-
-			if (hasTilopayCallback) {
-				const code = params.get("code");
-				const description = params.get("description");
-				const auth = params.get("auth");
-				const tilopayTransactionId =
-					params.get("tilopay-transaction") || params.get("tpt");
-
-				const saved = readSavedDraft();
-				if (saved) {
-					restoreFieldsFromDraft(saved);
-				}
-
-				setVerifyingProvider("tilopay");
-				setShowVerifyCancel(true);
-				setStatus("verifying");
-				statusRef.current = "verifying";
-
-				if (!confirmPromiseRef.current) {
-					confirmPromiseRef.current = fetch("/api/payments/tilopay/confirm", {
-						method: "POST",
-						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({
-							order: orderParam,
-							returnData: params.get("returnData") || orderParam,
-							code,
-							description,
-							auth,
-							"tilopay-transaction": tilopayTransactionId,
-						}),
-					}).then(async (res) => ({
-						ok: res.ok,
-						payload: (await res.json().catch(() => null)) as {
-							confirmed?: boolean;
-							alreadyJoined?: boolean;
-							artistName?: string;
-							country?: Country;
-							meetingAt?: string;
-							payment?: PaymentReceipt;
-							message?: string;
-							draft?: Partial<Fields> | null;
-						} | null,
-					}));
-				}
-
-				void confirmPromiseRef.current
-					.then(({ ok, payload }) => {
-						if (!active || verifyRunIdRef.current !== runId) return;
-						stripCheckoutQueryParams();
-
-						if (ok && payload?.confirmed) {
-							clearSavedDraftAndReferral();
-							setFields((current) => ({
-								...current,
-								artistName: payload.artistName ?? current.artistName,
-								country: payload.country ?? current.country,
-								meetingAt: payload.meetingAt ?? current.meetingAt,
-								referralCode: "",
-							}));
-							setPaymentReceipt(payload.payment ?? null);
-							setAlreadyJoined(Boolean(payload.alreadyJoined));
-							setShowVerifyCancel(false);
-							setNotice(null);
-							setError(null);
-							setStatus("done");
-							statusRef.current = "done";
-							return;
-						}
-
-						if (payload?.draft) {
-							restoreFieldsFromDraft(payload.draft);
-						}
-
-						recoverFromCheckout(false);
-						raiseError(payload?.message ?? dict.errors.paymentVerifyFailed);
-					})
-					.catch(() => {
-						if (!active || verifyRunIdRef.current !== runId) return;
-						stripCheckoutQueryParams();
-						recoverFromCheckout(false);
-						raiseError(dict.errors.paymentVerifyFailed);
-					});
-
-				return () => {
-					active = false;
 				};
 			}
 
@@ -916,12 +785,6 @@ export default function AccesoForm({
 
 	const startPaymentSession = async () => {
 		const instagram = fields.instagram.replace(/^@+/, "").trim();
-		const isPolar = paymentConfig.provider === "polar";
-		const cacheKey = `${fields.email.trim().toLowerCase()}|${fields.meetingAt.trim()}|${fields.artistName.trim()}|${fields.city.trim()}`;
-		if (!isPolar && tilopaySession && sessionCacheKeyRef.current === cacheKey) {
-			moveTo(7);
-			return;
-		}
 
 		setStatus("submitting");
 		statusRef.current = "submitting";
@@ -931,9 +794,7 @@ export default function AccesoForm({
 		const timer = window.setTimeout(() => controller.abort(), 30_000);
 		try {
 			const response = await fetch(
-				isPolar
-					? "/api/payments/polar/waitlist-checkout"
-					: "/api/payments/tilopay/session",
+				"/api/payments/polar/waitlist-checkout",
 				{
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
@@ -956,12 +817,12 @@ export default function AccesoForm({
 			);
 
 			const payload = (await response.json().catch(() => null)) as
-				| ({
+				| {
 						alreadyJoined?: boolean;
 						meetingAt?: string | null;
 						message?: string;
 						checkoutUrl?: string;
-				  } & Partial<TilopayCheckoutSession>)
+				  }
 				| null;
 
 			if (!response.ok) {
@@ -991,61 +852,24 @@ export default function AccesoForm({
 				return;
 			}
 
-			if (isPolar) {
-				if (!payload?.checkoutUrl) {
-					setStatus("idle");
-					statusRef.current = "idle";
-					raiseError(dict.errors.paymentIncompletePolar);
-					return;
-				}
-				const targetUrl = payload.checkoutUrl;
-				saveDraftBeforeRedirect(targetUrl);
-				setPendingPolarUrl(targetUrl);
-				setShowRedirectFallback(false);
-				setStatus("redirecting");
-				statusRef.current = "redirecting";
-				redirectFallbackTimerRef.current = window.setTimeout(() => {
-					setShowRedirectFallback(true);
-				}, 3500);
-				redirectTimerRef.current = window.setTimeout(() => {
-					window.location.assign(targetUrl);
-				}, reduceMotion ? 0 : 160);
-				return;
-			}
-
-			if (
-				!payload?.sdkToken ||
-				!payload?.orderNumber ||
-				!payload?.billingDefaults
-			) {
+			if (!payload?.checkoutUrl) {
 				setStatus("idle");
 				statusRef.current = "idle";
-				raiseError(dict.errors.paymentIncompleteTilopay);
+				raiseError(dict.errors.paymentIncompletePolar);
 				return;
 			}
-
-			const session: TilopayCheckoutSession = {
-				sdkToken: payload.sdkToken,
-				orderNumber: payload.orderNumber,
-				amount: payload.amount ?? paymentConfig.amount,
-				currency: payload.currency ?? paymentConfig.currency,
-				amountFormatted:
-					payload.amountFormatted ?? paymentConfig.amountFormatted,
-				redirectUrl:
-					payload.redirectUrl ??
-					`${window.location.origin}${localizePath(locale, "/acceso")}`,
-				webhookUrl:
-					payload.webhookUrl ??
-					`${window.location.origin}/api/payments/tilopay/webhook`,
-				billingDefaults: payload.billingDefaults,
-			};
-
-			setTilopaySession(session);
-			sessionCacheKeyRef.current = cacheKey;
-			setTilopayPaying(false);
-			setStatus("idle");
-			statusRef.current = "idle";
-			moveTo(7);
+			const targetUrl = payload.checkoutUrl;
+			saveDraftBeforeRedirect(targetUrl);
+			setPendingPolarUrl(targetUrl);
+			setShowRedirectFallback(false);
+			setStatus("redirecting");
+			statusRef.current = "redirecting";
+			redirectFallbackTimerRef.current = window.setTimeout(() => {
+				setShowRedirectFallback(true);
+			}, 3500);
+			redirectTimerRef.current = window.setTimeout(() => {
+				window.location.assign(targetUrl);
+			}, reduceMotion ? 0 : 160);
 		} catch (caught) {
 			setStatus("idle");
 			statusRef.current = "idle";
@@ -1151,10 +975,6 @@ export default function AccesoForm({
 			await joinWaitlist(fields.instagram.replace(/^@+/, ""));
 			return;
 		}
-
-		if (step === 7) {
-			await tilopayCheckoutRef.current?.submitPayment();
-		}
 	};
 
 	const skipFocusDelay = useRef(true);
@@ -1189,7 +1009,6 @@ export default function AccesoForm({
 
 	const onFormKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
 		if (event.key !== "Tab" || status !== "idle") return;
-		if (step === 7) return;
 		if (
 			typeof window !== "undefined" &&
 			!window.matchMedia("(pointer: fine)").matches
@@ -1218,19 +1037,9 @@ export default function AccesoForm({
 			? (dict.provinceHints[fields.city] ?? dict.hints[step])
 			: step === 6 && fields.meetingAt
 				? formatMeetingSummary(fields.meetingAt, locale)
-				: step === 7 && fields.meetingAt
-					? `${formatMeetingSummary(fields.meetingAt, locale)} (${tilopaySession?.amountFormatted ?? paymentConfig.amountFormatted})`
-					: dict.hints[step];
+				: dict.hints[step];
 
-	const totalSteps =
-		paymentConfig.required && paymentConfig.provider !== "polar"
-			? dict.questions.length
-			: dict.questions.length - 1;
-
-	const isPaymentStep =
-		(status === "idle" || status === "submitting") &&
-		step === 7 &&
-		Boolean(tilopaySession);
+	const totalSteps = dict.questions.length - 1;
 
 	const homeHref = localizePath(locale, "/");
 	const termsHref = localizePath(locale, "/terms");
@@ -1256,7 +1065,7 @@ export default function AccesoForm({
 				/>
 			</div>
 
-			{!isPaymentStep && status !== "verifying" && status !== "redirecting" ? (
+			{status !== "verifying" && status !== "redirecting" ? (
 				<div
 					aria-hidden="true"
 					className="fixed inset-x-0 top-0 z-30 h-[2px] bg-[#eeeeec]/80"
@@ -1289,7 +1098,7 @@ export default function AccesoForm({
 					</AppLink>
 
 					<div className="flex items-center gap-3 sm:gap-4">
-						{!isPaymentStep && fields.referralCode ? (
+						{fields.referralCode ? (
 							<div className="hidden items-center gap-1.5 rounded-full border border-[rgba(0,129,241,0.14)] bg-[#f7fbff] px-2.5 py-0.5 text-[11px] font-medium text-[#0072d6] select-none sm:flex">
 								<span>{dict.referralBadgeLabel}</span>
 								<span className="paage-mono font-semibold tracking-wider">
@@ -1298,8 +1107,7 @@ export default function AccesoForm({
 							</div>
 						) : null}
 
-						{!isPaymentStep &&
-						status !== "verifying" &&
+						{status !== "verifying" &&
 						status !== "redirecting" &&
 						status !== "done" ? (
 							<span
@@ -1361,21 +1169,10 @@ export default function AccesoForm({
 							aria-live="polite"
 						>
 							<div className="select-none">
-								{verifyingProvider === "tilopay" && status === "verifying" ? (
-									<Image
-										src="/images/tilopay-logo.png"
-										width={140}
-										height={42}
-										alt="Tilopay"
-										priority
-										className="h-7 w-auto"
-									/>
-								) : (
-									<span className="inline-flex items-center gap-2 text-[15px] font-medium tracking-[-0.02em] text-[#1b1b18]">
-										<GigbladeMark size={24} className="rounded-[6px]" />
-										<span className="paage-heading">GigBlades</span>
-									</span>
-								)}
+								<span className="inline-flex items-center gap-2 text-[15px] font-medium tracking-[-0.02em] text-[#1b1b18]">
+									<GigbladeMark size={24} className="rounded-[6px]" />
+									<span className="paage-heading">GigBlades</span>
+								</span>
 							</div>
 
 							<div
@@ -1462,34 +1259,6 @@ export default function AccesoForm({
 							paymentReceipt={paymentReceipt}
 							reduceMotion={Boolean(reduceMotion)}
 						/>
-					) : isPaymentStep && tilopaySession ? (
-						<motion.form
-							key="payment-form"
-							ref={formRef}
-							onSubmit={submit}
-							onKeyDown={onFormKeyDown}
-							noValidate
-							initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-							animate={{ opacity: 1, y: 0 }}
-							exit={{ opacity: 0 }}
-							transition={{ duration: reduceMotion ? 0 : 0.24, ease: EASE }}
-							className="my-auto w-full max-w-[460px]"
-						>
-							<TilopaySdkCheckout
-								ref={tilopayCheckoutRef}
-								session={tilopaySession}
-								artistName={fields.artistName}
-								error={error}
-								onCancel={() => {
-									if (tilopayPaying) return;
-									setStageHeight(null);
-									moveTo(6);
-								}}
-								onBeforeRedirect={() => saveDraftBeforeRedirect()}
-								onPayingChange={setTilopayPaying}
-								onError={setError}
-							/>
-						</motion.form>
 					) : (
 						<motion.form
 							key="form"
@@ -1766,7 +1535,7 @@ export default function AccesoForm({
 											>
 												<button
 													type="button"
-													disabled={status === "submitting" || tilopayPaying}
+													disabled={status === "submitting"}
 													onClick={() => moveTo((step - 1) as Step)}
 													aria-label={dict.backAriaLabel}
 													className="gb-btn gb-btn-secondary group h-12 w-12 rounded-[12px] p-0"

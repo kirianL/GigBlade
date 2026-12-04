@@ -1,7 +1,7 @@
 import type {
-  TilopayCurrency,
+  PaymentCurrency,
   WaitlistPaymentOrder,
-} from "@/domain/tilopay";
+} from "@/domain/waitlist-payment";
 import type { WaitlistDraft } from "@/domain/waitlist";
 
 export type CreatePendingOrderInput = {
@@ -9,7 +9,7 @@ export type CreatePendingOrderInput = {
   draft: WaitlistDraft;
   meetingAt: string;
   amount: number;
-  currency: TilopayCurrency;
+  currency: PaymentCurrency;
   expiresAt: string;
 };
 

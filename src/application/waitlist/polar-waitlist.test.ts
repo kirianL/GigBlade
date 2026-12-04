@@ -5,7 +5,7 @@ import type {
   CreatePolarCheckoutInput,
   PolarGateway,
 } from "@/application/ports/polar-gateway";
-import { collectBookedMeetingSlots } from "@/application/waitlist/start-tilopay-checkout";
+import { collectBookedMeetingSlots } from "@/application/waitlist/collect-booked-meeting-slots";
 import { getPolarWaitlistStatus } from "@/application/waitlist/get-polar-waitlist-status";
 import { startPolarWaitlistCheckout } from "@/application/waitlist/start-polar-waitlist-checkout";
 import type {
@@ -214,8 +214,8 @@ describe("cita cobrada con Polar", () => {
       paymentStatus: "paid",
       paymentAmount: 120,
       paymentCurrency: "USD",
-      tilopayOrderNumber: started.orderNumber,
-      tilopayTransactionId: "order_polar_1",
+      paymentOrderNumber: started.orderNumber,
+      paymentTransactionId: "order_polar_1",
     });
 
     await expect(

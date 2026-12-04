@@ -1,10 +1,10 @@
 import type { WaitlistPaymentRepository } from "@/application/ports/waitlist-payment-repository";
 import type { WaitlistRepository } from "@/application/ports/waitlist-repository";
 import {
-  formatTilopayAmount,
-  type TilopayCurrency,
+  formatPaymentAmount,
+  type PaymentCurrency,
   type WaitlistPaymentOrder,
-} from "@/domain/tilopay";
+} from "@/domain/waitlist-payment";
 
 export type RestorablePolarDraft = {
   artistName: string;
@@ -27,7 +27,7 @@ export type PolarWaitlistStatusResult =
       payment: {
         orderNumber: string;
         amount: number;
-        currency: TilopayCurrency;
+        currency: PaymentCurrency;
         amountFormatted: string;
         authCode: string | null;
       };
@@ -87,8 +87,8 @@ export async function getPolarWaitlistStatus(
       confirmed: true,
       alreadyJoined: Boolean(
         existing &&
-          existing.tilopayOrderNumber &&
-          existing.tilopayOrderNumber !== order.orderNumber,
+          existing.paymentOrderNumber &&
+          existing.paymentOrderNumber !== order.orderNumber,
       ),
       artistName: order.artistName,
       country: order.country,
@@ -97,8 +97,8 @@ export async function getPolarWaitlistStatus(
         orderNumber: order.orderNumber,
         amount: order.amount,
         currency: order.currency,
-        amountFormatted: formatTilopayAmount(order.amount, order.currency),
-        authCode: order.tilopayAuthCode,
+        amountFormatted: formatPaymentAmount(order.amount, order.currency),
+        authCode: order.authCode,
       },
     };
   }

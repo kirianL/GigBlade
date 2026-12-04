@@ -1,7 +1,7 @@
 import { validationError } from "@/domain/errors";
 import { normalizeMeetingAvailability } from "@/domain/meeting-availability";
 import { INITIAL_ACTIVATION_PRICE } from "@/domain/polar";
-import { formatTilopayAmount } from "@/domain/tilopay";
+import { formatPaymentAmount } from "@/domain/waitlist-payment";
 import { getApp } from "@/lib/composition/app";
 import { errorResponse } from "@/lib/http/errors";
 import {
@@ -40,32 +40,20 @@ export async function GET(request: Request) {
       (settings.packagePrices as Record<string, unknown> | undefined)
         ?.meetingAvailability,
     );
-    const pricing = app.tilopay.getPricing();
     const polarConfigured = Boolean(
       process.env.POLAR_ACCESS_TOKEN?.trim() &&
         process.env.POLAR_INITIAL_PRODUCT_ID?.trim(),
     );
-    const payment = polarConfigured
-      ? {
-          required: true,
-          provider: "polar",
-          amount: INITIAL_ACTIVATION_PRICE.amount,
-          currency: INITIAL_ACTIVATION_PRICE.currency,
-          amountFormatted: formatTilopayAmount(
-            INITIAL_ACTIVATION_PRICE.amount,
-            INITIAL_ACTIVATION_PRICE.currency,
-          ),
-        }
-      : {
-          required: app.tilopay.isConfigured(),
-          provider: app.tilopay.isConfigured() ? "tilopay" : null,
-          amount: pricing.amount,
-          currency: pricing.currency,
-          amountFormatted: formatTilopayAmount(
-            pricing.amount,
-            pricing.currency,
-          ),
-        };
+    const payment = {
+      required: polarConfigured,
+      provider: polarConfigured ? "polar" : null,
+      amount: INITIAL_ACTIVATION_PRICE.amount,
+      currency: INITIAL_ACTIVATION_PRICE.currency,
+      amountFormatted: formatPaymentAmount(
+        INITIAL_ACTIVATION_PRICE.amount,
+        INITIAL_ACTIVATION_PRICE.currency,
+      ),
+    };
 
     return Response.json(
       {
@@ -104,7 +92,7 @@ export async function POST(request: Request) {
       process.env.POLAR_ACCESS_TOKEN?.trim() &&
         process.env.POLAR_INITIAL_PRODUCT_ID?.trim(),
     );
-    if (polarConfigured || app.tilopay.isConfigured()) {
+    if (polarConfigured) {
       throw validationError(
         "Debés completar el pago para reservar tu reunión.",
       );

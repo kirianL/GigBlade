@@ -34,14 +34,7 @@ export default async function LocalizedAccesoPage({
 	}
 
 	const query = await searchParams;
-	const hasOrder = Boolean(query.order || query.returnData);
-	const initialVerifying =
-		query.polar === "return" ||
-		(hasOrder &&
-			("code" in query ||
-				"OrderHash" in query ||
-				"tilopay-transaction" in query ||
-				"tpt" in query));
+	const initialVerifying = query.polar === "return";
 
 	return (
 		<div className="min-h-dvh overflow-x-clip bg-[#f9f9f8] text-[#1b1b18]">

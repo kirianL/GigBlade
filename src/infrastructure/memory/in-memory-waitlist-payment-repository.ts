@@ -7,7 +7,7 @@ import type {
   MarkOrderPaidInput,
   WaitlistPaymentRepository,
 } from "@/application/ports/waitlist-payment-repository";
-import type { WaitlistPaymentOrder } from "@/domain/tilopay";
+import type { WaitlistPaymentOrder } from "@/domain/waitlist-payment";
 
 export class InMemoryWaitlistPaymentRepository
   implements WaitlistPaymentRepository
@@ -69,10 +69,10 @@ export class InMemoryWaitlistPaymentRepository
       amount: input.amount,
       currency: input.currency,
       status: "pending",
-      tilopayTransactionId: null,
-      tilopayAuthCode: null,
-      tilopayResponseCode: null,
-      tilopayDescription: null,
+      transactionId: null,
+      authCode: null,
+      responseCode: null,
+      description: null,
       waitlistId: null,
       expiresAt: input.expiresAt,
       paidAt: null,
@@ -110,10 +110,10 @@ export class InMemoryWaitlistPaymentRepository
     const updated: WaitlistPaymentOrder = {
       ...existing,
       status: "paid",
-      tilopayTransactionId: input.transactionId ?? existing.tilopayTransactionId,
-      tilopayAuthCode: input.authCode ?? existing.tilopayAuthCode,
-      tilopayResponseCode: input.responseCode ?? existing.tilopayResponseCode,
-      tilopayDescription: input.description ?? existing.tilopayDescription,
+      transactionId: input.transactionId ?? existing.transactionId,
+      authCode: input.authCode ?? existing.authCode,
+      responseCode: input.responseCode ?? existing.responseCode,
+      description: input.description ?? existing.description,
       waitlistId: input.waitlistId ?? existing.waitlistId,
       paidAt: input.paidAt,
       updatedAt: new Date().toISOString(),
@@ -131,8 +131,8 @@ export class InMemoryWaitlistPaymentRepository
     const updated: WaitlistPaymentOrder = {
       ...existing,
       status: "failed",
-      tilopayResponseCode: input.responseCode ?? existing.tilopayResponseCode,
-      tilopayDescription: input.description ?? existing.tilopayDescription,
+      responseCode: input.responseCode ?? existing.responseCode,
+      description: input.description ?? existing.description,
       updatedAt: new Date().toISOString(),
     };
     this.orders.set(updated.orderNumber, updated);

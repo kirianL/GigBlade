@@ -3,7 +3,7 @@ import type { PolarGateway } from "@/application/ports/polar-gateway";
 import type { ReferralRepository } from "@/application/ports/referral-repository";
 import type { WaitlistPaymentRepository } from "@/application/ports/waitlist-payment-repository";
 import type { WaitlistRepository } from "@/application/ports/waitlist-repository";
-import { collectBookedMeetingSlots } from "@/application/waitlist/start-tilopay-checkout";
+import { collectBookedMeetingSlots } from "@/application/waitlist/collect-booked-meeting-slots";
 import { serviceUnavailable, validationError } from "@/domain/errors";
 import {
   INITIAL_ACTIVATION_PRICE,
@@ -11,11 +11,11 @@ import {
   type PolarCheckoutSession,
 } from "@/domain/polar";
 import {
-  formatTilopayAmount,
-  generateTilopayOrderNumber,
-  type TilopayCurrency,
+  formatPaymentAmount,
+  generateOrderNumber,
+  type PaymentCurrency,
   type WaitlistPaymentOrder,
-} from "@/domain/tilopay";
+} from "@/domain/waitlist-payment";
 import {
   isWaitlistDraft,
   normalizeWaitlistDraft,
@@ -35,7 +35,7 @@ export type StartPolarWaitlistCheckoutResult =
       orderNumber: string;
       checkoutUrl: string;
       amount: number;
-      currency: TilopayCurrency;
+      currency: PaymentCurrency;
       amountFormatted: string;
       order: WaitlistPaymentOrder;
     };
@@ -149,7 +149,7 @@ export async function startPolarWaitlistCheckout(
 
   const amount = INITIAL_ACTIVATION_PRICE.amount;
   const currency = INITIAL_ACTIVATION_PRICE.currency;
-  const orderNumber = generateTilopayOrderNumber();
+  const orderNumber = generateOrderNumber();
   const expiresAt = new Date(Date.now() + PAYMENT_HOLD_TTL_MS).toISOString();
 
   const order = await waitlistPayments.createPendingOrder({
@@ -221,7 +221,7 @@ export async function startPolarWaitlistCheckout(
     checkoutUrl: checkout.url,
     amount,
     currency,
-    amountFormatted: formatTilopayAmount(amount, currency),
+    amountFormatted: formatPaymentAmount(amount, currency),
     order,
   };
 }

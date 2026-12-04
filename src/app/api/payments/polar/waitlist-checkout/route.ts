@@ -12,12 +12,12 @@ import {
 } from "@/lib/http/rate-limit";
 import { createRequestId } from "@/lib/http/request-id";
 import {
-  buildTilopayOrderCookieHeader,
+  buildOrderCookieHeader,
+  POLAR_ORDER_COOKIE,
   readCookieFromHeader,
-  signTilopayOrderCookie,
-  TILOPAY_ORDER_COOKIE,
-  verifyTilopayOrderCookie,
-} from "@/infrastructure/tilopay/signed-order-cookie";
+  signOrderCookie,
+  verifyOrderCookie,
+} from "@/infrastructure/payments/signed-order-cookie";
 
 const SESSION_RATE_LIMIT = 8;
 const SESSION_RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -37,9 +37,9 @@ export async function POST(request: Request) {
 
     const priorCookie = readCookieFromHeader(
       request.headers.get("cookie"),
-      TILOPAY_ORDER_COOKIE,
+      POLAR_ORDER_COOKIE,
     );
-    const priorOrder = verifyTilopayOrderCookie(priorCookie);
+    const priorOrder = verifyOrderCookie(priorCookie);
 
     const body = await readPublicJsonBody(request);
     const origin = resolveSafeRequestOrigin(request);
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const signedCookie = signTilopayOrderCookie(result.order);
+    const signedCookie = signOrderCookie(result.order);
     return Response.json(
       {
         alreadyJoined: false,
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
         headers: {
           "x-request-id": requestId,
           "Cache-Control": "no-store, max-age=0",
-          "Set-Cookie": buildTilopayOrderCookieHeader(signedCookie),
+          "Set-Cookie": buildOrderCookieHeader(signedCookie),
         },
       },
     );

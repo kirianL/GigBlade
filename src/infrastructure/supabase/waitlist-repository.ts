@@ -32,6 +32,7 @@ type WaitlistRow = {
   payment_status?: WaitlistPaymentSummaryStatus | null;
   payment_amount?: number | string | null;
   payment_currency?: "USD" | "CRC" | null;
+  // tilopay_* son nombres legacy de columna; el dominio usa campos neutrales.
   tilopay_order_number?: string | null;
   tilopay_transaction_id?: string | null;
   tilopay_auth_code?: string | null;
@@ -101,14 +102,14 @@ export class SupabaseWaitlistRepository implements WaitlistRepository {
       if (draft.paymentCurrency) {
         basePayload.payment_currency = draft.paymentCurrency;
       }
-      if (draft.tilopayOrderNumber) {
-        basePayload.tilopay_order_number = draft.tilopayOrderNumber;
+      if (draft.paymentOrderNumber) {
+        basePayload.tilopay_order_number = draft.paymentOrderNumber;
       }
-      if (draft.tilopayTransactionId) {
-        basePayload.tilopay_transaction_id = draft.tilopayTransactionId;
+      if (draft.paymentTransactionId) {
+        basePayload.tilopay_transaction_id = draft.paymentTransactionId;
       }
-      if (draft.tilopayAuthCode) {
-        basePayload.tilopay_auth_code = draft.tilopayAuthCode;
+      if (draft.paymentAuthCode) {
+        basePayload.tilopay_auth_code = draft.paymentAuthCode;
       }
       if (draft.paidAt) {
         basePayload.paid_at = draft.paidAt;
@@ -126,9 +127,9 @@ export class SupabaseWaitlistRepository implements WaitlistRepository {
         paymentStatus: draft.paymentStatus ?? "unpaid",
         paymentAmount: draft.paymentAmount ?? null,
         paymentCurrency: draft.paymentCurrency ?? null,
-        tilopayOrderNumber: draft.tilopayOrderNumber ?? null,
-        tilopayTransactionId: draft.tilopayTransactionId ?? null,
-        tilopayAuthCode: draft.tilopayAuthCode ?? null,
+        paymentOrderNumber: draft.paymentOrderNumber ?? null,
+        paymentTransactionId: draft.paymentTransactionId ?? null,
+        paymentAuthCode: draft.paymentAuthCode ?? null,
         paidAt: draft.paidAt ?? null,
       };
 
@@ -288,9 +289,9 @@ function mapSignup(row: WaitlistRow): WaitlistSignup {
         ? Number(row.payment_amount)
         : null,
     paymentCurrency: row.payment_currency ?? null,
-    tilopayOrderNumber: row.tilopay_order_number ?? null,
-    tilopayTransactionId: row.tilopay_transaction_id ?? null,
-    tilopayAuthCode: row.tilopay_auth_code ?? null,
+    paymentOrderNumber: row.tilopay_order_number ?? null,
+    paymentTransactionId: row.tilopay_transaction_id ?? null,
+    paymentAuthCode: row.tilopay_auth_code ?? null,
     paidAt: row.paid_at ?? null,
   });
 
@@ -308,9 +309,9 @@ function mapSignup(row: WaitlistRow): WaitlistSignup {
     paymentStatus: payment.paymentStatus,
     paymentAmount: payment.paymentAmount,
     paymentCurrency: payment.paymentCurrency,
-    tilopayOrderNumber: payment.tilopayOrderNumber,
-    tilopayTransactionId: payment.tilopayTransactionId,
-    tilopayAuthCode: payment.tilopayAuthCode,
+    paymentOrderNumber: payment.paymentOrderNumber,
+    paymentTransactionId: payment.paymentTransactionId,
+    paymentAuthCode: payment.paymentAuthCode,
     paidAt: payment.paidAt,
     status: row.status,
     createdAt: row.created_at,

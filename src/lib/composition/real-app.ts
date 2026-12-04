@@ -19,11 +19,7 @@ import { joinWaitlist } from "@/application/waitlist/join-waitlist";
 import { listWaitlist } from "@/application/waitlist/list-waitlist";
 import { onboardWaitlistSignup } from "@/application/waitlist/onboard-waitlist";
 import { removeWaitlistSignup } from "@/application/waitlist/remove-waitlist";
-import {
-  collectBookedMeetingSlots,
-  startTilopayWaitlistCheckout,
-} from "@/application/waitlist/start-tilopay-checkout";
-import { confirmTilopayWaitlistPayment } from "@/application/waitlist/confirm-tilopay-payment";
+import { collectBookedMeetingSlots } from "@/application/waitlist/collect-booked-meeting-slots";
 import { getPolarWaitlistStatus } from "@/application/waitlist/get-polar-waitlist-status";
 import { startPolarWaitlistCheckout } from "@/application/waitlist/start-polar-waitlist-checkout";
 import { sendDjAccessEmail } from "@/infrastructure/mail/send-dj-access-email";
@@ -41,7 +37,6 @@ import { SupabaseTenantRepository } from "@/infrastructure/supabase/tenant-repos
 import { SupabaseTenantRoutingStore } from "@/infrastructure/supabase/tenant-routing-store";
 import { SupabaseWaitlistPaymentRepository } from "@/infrastructure/supabase/waitlist-payment-repository";
 import { SupabaseWaitlistRepository } from "@/infrastructure/supabase/waitlist-repository";
-import { HttpTilopayGateway } from "@/infrastructure/tilopay/client";
 import { VercelEdgeConfigWriter } from "@/infrastructure/vercel/edge-config-writer";
 import { VercelProjectDomains } from "@/infrastructure/vercel/project-domains";
 import { deleteSiteMedia } from "@/infrastructure/site-media";
@@ -62,7 +57,6 @@ export function createRealApp() {
   const edgeRouting = new EdgeConfigRoutingStore();
   const waitlist = new SupabaseWaitlistRepository();
   const waitlistPayments = new SupabaseWaitlistPaymentRepository();
-  const tilopay = new HttpTilopayGateway();
   const visits = new SupabaseSiteVisitStore();
   const panelAuth = new SupabasePanelAuthStore(
     process.env.GIGBLADE_PANEL_PASSWORD?.trim() ||
@@ -87,7 +81,6 @@ export function createRealApp() {
   return {
     tenants,
     routing: domainRouting,
-    tilopay,
     polar,
     waitlistPayments,
     edgeConfigWriter,
@@ -209,23 +202,6 @@ export function createRealApp() {
     listWaitlist: () => listWaitlist(waitlist),
     listBookedMeetingSlots: () =>
       collectBookedMeetingSlots(waitlist, waitlistPayments),
-    startTilopayWaitlistCheckout: (
-      input: unknown,
-      origin: string,
-      remoteIp?: string | null,
-      supersedeOrderNumber?: string | null,
-    ) =>
-      startTilopayWaitlistCheckout(
-        { waitlist, waitlistPayments, tilopay, referrals },
-        { rawInput: input, origin, remoteIp, supersedeOrderNumber },
-      ),
-    confirmTilopayWaitlistPayment: (
-      input: Parameters<typeof confirmTilopayWaitlistPayment>[1],
-    ) =>
-      confirmTilopayWaitlistPayment(
-        { waitlist, waitlistPayments, tilopay, referrals },
-        input,
-      ),
     startPolarWaitlistCheckout: (
       input: unknown,
       origin: string,

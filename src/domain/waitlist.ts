@@ -38,9 +38,9 @@ export type WaitlistDraft = {
   paymentStatus?: WaitlistPaymentSummaryStatus;
   paymentAmount?: number | null;
   paymentCurrency?: "USD" | "CRC" | null;
-  tilopayOrderNumber?: string | null;
-  tilopayTransactionId?: string | null;
-  tilopayAuthCode?: string | null;
+  paymentOrderNumber?: string | null;
+  paymentTransactionId?: string | null;
+  paymentAuthCode?: string | null;
   paidAt?: string | null;
 };
 
@@ -106,9 +106,9 @@ export type WaitlistFallbackPayment = {
   paymentStatus: WaitlistPaymentSummaryStatus;
   paymentAmount: number | null;
   paymentCurrency: "USD" | "CRC" | null;
-  tilopayOrderNumber: string | null;
-  tilopayTransactionId: string | null;
-  tilopayAuthCode: string | null;
+  paymentOrderNumber: string | null;
+  paymentTransactionId: string | null;
+  paymentAuthCode: string | null;
   paidAt: string | null;
 };
 
@@ -175,7 +175,7 @@ export function encodePaymentInNote(
   }
   const safeField = (v: string | number | null | undefined) =>
     v === null || v === undefined ? "" : String(v).replace(/[\]|]/g, "").trim();
-  const tag = `[PAY:${safeField(payment.paymentAmount)}|${safeField(payment.paymentCurrency)}|${safeField(payment.tilopayOrderNumber)}|${safeField(payment.tilopayTransactionId)}|${safeField(payment.tilopayAuthCode)}|${safeField(payment.paidAt)}]`;
+  const tag = `[PAY:${safeField(payment.paymentAmount)}|${safeField(payment.paymentCurrency)}|${safeField(payment.paymentOrderNumber)}|${safeField(payment.paymentTransactionId)}|${safeField(payment.paymentAuthCode)}|${safeField(payment.paidAt)}]`;
   if (!withoutPay) return tag.slice(0, 280);
   return `${withoutPay} ${tag}`.slice(0, 280);
 }
@@ -202,9 +202,9 @@ export function decodePaymentFromNote(
           ? parsedAmount
           : null,
       paymentCurrency: currency,
-      tilopayOrderNumber: rawOrder || null,
-      tilopayTransactionId: rawTx || null,
-      tilopayAuthCode: rawAuth || null,
+      paymentOrderNumber: rawOrder || null,
+      paymentTransactionId: rawTx || null,
+      paymentAuthCode: rawAuth || null,
       paidAt: rawPaidAt || null,
     };
   }
@@ -218,12 +218,14 @@ export function decodePaymentFromNote(
       explicit?.paymentAmount ?? embedded?.paymentAmount ?? null,
     paymentCurrency:
       explicit?.paymentCurrency ?? embedded?.paymentCurrency ?? null,
-    tilopayOrderNumber:
-      explicit?.tilopayOrderNumber ?? embedded?.tilopayOrderNumber ?? null,
-    tilopayTransactionId:
-      explicit?.tilopayTransactionId ?? embedded?.tilopayTransactionId ?? null,
-    tilopayAuthCode:
-      explicit?.tilopayAuthCode ?? embedded?.tilopayAuthCode ?? null,
+    paymentOrderNumber:
+      explicit?.paymentOrderNumber ?? embedded?.paymentOrderNumber ?? null,
+    paymentTransactionId:
+      explicit?.paymentTransactionId ??
+      embedded?.paymentTransactionId ??
+      null,
+    paymentAuthCode:
+      explicit?.paymentAuthCode ?? embedded?.paymentAuthCode ?? null,
     paidAt: explicit?.paidAt ?? embedded?.paidAt ?? null,
   };
 

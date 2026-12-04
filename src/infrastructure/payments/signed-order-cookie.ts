@@ -2,12 +2,12 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import type { WaitlistPaymentOrder } from "@/domain/tilopay";
+import type { WaitlistPaymentOrder } from "@/domain/waitlist-payment";
 import { getServerEnv } from "@/lib/env/server";
 
-export const TILOPAY_ORDER_COOKIE = "gb_tpay_order";
+export const POLAR_ORDER_COOKIE = "gb_polar_order";
 const COOKIE_MAX_AGE_SECONDS = 30 * 60;
-const FALLBACK_DEV_SECRET = "gigblades-local-dev-tilopay-cookie-secret";
+const FALLBACK_DEV_SECRET = "gigblades-local-dev-order-cookie-secret";
 
 type SignedPayload = {
   v: 1;
@@ -16,16 +16,10 @@ type SignedPayload = {
 
 function signingSecret(): string {
   const env = getServerEnv();
-  const explicit =
-    env.TILOPAY_WEBHOOK_SECRET || process.env.GIGBLADE_PANEL_PASSWORD?.trim();
-  const tilopayCombined = [env.TILOPAY_API_PASSWORD, env.TILOPAY_API_KEY]
-    .filter(Boolean)
-    .join(":");
+  const explicit = process.env.GIGBLADE_PANEL_PASSWORD?.trim();
   const supabaseSecret = env.SUPABASE_SERVICE_ROLE_KEY;
 
-  const material = [explicit, tilopayCombined, supabaseSecret]
-    .filter(Boolean)
-    .join("|");
+  const material = [explicit, supabaseSecret].filter(Boolean).join("|");
 
   return material || FALLBACK_DEV_SECRET;
 }
@@ -36,7 +30,7 @@ function hmacDigest(encodedPayload: string): string {
     .digest("base64url");
 }
 
-export function signTilopayOrderCookie(order: WaitlistPaymentOrder): string {
+export function signOrderCookie(order: WaitlistPaymentOrder): string {
   const payload: SignedPayload = { v: 1, order };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
@@ -45,7 +39,7 @@ export function signTilopayOrderCookie(order: WaitlistPaymentOrder): string {
   return `${encoded}.${sig}`;
 }
 
-export function verifyTilopayOrderCookie(
+export function verifyOrderCookie(
   rawCookie: string | undefined | null,
 ): WaitlistPaymentOrder | null {
   if (!rawCookie || typeof rawCookie !== "string") return null;
@@ -106,12 +100,12 @@ export function readCookieFromHeader(
   return null;
 }
 
-export function buildTilopayOrderCookieHeader(value: string): string {
+export function buildOrderCookieHeader(value: string): string {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${TILOPAY_ORDER_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE_SECONDS}${secure}`;
+  return `${POLAR_ORDER_COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE_SECONDS}${secure}`;
 }
 
-export function clearTilopayOrderCookieHeader(): string {
+export function clearOrderCookieHeader(): string {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${TILOPAY_ORDER_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
+  return `${POLAR_ORDER_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
