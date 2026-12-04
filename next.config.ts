@@ -53,23 +53,9 @@ function contentSecurityPolicy(
   ].join("; ");
 }
 
-const TILOPAY_SCRIPT_SRC =
-  "https://app.tilopay.com https://*.tilopay.com https://api.tokenex.com https://storage.googleapis.com https://h.online-metrix.net https://pay.google.com https://applepay.cdn-apple.com";
-const TILOPAY_CONNECT_SRC =
-  "https://app.tilopay.com https://*.tilopay.com https://api.tokenex.com https://*.kount.net https://h.online-metrix.net https://pay.google.com https://google.com https://www.google.com";
-
-// Orígenes a los que los formularios de pago pueden enviar (POST/redirect).
+// Polar cobra en su propio dominio; los formularios propios solo envían a self.
 const PAYMENT_FORM_ACTION_SRC = [
   "'self'",
-  "https://app.tilopay.com",
-  "https://*.tilopay.com",
-  "https://api.tokenex.com",
-  "https://*.kount.net",
-  "https://h.online-metrix.net",
-  "https://pay.google.com",
-  "https://google.com",
-  "https://www.google.com",
-  "https://applepay.cdn-apple.com",
   "https://polar.sh",
   "https://*.polar.sh",
 ].join(" ");
@@ -92,8 +78,6 @@ const securityHeaders = [
       "'none'",
       `https://challenges.cloudflare.com https://gigblades.com https://www.gigblades.com 'self' https:${devFrameSources}`,
       {
-        scriptSrc: TILOPAY_SCRIPT_SRC,
-        connectSrc: TILOPAY_CONNECT_SRC,
         formAction: PAYMENT_FORM_ACTION_SRC,
       },
     ),
