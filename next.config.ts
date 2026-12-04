@@ -21,6 +21,10 @@ const devFrameSources =
     ? ""
     : " http://localhost:3000 http://127.0.0.1:3000";
 
+// El dev server de Next compila con eval; en producción no se necesita.
+const devEvalSource =
+  process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
+
 function contentSecurityPolicy(
   frameAncestors: string,
   frameSrc: string,
@@ -32,7 +36,9 @@ function contentSecurityPolicy(
 ) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com${extra?.scriptSrc ? ` ${extra.scriptSrc}` : ""}`,
+    // 'unsafe-inline' se mantiene porque Next inyecta scripts inline sin nonce;
+    // se eliminará cuando se migre a un CSP basado en nonce.
+    `script-src 'self' 'unsafe-inline'${devEvalSource} https://challenges.cloudflare.com${extra?.scriptSrc ? ` ${extra.scriptSrc}` : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
@@ -51,6 +57,22 @@ const TILOPAY_SCRIPT_SRC =
   "https://app.tilopay.com https://*.tilopay.com https://api.tokenex.com https://storage.googleapis.com https://h.online-metrix.net https://pay.google.com https://applepay.cdn-apple.com";
 const TILOPAY_CONNECT_SRC =
   "https://app.tilopay.com https://*.tilopay.com https://api.tokenex.com https://*.kount.net https://h.online-metrix.net https://pay.google.com https://google.com https://www.google.com";
+
+// Orígenes a los que los formularios de pago pueden enviar (POST/redirect).
+const PAYMENT_FORM_ACTION_SRC = [
+  "'self'",
+  "https://app.tilopay.com",
+  "https://*.tilopay.com",
+  "https://api.tokenex.com",
+  "https://*.kount.net",
+  "https://h.online-metrix.net",
+  "https://pay.google.com",
+  "https://google.com",
+  "https://www.google.com",
+  "https://applepay.cdn-apple.com",
+  "https://polar.sh",
+  "https://*.polar.sh",
+].join(" ");
 
 const sharedSecurityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -72,7 +94,7 @@ const securityHeaders = [
       {
         scriptSrc: TILOPAY_SCRIPT_SRC,
         connectSrc: TILOPAY_CONNECT_SRC,
-        formAction: "'self' https:",
+        formAction: PAYMENT_FORM_ACTION_SRC,
       },
     ),
   },

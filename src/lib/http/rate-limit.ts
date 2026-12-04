@@ -20,50 +20,104 @@ function pruneHits(now: number) {
 }
 
 export function clientIp(request: Request): string {
-  const realIp =
-    request.headers.get("x-vercel-forwarded-for") ||
-    request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-real-ip");
-  if (realIp) {
-    const parts = realIp.split(",");
-    return parts[parts.length - 1]?.trim() || "unknown";
-  }
+	const realIp =
+		request.headers.get("x-vercel-forwarded-for") ||
+		request.headers.get("cf-connecting-ip") ||
+		request.headers.get("x-real-ip");
+	if (realIp) {
+		const parts = realIp.split(",");
+		return parts[parts.length - 1]?.trim() || "unknown";
+	}
 
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const parts = forwarded.split(",");
-    return parts[parts.length - 1]?.trim() || "unknown";
-  }
+	const forwarded = request.headers.get("x-forwarded-for");
+	if (forwarded) {
+		const parts = forwarded.split(",");
+		return parts[parts.length - 1]?.trim() || "unknown";
+	}
 
-  return "unknown";
+	return "unknown";
 }
 
 export function requestHost(request: Request): string {
-  return request.headers.get("host") ?? "unknown";
+	return request.headers.get("host") ?? "unknown";
 }
 
-export function assertCombinedRateLimit({
-  ip,
-  host,
-  userId,
-  limit,
-  windowMs,
+/**
+ * Backend distribuido opcional. Con `KV_REST_API_URL`/`KV_REST_API_TOKEN`
+ * (Vercel KV) o `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` el límite
+ * se comparte entre instancias; sin ellos se usa el Map en memoria.
+ */
+function kvConfig(): { url: string; token: string } | null {
+	const url = (
+		process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL
+	)?.trim();
+	const token = (
+		process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN
+	)?.trim();
+	return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+}
+
+async function kvHit(key: string, windowMs: number): Promise<number | null> {
+	const config = kvConfig();
+	if (!config) return null;
+
+	try {
+		const response = await fetch(`${config.url}/pipeline`, {
+			method: "POST",
+			headers: {
+				authorization: `Bearer ${config.token}`,
+				"content-type": "application/json",
+			},
+			body: JSON.stringify([
+				["INCR", key],
+				["PEXPIRE", key, windowMs, "NX"],
+			]),
+			cache: "no-store",
+		});
+		if (!response.ok) return null;
+		const payload = (await response.json()) as Array<{
+			result?: unknown;
+			error?: string;
+		}>;
+		const count = Number(payload?.[0]?.result);
+		return Number.isFinite(count) ? count : null;
+	} catch {
+		// Si KV falla, seguimos con el límite local en vez de abrir la puerta.
+		return null;
+	}
+}
+
+export async function assertCombinedRateLimit({
+	ip,
+	host,
+	userId,
+	limit,
+	windowMs,
 }: {
-  ip: string;
-  host: string;
-  userId?: string;
-  limit: number;
-  windowMs: number;
-}) {
-  const key = [host, ip, userId ?? "-"].join(":");
-  const now = Date.now();
-  pruneHits(now);
-  const recent = (hits.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
+	ip: string;
+	host: string;
+	userId?: string;
+	limit: number;
+	windowMs: number;
+}): Promise<void> {
+	const key = [host, ip, userId ?? "-"].join(":");
 
-  if (recent.length >= limit) {
-    throw rateLimited(Math.ceil((windowMs - (now - recent[0])) / 1000));
-  }
+	const distributed = await kvHit(`rl:${key}`, windowMs);
+	if (distributed !== null) {
+		if (distributed > limit) {
+			throw rateLimited(Math.ceil(windowMs / 1000));
+		}
+		return;
+	}
 
-  recent.push(now);
-  hits.set(key, recent);
+	const now = Date.now();
+	pruneHits(now);
+	const recent = (hits.get(key) ?? []).filter((stamp) => now - stamp < windowMs);
+
+	if (recent.length >= limit) {
+		throw rateLimited(Math.ceil((windowMs - (now - recent[0])) / 1000));
+	}
+
+	recent.push(now);
+	hits.set(key, recent);
 }

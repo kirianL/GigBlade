@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
   try {
     const actor = await requirePanelActor(request);
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: clientIp(request),
       host: requestHost(request),
       userId: `polar-checkout:${actor.email}`,

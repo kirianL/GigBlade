@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const requestId = createRequestId();
 
   try {
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: `${clientIp(request)}:polar-waitlist-status`,
       host: requestHost(request),
       limit: STATUS_RATE_LIMIT,

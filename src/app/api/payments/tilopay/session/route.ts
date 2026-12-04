@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
   try {
     const ip = clientIp(request);
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: `${ip}:tilopay-session`,
       host: requestHost(request),
       limit: SESSION_RATE_LIMIT,

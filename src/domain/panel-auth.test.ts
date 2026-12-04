@@ -1,3 +1,5 @@
+import { scryptSync } from "node:crypto";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { generateDjPassword } from "@/application/panel/generate-dj-password";
@@ -27,13 +29,21 @@ const tenant: Tenant = {
 describe("panel auth", () => {
   it("verifica la contraseña hasheada", () => {
     const stored = hashPassword("gigblade-demo");
+    expect(stored.startsWith("scrypt$32768$8$1$")).toBe(true);
     expect(verifyPassword("gigblade-demo", stored)).toBe(true);
     expect(verifyPassword("otra", stored)).toBe(false);
   });
 
+  it("sigue aceptando un hash legado salt:hash", () => {
+    const salt = "0123456789abcdef0123456789abcdef";
+    const legacy = `${salt}:${scryptSync("clave-vieja", salt, 32).toString("hex")}`;
+    expect(verifyPassword("clave-vieja", legacy)).toBe(true);
+    expect(verifyPassword("incorrecta", legacy)).toBe(false);
+  });
+
   it("genera una contraseña usable", () => {
     const password = generatePanelPassword();
-    expect(password).toHaveLength(12);
+    expect(password).toHaveLength(16);
     expect(password).toMatch(/^[A-Za-z0-9]+$/);
   });
 
@@ -66,7 +76,7 @@ describe("panel auth", () => {
       name: "Kiluzie",
     });
 
-    expect(generated.password).toHaveLength(12);
+    expect(generated.password).toHaveLength(16);
 
     const dj = await loginPanel(store, {
       email: "nox@gigblade.com",

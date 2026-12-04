@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const requestId = createRequestId();
 
   try {
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: `${clientIp(request)}:waitlist-slots`,
       host: requestHost(request),
       limit: SLOTS_RATE_LIMIT,
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
 
   try {
     const ip = clientIp(request);
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip,
       host: requestHost(request),
       limit: RATE_LIMIT,

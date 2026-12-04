@@ -15,6 +15,7 @@ import { createRequestId } from "@/lib/http/request-id";
 const RATE_LIMIT = 30;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
+const MAX_PAGE_REDIRECTS = 3;
 const CACHE_TTL_MS = 60 * 60 * 1000;
 const SOUNDCLOUD_PAGE_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
@@ -34,17 +35,47 @@ function isSoundcloudPageUrl(href: string): boolean {
   }
 }
 
-async function fetchSoundcloudArtwork(trackUrl: string, signal: AbortSignal): Promise<string | undefined> {
-  try {
-    const pageResponse = await fetch(trackUrl, {
+async function fetchSoundcloudPage(
+  trackUrl: string,
+  signal: AbortSignal,
+): Promise<Response | undefined> {
+  let currentUrl = trackUrl;
+
+  for (let hop = 0; hop <= MAX_PAGE_REDIRECTS; hop += 1) {
+    const response = await fetch(currentUrl, {
       signal,
-      redirect: "follow",
+      redirect: "manual",
       headers: {
         accept: "text/html,application/xhtml+xml",
         "user-agent": SOUNDCLOUD_PAGE_UA,
       },
     });
-    if (pageResponse.ok && isSoundcloudPageUrl(pageResponse.url)) {
+
+    if (response.status < 300 || response.status >= 400) return response;
+
+    await response.body?.cancel().catch(() => {});
+
+    const location = response.headers.get("location");
+    if (!location) return undefined;
+
+    let nextUrl: string;
+    try {
+      nextUrl = new URL(location, currentUrl).toString();
+    } catch {
+      return undefined;
+    }
+
+    if (!isSoundcloudPageUrl(nextUrl)) return undefined;
+    currentUrl = nextUrl;
+  }
+
+  return undefined;
+}
+
+async function fetchSoundcloudArtwork(trackUrl: string, signal: AbortSignal): Promise<string | undefined> {
+  try {
+    const pageResponse = await fetchSoundcloudPage(trackUrl, signal);
+    if (pageResponse?.ok && isSoundcloudPageUrl(pageResponse.url)) {
       const html = await pageResponse.text();
       const fromPage = readSoundcloudArtworkFromHtml(html);
       if (fromPage) return fromPage;
@@ -80,7 +111,7 @@ export async function GET(request: Request) {
   const requestId = createRequestId();
 
   try {
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: clientIp(request),
       host: requestHost(request),
       userId: "mix-cover",

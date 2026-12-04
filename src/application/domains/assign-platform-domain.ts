@@ -50,11 +50,14 @@ export async function assignPlatformDomain(
   const profile = readSiteProfile(tenant.slug, tenant.themeConfig);
 
   // 1. Add to Vercel Project Domains
+  let hostingAdded = false;
   let vercelVerified = false;
   try {
     const vercelStatus = await projectDomains.add(domain);
+    hostingAdded = true;
     vercelVerified = Boolean(vercelStatus.verified);
   } catch {
+    hostingAdded = false;
     vercelVerified = false;
   }
 
@@ -64,7 +67,7 @@ export async function assignPlatformDomain(
     // The apex can still verify if www redirect registration fails.
   }
 
-  // 2. Put into routing store
+  // 2. Put into routing store only when Vercel accepted the domain.
   const routingRecord: TenantRouting = {
     id: tenant.id,
     status: "active",
@@ -74,22 +77,24 @@ export async function assignPlatformDomain(
   if (existing && existing.id !== tenant.id) {
     throw conflict("Ese dominio ya está en uso.");
   }
-  if (!existing) {
+  if (hostingAdded && !existing) {
     await routing.put(domain, routingRecord);
   }
   clearProxyRoutingCache();
 
-  // 3. Sync to Edge Config if writer available
+  // 3. Sync to Edge Config only when the domain is hosted and routing is active.
   let edgeConfigSynced = false;
-  if (edgeConfigWriter) {
-    try {
-      await edgeConfigWriter.upsertTenantRouting(domain, routingRecord);
+  if (hostingAdded) {
+    if (edgeConfigWriter) {
+      try {
+        await edgeConfigWriter.upsertTenantRouting(domain, routingRecord);
+        edgeConfigSynced = true;
+      } catch {
+        edgeConfigSynced = false;
+      }
+    } else {
       edgeConfigSynced = true;
-    } catch {
-      edgeConfigSynced = false;
     }
-  } else {
-    edgeConfigSynced = true;
   }
 
   let targetIp: string | undefined;

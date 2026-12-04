@@ -44,7 +44,7 @@ describe("create dj", () => {
         status: "active",
       },
     });
-    expect(created.password).toHaveLength(12);
+    expect(created.password).toHaveLength(16);
 
     await expect(tenants.list()).resolves.toEqual(
       expect.arrayContaining([expect.objectContaining({ slug: "marco" })]),

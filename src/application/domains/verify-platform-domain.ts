@@ -53,9 +53,9 @@ export async function verifyPlatformDomain(
 
   clearProxyRoutingCache();
 
-  // 3. If verified or pointed, ensure Edge Config is synced
+  // 3. Sync Edge Config only after Vercel verified the domain
   let edgeConfigSynced = false;
-  if (edgeConfigWriter) {
+  if (vercelVerified && edgeConfigWriter) {
     try {
       const routingRecord: TenantRouting = {
         id: route.id,
@@ -67,8 +67,6 @@ export async function verifyPlatformDomain(
     } catch {
       edgeConfigSynced = false;
     }
-  } else {
-    edgeConfigSynced = true;
   }
 
   let targetIp: string | undefined;

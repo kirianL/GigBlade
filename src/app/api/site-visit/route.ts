@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const requestId = createRequestId();
 
   try {
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: clientIp(request),
       host: requestHost(request),
       limit: 120,

@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   try {
     assertTrustedOrigin(request);
-    assertCombinedRateLimit({
+    await assertCombinedRateLimit({
       ip: clientIp(request),
       host: requestHost(request),
       limit: 10,

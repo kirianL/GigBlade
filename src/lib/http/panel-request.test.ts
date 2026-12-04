@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppError } from "@/domain/errors";
 import {
   assertPanelCsrf,
@@ -28,7 +28,11 @@ describe("panel-request (SEC-01)", () => {
     expect(readPanelSessionToken(req)).toBe("tok-cookie");
   });
 
-  it("arma Set-Cookie de sesión con HttpOnly, SameSite=Lax, Secure y Domain en dominios propios", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("arma Set-Cookie de sesión host-only con HttpOnly, SameSite=Lax y Secure", () => {
     const req = new Request("https://gigblades.com/api/panel/login");
     const header = panelSessionSetCookie(req, "abc");
     expect(header).toContain(`${PANEL_SESSION_COOKIE}=abc`);
@@ -36,10 +40,18 @@ describe("panel-request (SEC-01)", () => {
     expect(header).toContain("Secure");
     expect(header).toContain("SameSite=Lax");
     expect(header).toContain("Path=/");
-    expect(header).toContain("Domain=.gigblades.com");
+    expect(header).not.toContain("Domain=");
   });
 
-  it("arma Set-Cookie CSRF sin HttpOnly y con SameSite=Lax", () => {
+  it("comparte el dominio solo si PANEL_SESSION_COOKIE_DOMAIN está configurado", () => {
+    vi.stubEnv("PANEL_SESSION_COOKIE_DOMAIN", ".gigblades.com");
+    const req = new Request("https://app.gigblades.com/api/panel/login");
+    expect(panelSessionSetCookie(req, "abc")).toContain(
+      "Domain=.gigblades.com",
+    );
+  });
+
+  it("arma Set-Cookie CSRF sin HttpOnly, SameSite=Lax y host-only", () => {
     const req = new Request("https://app.gigblades.com/api/panel/login");
     const csrf = createCsrfToken();
     const header = panelCsrfSetCookie(req, csrf);
@@ -47,7 +59,7 @@ describe("panel-request (SEC-01)", () => {
     expect(header).not.toContain("HttpOnly");
     expect(header).toContain("Secure");
     expect(header).toContain("SameSite=Lax");
-    expect(header).toContain("Domain=.gigblades.com");
+    expect(header).not.toContain("Domain=");
   });
 
   it("valida Origin permitido y rechaza orígenes no autorizados o cross-site", () => {

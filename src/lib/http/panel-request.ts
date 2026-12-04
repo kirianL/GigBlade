@@ -100,29 +100,14 @@ export function assertPanelCsrf(request: Request): void {
   }
 }
 
-function cookieDomainForRequest(request: Request): string | undefined {
+function cookieDomainForRequest(): string | undefined {
   const explicit = (
     process.env.PANEL_SESSION_COOKIE_DOMAIN ||
     process.env.PANEL_SESSION_COOKIE_Domain
   )?.trim();
   if (explicit) return explicit;
-  try {
-    const { hostname } = new URL(request.url);
-    if (
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname.endsWith(".localhost") ||
-      hostname.endsWith(".vercel.app")
-    ) {
-      return undefined;
-    }
-    const parts = hostname.split(".");
-    if (parts.length >= 2) {
-      return `.${parts.slice(-2).join(".")}`;
-    }
-  } catch {
-    // ignore
-  }
+  // Sin dominio explícito la cookie es host-only: no se comparte entre
+  // subdominios (incluido localhost, donde ya era el comportamiento previo).
   return undefined;
 }
 
@@ -140,7 +125,7 @@ export function panelSessionSetCookie(
   token: string,
 ): string {
   const secure = isSecureCookieRequest(request);
-  const domain = cookieDomainForRequest(request);
+  const domain = cookieDomainForRequest();
   const maxAge = 60 * 60 * 24 * 30;
   return [
     `${PANEL_SESSION_COOKIE}=${encodeURIComponent(token)}`,
@@ -158,7 +143,7 @@ export function panelCsrfSetCookie(
   csrfToken: string,
 ): string {
   const secure = isSecureCookieRequest(request);
-  const domain = cookieDomainForRequest(request);
+  const domain = cookieDomainForRequest();
   const maxAge = 60 * 60 * 24 * 30;
   return [
     `${PANEL_CSRF_COOKIE}=${encodeURIComponent(csrfToken)}`,
@@ -172,7 +157,7 @@ export function panelCsrfSetCookie(
 
 export function panelSessionClearCookie(request: Request): string {
   const secure = isSecureCookieRequest(request);
-  const domain = cookieDomainForRequest(request);
+  const domain = cookieDomainForRequest();
   return [
     `${PANEL_SESSION_COOKIE}=`,
     "Path=/",
@@ -186,7 +171,7 @@ export function panelSessionClearCookie(request: Request): string {
 
 export function panelCsrfClearCookie(request: Request): string {
   const secure = isSecureCookieRequest(request);
-  const domain = cookieDomainForRequest(request);
+  const domain = cookieDomainForRequest();
   return [
     `${PANEL_CSRF_COOKIE}=`,
     "Path=/",
