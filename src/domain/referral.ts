@@ -59,8 +59,8 @@ export type ReferralCommissionSettings = {
   founderPercent?: number; // % para el socio fundador / dueño del proyecto (ej. 50%)
   maintenanceMonthlyCostUsd?: number; // Gastos de mantenimiento fijo (Plan Hobby = $0)
   maintenancePercent?: number; // % reserva de mantenimiento (ej. 0%)
-  processingFeePercent?: number; // % de la comisión de tarjeta de Polar (ej. 4%)
-  processingFeeFixedUsd?: number; // monto fijo por transacción de la comisión de Polar (ej. 0.40)
+  processingFeePercent?: number; // % de la comisión de tarjeta de Polar (Starter: 5%)
+  processingFeeFixedUsd?: number; // monto fijo por transacción de la comisión de Polar (Starter: 0.50)
   model?: "percentage" | "fixed";
   percentages: CommissionPercentages;
   packagePrices: PackagePrices;
@@ -127,8 +127,11 @@ export const DEFAULT_INITIAL_SETUP_USD = 100;
 export const DEFAULT_INITIAL_SETUP_PERCENT = 20;
 export const DEFAULT_MONTHLY_USD = 30;
 export const DEFAULT_MONTHLY_PERCENT = 15;
-export const DEFAULT_PROCESSING_FEE_PERCENT = 4;
-export const DEFAULT_PROCESSING_FEE_FIXED_USD = 0.4;
+// Tarifa real del plan Starter de Polar (organizaciones creadas desde el
+// 27/05/2026): 5% + US$0.50 por transacción. Las tarjetas emitidas fuera de
+// EE. UU. suman 1.5% adicional que no se modela aquí.
+export const DEFAULT_PROCESSING_FEE_PERCENT = 5;
+export const DEFAULT_PROCESSING_FEE_FIXED_USD = 0.5;
 
 export const DEFAULT_REFERRAL_SETTINGS: ReferralCommissionSettings = {
   currency: "USD",

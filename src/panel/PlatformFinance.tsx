@@ -37,8 +37,8 @@ import {
 	SegmentedControl,
 } from "@/panel/ui";
 
-const DEFAULT_FEE_PERCENT = 4;
-const DEFAULT_FEE_FIXED_USD = 0.4;
+const DEFAULT_FEE_PERCENT = 5;
+const DEFAULT_FEE_FIXED_USD = 0.5;
 
 function formatUsd(amount: number) {
 	return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -201,8 +201,8 @@ const FALLBACK_SETTINGS: PlatformReferralSettings = {
 	maintenancePercent: 0,
 	processingFeePercent: DEFAULT_FEE_PERCENT,
 	processingFeeFixedUsd: DEFAULT_FEE_FIXED_USD,
-	percentages: { initial_setup: 20, monthly: 15, polar_fee_percent: 4 },
-	packagePrices: { initial_setup: 120, monthly: 30, polar_fee_fixed_usd: 0.4 },
+	percentages: { initial_setup: 20, monthly: 15, polar_fee_percent: 5 },
+	packagePrices: { initial_setup: 120, monthly: 30, polar_fee_fixed_usd: 0.5 },
 	isActive: true,
 	updatedAt: new Date().toISOString(),
 };

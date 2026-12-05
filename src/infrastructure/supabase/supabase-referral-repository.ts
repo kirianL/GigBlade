@@ -267,7 +267,7 @@ export class SupabaseReferralRepository implements ReferralRepository {
         developer: typeof input.developerPercent === "number" ? input.developerPercent : (Number(currentPercentages.developer) || 50),
         founder: typeof input.founderPercent === "number" ? input.founderPercent : (Number(currentPercentages.founder) || 50),
         maintenance_percent: typeof input.maintenancePercent === "number" ? input.maintenancePercent : (Number(currentPercentages.maintenance_percent) || 0),
-        polar_fee_percent: typeof input.processingFeePercent === "number" ? input.processingFeePercent : (Number(currentPercentages.polar_fee_percent) || 4),
+        polar_fee_percent: typeof input.processingFeePercent === "number" ? input.processingFeePercent : (Number(currentPercentages.polar_fee_percent) || 5),
       };
 
       const packagePrices = {
@@ -276,7 +276,7 @@ export class SupabaseReferralRepository implements ReferralRepository {
         initial_setup: typeof input.initialSetupPriceUsd === "number" ? input.initialSetupPriceUsd : (Number(current?.initial_setup_price_usd) || 120),
         monthly: typeof input.monthlyPriceUsd === "number" ? input.monthlyPriceUsd : (Number(current?.monthly_price_usd) || 30),
         maintenance_monthly_cost_usd: typeof input.maintenanceMonthlyCostUsd === "number" ? input.maintenanceMonthlyCostUsd : (Number(currentPackagePrices.maintenance_monthly_cost_usd) || 0),
-        polar_fee_fixed_usd: typeof input.processingFeeFixedUsd === "number" ? input.processingFeeFixedUsd : (Number(currentPackagePrices.polar_fee_fixed_usd) || 0.4),
+        polar_fee_fixed_usd: typeof input.processingFeeFixedUsd === "number" ? input.processingFeeFixedUsd : (Number(currentPackagePrices.polar_fee_fixed_usd) || 0.5),
       };
 
       const payload: Record<string, unknown> = {
@@ -568,10 +568,10 @@ function mapSettings(raw: Record<string, unknown>): ReferralCommissionSettings {
     raw.maintenance_percent ?? percentages.maintenance_percent ?? percentages.maintenance ?? 0,
   );
   const processingFeePercent = Number(
-    raw.polar_fee_percent ?? percentages.polar_fee_percent ?? 4,
+    raw.polar_fee_percent ?? percentages.polar_fee_percent ?? 5,
   );
   const processingFeeFixedUsd = Number(
-    raw.polar_fee_fixed_usd ?? packagePrices.polar_fee_fixed_usd ?? 0.4,
+    raw.polar_fee_fixed_usd ?? packagePrices.polar_fee_fixed_usd ?? 0.5,
   );
 
   return {
