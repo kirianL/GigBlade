@@ -239,15 +239,19 @@ export default function Navbar({
 					>
 						<Menu
 							className={cn(
-								"h-5 w-5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-								menuOpen ? "scale-75 opacity-0" : "scale-100 opacity-100",
+								"h-5 w-5 transition-[opacity,transform,filter] duration-[250ms] ease-in-out motion-reduce:transition-none",
+								menuOpen
+									? "rotate-90 scale-75 opacity-0 blur-[2px]"
+									: "rotate-0 scale-100 opacity-100 blur-0",
 							)}
 							aria-hidden="true"
 						/>
 						<X
 							className={cn(
-								"absolute h-5 w-5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-								menuOpen ? "scale-100 opacity-100" : "scale-75 opacity-0",
+								"absolute h-5 w-5 transition-[opacity,transform,filter] duration-[250ms] ease-in-out motion-reduce:transition-none",
+								menuOpen
+									? "rotate-0 scale-100 opacity-100 blur-0"
+									: "-rotate-90 scale-75 opacity-0 blur-[2px]",
 							)}
 							aria-hidden="true"
 						/>
@@ -269,55 +273,84 @@ export default function Navbar({
 			<div
 				id="menu-movil"
 				className={cn(
-					"relative z-40 origin-top border-b border-[#e7e5e1] bg-[#f9f9f8]/98 px-4 pb-6 shadow-[0_18px_40px_rgba(27,27,24,0.12)] backdrop-blur-md transition-[opacity,transform] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6 md:hidden",
+					"relative z-40 grid transition-[grid-template-rows] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
 					menuOpen
-						? "pointer-events-auto translate-y-0 opacity-100"
-						: "pointer-events-none -translate-y-2 opacity-0",
+						? "pointer-events-auto grid-rows-[1fr] duration-300"
+						: "pointer-events-none grid-rows-[0fr] duration-200",
 				)}
 				aria-hidden={!menuOpen}
 				inert={!menuOpen ? true : undefined}
 			>
-				<nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col pt-2">
-					{navLinks.map((link) => {
-						const isActive = Boolean(link.match && pathname === link.match);
+				<div className="overflow-hidden">
+					<div
+						className={cn(
+							"origin-top border-b border-[#e7e5e1] bg-[#f9f9f8]/98 px-4 pb-6 shadow-[0_18px_40px_rgba(27,27,24,0.12)] backdrop-blur-md transition-[opacity,filter,transform] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6",
+							menuOpen
+								? "translate-y-0 opacity-100 blur-0 duration-300"
+								: "-translate-y-1 opacity-0 blur-[2px] duration-150",
+						)}
+					>
+						<nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col pt-2">
+							{navLinks.map((link, index) => {
+								const isActive = Boolean(link.match && pathname === link.match);
 
-						return (
-							<AppLink
-								key={link.href}
-								href={link.href}
+								return (
+									<AppLink
+										key={link.href}
+										href={link.href}
+										onClick={() => setMenuOpen(false)}
+										aria-current={isActive ? "page" : undefined}
+										style={{
+											transitionDelay: menuOpen ? `${40 + index * 30}ms` : "0ms",
+										}}
+										className={cn(
+											"flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-[#1b1b18] transition-[opacity,transform,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+											menuOpen
+												? "translate-y-0 opacity-100"
+												: "translate-y-1 opacity-0",
+											isActive
+												? "bg-[#1b1b18]/[0.06]"
+												: "active:bg-[#1b1b18]/[0.04]",
+										)}
+									>
+										{link.label}
+									</AppLink>
+								);
+							})}
+						</nav>
+
+						<div
+							style={{
+								transitionDelay: menuOpen ? "130ms" : "0ms",
+							}}
+							className={cn(
+								"mt-4 flex flex-col gap-2.5 border-t border-[#eeeeec] pt-4 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+								menuOpen
+									? "translate-y-0 opacity-100"
+									: "translate-y-1 opacity-0",
+							)}
+						>
+							<GbButtonLink
+								href={signInHref}
+								variant="secondary"
+								size="lg"
 								onClick={() => setMenuOpen(false)}
-								aria-current={isActive ? "page" : undefined}
-								className={cn(
-									"flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-[#1b1b18] transition-colors duration-150 motion-reduce:transition-none",
-									isActive ? "bg-[#1b1b18]/[0.06]" : "active:bg-[#1b1b18]/[0.04]",
-								)}
+								className="w-full"
 							>
-								{link.label}
-							</AppLink>
-						);
-					})}
-				</nav>
-
-				<div className="mt-4 flex flex-col gap-2.5 border-t border-[#eeeeec] pt-4">
-					<GbButtonLink
-						href={signInHref}
-						variant="secondary"
-						size="lg"
-						onClick={() => setMenuOpen(false)}
-						className="w-full"
-					>
-						{dict.nav.signIn}
-					</GbButtonLink>
-					<GbButtonLink
-						href={accesoHref}
-						variant="primary"
-						size="lg"
-						trailingArrow
-						onClick={() => setMenuOpen(false)}
-						className="w-full"
-					>
-						{dict.nav.createPage}
-					</GbButtonLink>
+								{dict.nav.signIn}
+							</GbButtonLink>
+							<GbButtonLink
+								href={accesoHref}
+								variant="primary"
+								size="lg"
+								trailingArrow
+								onClick={() => setMenuOpen(false)}
+								className="w-full"
+							>
+								{dict.nav.createPage}
+							</GbButtonLink>
+						</div>
+					</div>
 				</div>
 			</div>
 		</header>
