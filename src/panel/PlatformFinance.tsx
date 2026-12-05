@@ -5,8 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	Calculator,
-	Code2,
-	Crown,
 	DollarSign,
 	RefreshCw,
 	Server,
@@ -215,15 +213,6 @@ type FlowKind =
 	| "maintenance"
 	| "distributable";
 
-const FLOW_RAIL: Record<FlowKind, string> = {
-	gross: "bg-grayscale-12",
-	fee: "bg-red-9",
-	netReceived: "bg-sky-9",
-	referral: "bg-amber-9",
-	maintenance: "bg-grayscale-7",
-	distributable: "bg-green-9",
-};
-
 function FlowRow({
 	kind,
 	label,
@@ -250,14 +239,13 @@ function FlowRow({
 				: "text-grayscale-12";
 	return (
 		<div
+			data-flow={kind}
 			className={`flex items-center gap-3 py-3 ${
-				tone === "result" ? "rounded-lg bg-green-2 px-3 -mx-3" : ""
+				tone === "result"
+					? "border-t border-grayscale-4 pt-4 dark:border-white/[0.1]"
+					: ""
 			}`}
 		>
-			<span
-				aria-hidden="true"
-				className={`h-8 w-[3px] shrink-0 rounded-full ${FLOW_RAIL[kind]}`}
-			/>
 			<div className="flex min-w-0 flex-1 items-baseline justify-between gap-4">
 				<div className="min-w-0">
 					<p
@@ -296,11 +284,11 @@ function FlowRow({
 
 function FlowBar({ w, label }: { w: Waterfall; label: string }) {
 	const segments = [
-		{ key: "fee", value: w.feeUsd, className: "bg-red-9" },
-		{ key: "referral", value: w.referralUsd, className: "bg-amber-9" },
+		{ key: "fee", value: w.feeUsd, className: "bg-grayscale-5" },
+		{ key: "referral", value: w.referralUsd, className: "bg-grayscale-6" },
 		{ key: "maintenance", value: w.maintenanceUsd, className: "bg-grayscale-7" },
 		{ key: "founder", value: w.founderUsd, className: "bg-accent-9" },
-		{ key: "developer", value: w.devUsd, className: "bg-purple-9" },
+		{ key: "developer", value: w.devUsd, className: "bg-accent-11" },
 	].filter((segment) => segment.value > 0);
 	const total = segments.reduce((acc, segment) => acc + segment.value, 0);
 	if (total <= 0) {
@@ -345,56 +333,56 @@ function SplitBar({
 	const devShare = 100 - founderShare;
 	return (
 		<div className="space-y-4">
-			<div>
+			<div className="flex items-end justify-between gap-4 border-b border-grayscale-3/70 pb-4 dark:border-white/[0.08]">
 				<p className="text-[11px] font-medium text-grayscale-8">
 					{t("finance.netMargin", "Margen repartible")}
 				</p>
-				<p className="mt-1 font-mono text-[26px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12">
+				<p className="font-mono text-[26px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12">
 					{formatUsd(distributableUsd)}
 				</p>
 			</div>
-			<div className="flex h-10 w-full gap-1">
+			<div className="flex h-6 w-full gap-1">
 				<div
 					style={{ flex: `${founderShare} 1 0%` }}
-					className="flex min-w-0 items-center rounded-lg bg-linear-to-br from-accent-9 to-accent-10 px-3 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
+					className="flex min-w-0 items-center rounded-[4px] bg-accent-9 px-2 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
 				>
 					{founderShare >= 16 ? (
-						<span className="font-mono text-[12px] font-semibold tabular-nums text-white">
+						<span className="font-mono text-[11px] font-semibold tabular-nums text-white">
 							{founderPercent}%
 						</span>
 					) : null}
 				</div>
 				<div
 					style={{ flex: `${devShare} 1 0%` }}
-					className="flex min-w-0 items-center justify-end rounded-lg bg-linear-to-br from-purple-9 to-purple-10 px-3 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
+					className="flex min-w-0 items-center justify-end rounded-[4px] bg-accent-11 px-2 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
 				>
 					{devShare >= 16 ? (
-						<span className="font-mono text-[12px] font-semibold tabular-nums text-white">
+						<span className="font-mono text-[11px] font-semibold tabular-nums text-white">
 							{devPercent}%
 						</span>
 					) : null}
 				</div>
 			</div>
-			<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-				<div className="rounded-lg border border-accent-4 bg-accent-2 p-3">
-					<span className="flex items-center gap-1.5 text-[12px] font-medium text-accent-11">
-						<Crown size={13} />
+			<dl className="divide-y divide-grayscale-3/70 dark:divide-white/[0.08]">
+				<div className="flex items-baseline justify-between gap-3 py-2.5">
+					<dt className="flex items-center gap-2 text-[12px] text-grayscale-10">
+						<span aria-hidden="true" className="h-2 w-2 rounded-[2px] bg-accent-9" />
 						{t("finance.founderPartner", "Socio fundador")}
-					</span>
-					<p className="mt-1.5 font-mono text-[17px] font-semibold tabular-nums text-accent-11">
+					</dt>
+					<dd className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
 						{formatUsd(founderUsd)}
-					</p>
+					</dd>
 				</div>
-				<div className="rounded-lg border border-purple-4 bg-purple-2 p-3">
-					<span className="flex items-center gap-1.5 text-[12px] font-medium text-purple-11">
-						<Code2 size={13} />
+				<div className="flex items-baseline justify-between gap-3 py-2.5">
+					<dt className="flex items-center gap-2 text-[12px] text-grayscale-10">
+						<span aria-hidden="true" className="h-2 w-2 rounded-[2px] bg-accent-11" />
 						{t("finance.developer", "Desarrollador")}
-					</span>
-					<p className="mt-1.5 font-mono text-[17px] font-semibold tabular-nums text-purple-11">
+					</dt>
+					<dd className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
 						{formatUsd(devUsd)}
-					</p>
+					</dd>
 				</div>
-			</div>
+			</dl>
 		</div>
 	);
 }
@@ -609,11 +597,11 @@ export default function PlatformFinance() {
 			{/* Resumen editorial */}
 			<section className="card overflow-hidden">
 				<div className="grid grid-cols-1 divide-y divide-grayscale-3/70 md:grid-cols-[1.15fr_1fr] md:divide-x md:divide-y-0 dark:divide-white/[0.08]">
-					<div className="bg-linear-to-br from-accent-3 via-accent-2 to-transparent p-5 sm:p-6">
-						<p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-accent-11">
+					<div className="p-5 sm:p-6">
+						<p className="text-[11px] font-medium text-grayscale-9">
 							{t("finance.netReceived", "Neto recibido de Polar")}
 						</p>
-						<p className="mt-3 font-mono text-[30px] font-semibold leading-none tracking-tight tabular-nums text-accent-12 sm:text-[36px]">
+						<p className="mt-3 font-mono text-[30px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12 sm:text-[36px]">
 							{formatUsd(totals.netReceivedUsd)}
 						</p>
 						<p className="mt-2 font-mono text-[12px] tabular-nums text-grayscale-9">
@@ -624,7 +612,7 @@ export default function PlatformFinance() {
 						</p>
 					</div>
 					<div className="grid grid-cols-2 gap-x-5 gap-y-5 p-5 sm:p-6">
-						<div className="border-l-2 pl-3 border-grayscale-12">
+						<div>
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.grossBilled", "Facturado bruto")}
 							</p>
@@ -632,7 +620,7 @@ export default function PlatformFinance() {
 								{formatUsd(totals.grossUsd)}
 							</p>
 						</div>
-						<div className="border-l-2 pl-3 border-red-9">
+						<div>
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.polarFee", "Comisión Polar")}
 							</p>
@@ -643,7 +631,7 @@ export default function PlatformFinance() {
 								{feeShare.toFixed(1)}% {t("finance.ofGross", "del bruto")}
 							</p>
 						</div>
-						<div className="border-l-2 pl-3 border-amber-9">
+						<div>
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.affiliateCommissions", "Comisiones a afiliados")}
 							</p>
@@ -651,7 +639,7 @@ export default function PlatformFinance() {
 								-{formatUsd(totals.referralUsd)}
 							</p>
 						</div>
-						<div className="border-l-2 pl-3 border-grayscale-7">
+						<div>
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.maintenanceCost", "Mantenimiento")}
 							</p>
@@ -659,7 +647,7 @@ export default function PlatformFinance() {
 								-{formatUsd(totals.maintenanceUsd)}
 							</p>
 						</div>
-						<div className="col-span-2 rounded-lg border-l-2 border-green-9 bg-green-2 px-3 py-3">
+						<div className="col-span-2 rounded-lg bg-grayscale-2 px-3 py-3">
 							<div className="flex items-baseline justify-between gap-3">
 								<p className="text-[11px] font-medium text-grayscale-8">
 									{t("finance.netMargin", "Margen repartible")}
@@ -701,7 +689,7 @@ export default function PlatformFinance() {
 						<FlowRow
 							kind="fee"
 							label={t("finance.flow.fee", "Comisión de tarjeta Polar")}
-							hint={t("finance.flow.feeHint", "4% + $0.40 por transacción, configurable.")}
+							hint={t("finance.flow.feeHint", "5% + $0.50 por transacción (plan Starter de Polar), configurable.")}
 							amountUsd={totals.feeUsd}
 							amountCrc={totals.feeCrc}
 							tone="deduction"
@@ -1310,7 +1298,7 @@ function FinanceSettingsModalInner({
 						</div>
 					</div>
 					<p className="mt-2 text-[11px] leading-relaxed text-grayscale-8">
-						{t("finance.polarFeeHelp", "Polar cobra 4% + $0.40 por transacción con tarjeta. Ajustá los valores si tu cuenta usa otra tarifa.")}
+						{t("finance.polarFeeHelp", "Polar cobra 5% + $0.50 por transacción con tarjeta en el plan Starter, y suma 1.5% si la tarjeta es emitida fuera de EE. UU. Ajustá los valores si tu cuenta usa otra tarifa.")}
 					</p>
 				</div>
 
