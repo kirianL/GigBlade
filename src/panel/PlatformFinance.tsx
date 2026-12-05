@@ -207,7 +207,25 @@ const FALLBACK_SETTINGS: PlatformReferralSettings = {
 	updatedAt: new Date().toISOString(),
 };
 
+type FlowKind =
+	| "gross"
+	| "fee"
+	| "netReceived"
+	| "referral"
+	| "maintenance"
+	| "distributable";
+
+const FLOW_RAIL: Record<FlowKind, string> = {
+	gross: "bg-grayscale-12",
+	fee: "bg-red-9",
+	netReceived: "bg-sky-9",
+	referral: "bg-amber-9",
+	maintenance: "bg-grayscale-7",
+	distributable: "bg-green-9",
+};
+
 function FlowRow({
+	kind,
 	label,
 	hint,
 	amountUsd,
@@ -215,6 +233,7 @@ function FlowRow({
 	tone = "neutral",
 	strong = false,
 }: {
+	kind: FlowKind;
 	label: string;
 	hint?: string;
 	amountUsd: number;
@@ -227,38 +246,81 @@ function FlowRow({
 		tone === "deduction"
 			? "text-grayscale-10"
 			: tone === "result"
-				? "text-grayscale-12"
+				? "text-green-11"
 				: "text-grayscale-12";
 	return (
-		<div className="flex items-baseline justify-between gap-4 py-3">
-			<div className="min-w-0">
-				<p
-					className={`text-[13px] ${
-						strong ? "font-semibold text-grayscale-12" : "font-medium text-grayscale-11"
-					}`}
-				>
-					{label}
-				</p>
-				{hint ? (
-					<p className="mt-0.5 text-[11px] leading-relaxed text-grayscale-8">
-						{hint}
+		<div
+			className={`flex items-center gap-3 py-3 ${
+				tone === "result" ? "rounded-lg bg-green-2 px-3 -mx-3" : ""
+			}`}
+		>
+			<span
+				aria-hidden="true"
+				className={`h-8 w-[3px] shrink-0 rounded-full ${FLOW_RAIL[kind]}`}
+			/>
+			<div className="flex min-w-0 flex-1 items-baseline justify-between gap-4">
+				<div className="min-w-0">
+					<p
+						className={`text-[13px] ${
+							strong
+								? "font-semibold text-grayscale-12"
+								: "font-medium text-grayscale-11"
+						}`}
+					>
+						{label}
 					</p>
-				) : null}
+					{hint ? (
+						<p className="mt-0.5 text-[11px] leading-relaxed text-grayscale-8">
+							{hint}
+						</p>
+					) : null}
+				</div>
+				<div className="shrink-0 text-right">
+					<p
+						className={`font-mono text-[13px] tabular-nums ${toneClass} ${
+							strong ? "font-semibold" : "font-medium"
+						}`}
+					>
+						{sign}
+						{formatUsd(amountUsd)}
+					</p>
+					<p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-grayscale-8">
+						{sign}
+						{formatCrc(amountCrc)}
+					</p>
+				</div>
 			</div>
-			<div className="shrink-0 text-right">
-				<p
-					className={`font-mono text-[13px] tabular-nums ${toneClass} ${
-						strong ? "font-semibold" : "font-medium"
-					}`}
-				>
-					{sign}
-					{formatUsd(amountUsd)}
-				</p>
-				<p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-grayscale-8">
-					{sign}
-					{formatCrc(amountCrc)}
-				</p>
-			</div>
+		</div>
+	);
+}
+
+function FlowBar({ w, label }: { w: Waterfall; label: string }) {
+	const segments = [
+		{ key: "fee", value: w.feeUsd, className: "bg-red-9" },
+		{ key: "referral", value: w.referralUsd, className: "bg-amber-9" },
+		{ key: "maintenance", value: w.maintenanceUsd, className: "bg-grayscale-7" },
+		{ key: "founder", value: w.founderUsd, className: "bg-accent-9" },
+		{ key: "developer", value: w.devUsd, className: "bg-purple-9" },
+	].filter((segment) => segment.value > 0);
+	const total = segments.reduce((acc, segment) => acc + segment.value, 0);
+	if (total <= 0) {
+		return (
+			<div aria-hidden="true" className="h-2.5 w-full rounded-full bg-grayscale-3" />
+		);
+	}
+	return (
+		<div
+			role="img"
+			aria-label={label}
+			className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
+		>
+			{segments.map((segment) => (
+				<div
+					key={segment.key}
+					style={{ flex: `${segment.value} 1 0%` }}
+					className={`${segment.className} transition-[flex] duration-300 ease-[var(--ease-out-soft)]`}
+				/>
+			))}
 		</div>
 	);
 }
@@ -268,44 +330,69 @@ function SplitBar({
 	devPercent,
 	founderUsd,
 	devUsd,
+	distributableUsd,
 	t,
 }: {
 	founderPercent: number;
 	devPercent: number;
 	founderUsd: number;
 	devUsd: number;
+	distributableUsd: number;
 	t: (key: string, fallback?: string) => string;
 }) {
+	const teamTotal = founderPercent + devPercent || 100;
+	const founderShare = (founderPercent / teamTotal) * 100;
+	const devShare = 100 - founderShare;
 	return (
-		<div className="space-y-3">
-			<div className="flex h-2 w-full overflow-hidden rounded-full bg-grayscale-3">
-				<div
-					style={{ width: `${founderPercent}%` }}
-					className="bg-grayscale-12 transition-[width] duration-300 ease-[var(--ease-out-soft)]"
-				/>
-				<div
-					style={{ width: `${devPercent}%` }}
-					className="bg-grayscale-7 transition-[width] duration-300 ease-[var(--ease-out-soft)]"
-				/>
+		<div className="space-y-4">
+			<div>
+				<p className="text-[11px] font-medium text-grayscale-8">
+					{t("finance.netMargin", "Margen repartible")}
+				</p>
+				<p className="mt-1 font-mono text-[26px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12">
+					{formatUsd(distributableUsd)}
+				</p>
 			</div>
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-				<div className="flex items-center justify-between gap-3 border-l-2 border-grayscale-12 pl-3">
-					<span className="flex items-center gap-1.5 text-[12px] font-medium text-grayscale-11">
-						<Crown size={13} className="text-grayscale-10" />
-						{t("finance.founderPartner", "Socio fundador")} ({founderPercent}%)
-					</span>
-					<span className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
-						{formatUsd(founderUsd)}
-					</span>
+			<div className="flex h-10 w-full gap-1">
+				<div
+					style={{ flex: `${founderShare} 1 0%` }}
+					className="flex min-w-0 items-center rounded-lg bg-linear-to-br from-accent-9 to-accent-10 px-3 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
+				>
+					{founderShare >= 16 ? (
+						<span className="font-mono text-[12px] font-semibold tabular-nums text-white">
+							{founderPercent}%
+						</span>
+					) : null}
 				</div>
-				<div className="flex items-center justify-between gap-3 border-l-2 border-grayscale-6 pl-3">
-					<span className="flex items-center gap-1.5 text-[12px] font-medium text-grayscale-11">
-						<Code2 size={13} className="text-grayscale-10" />
-						{t("finance.developer", "Desarrollador")} ({devPercent}%)
+				<div
+					style={{ flex: `${devShare} 1 0%` }}
+					className="flex min-w-0 items-center justify-end rounded-lg bg-linear-to-br from-purple-9 to-purple-10 px-3 transition-[flex] duration-300 ease-[var(--ease-out-soft)]"
+				>
+					{devShare >= 16 ? (
+						<span className="font-mono text-[12px] font-semibold tabular-nums text-white">
+							{devPercent}%
+						</span>
+					) : null}
+				</div>
+			</div>
+			<div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+				<div className="rounded-lg border border-accent-4 bg-accent-2 p-3">
+					<span className="flex items-center gap-1.5 text-[12px] font-medium text-accent-11">
+						<Crown size={13} />
+						{t("finance.founderPartner", "Socio fundador")}
 					</span>
-					<span className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
+					<p className="mt-1.5 font-mono text-[17px] font-semibold tabular-nums text-accent-11">
+						{formatUsd(founderUsd)}
+					</p>
+				</div>
+				<div className="rounded-lg border border-purple-4 bg-purple-2 p-3">
+					<span className="flex items-center gap-1.5 text-[12px] font-medium text-purple-11">
+						<Code2 size={13} />
+						{t("finance.developer", "Desarrollador")}
+					</span>
+					<p className="mt-1.5 font-mono text-[17px] font-semibold tabular-nums text-purple-11">
 						{formatUsd(devUsd)}
-					</span>
+					</p>
 				</div>
 			</div>
 		</div>
@@ -522,11 +609,11 @@ export default function PlatformFinance() {
 			{/* Resumen editorial */}
 			<section className="card overflow-hidden">
 				<div className="grid grid-cols-1 divide-y divide-grayscale-3/70 md:grid-cols-[1.15fr_1fr] md:divide-x md:divide-y-0 dark:divide-white/[0.08]">
-					<div className="p-5 sm:p-6">
-						<p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-grayscale-8">
+					<div className="bg-linear-to-br from-accent-3 via-accent-2 to-transparent p-5 sm:p-6">
+						<p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-accent-11">
 							{t("finance.netReceived", "Neto recibido de Polar")}
 						</p>
-						<p className="mt-3 font-mono text-[30px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12 sm:text-[36px]">
+						<p className="mt-3 font-mono text-[30px] font-semibold leading-none tracking-tight tabular-nums text-accent-12 sm:text-[36px]">
 							{formatUsd(totals.netReceivedUsd)}
 						</p>
 						<p className="mt-2 font-mono text-[12px] tabular-nums text-grayscale-9">
@@ -537,7 +624,7 @@ export default function PlatformFinance() {
 						</p>
 					</div>
 					<div className="grid grid-cols-2 gap-x-5 gap-y-5 p-5 sm:p-6">
-						<div>
+						<div className="border-l-2 pl-3 border-grayscale-12">
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.grossBilled", "Facturado bruto")}
 							</p>
@@ -545,7 +632,7 @@ export default function PlatformFinance() {
 								{formatUsd(totals.grossUsd)}
 							</p>
 						</div>
-						<div>
+						<div className="border-l-2 pl-3 border-red-9">
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.polarFee", "Comisión Polar")}
 							</p>
@@ -556,7 +643,7 @@ export default function PlatformFinance() {
 								{feeShare.toFixed(1)}% {t("finance.ofGross", "del bruto")}
 							</p>
 						</div>
-						<div>
+						<div className="border-l-2 pl-3 border-amber-9">
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.affiliateCommissions", "Comisiones a afiliados")}
 							</p>
@@ -564,7 +651,7 @@ export default function PlatformFinance() {
 								-{formatUsd(totals.referralUsd)}
 							</p>
 						</div>
-						<div>
+						<div className="border-l-2 pl-3 border-grayscale-7">
 							<p className="text-[11px] font-medium text-grayscale-8">
 								{t("finance.maintenanceCost", "Mantenimiento")}
 							</p>
@@ -572,7 +659,7 @@ export default function PlatformFinance() {
 								-{formatUsd(totals.maintenanceUsd)}
 							</p>
 						</div>
-						<div className="col-span-2 border-t border-grayscale-3/70 pt-4 dark:border-white/[0.08]">
+						<div className="col-span-2 rounded-lg border-l-2 border-green-9 bg-green-2 px-3 py-3">
 							<div className="flex items-baseline justify-between gap-3">
 								<p className="text-[11px] font-medium text-grayscale-8">
 									{t("finance.netMargin", "Margen repartible")}
@@ -597,14 +684,22 @@ export default function PlatformFinance() {
 							{feePercent}% + {formatUsd(feeFixedUsd)}
 						</span>
 					</div>
-					<div className="mt-3 divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
+					<div className="mt-4">
+						<FlowBar
+							w={totals}
+							label={t("finance.waterfallBarLabel", "Distribución del cobro: comisión Polar, referidos, infraestructura y socios")}
+						/>
+					</div>
+					<div className="mt-2 divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
 						<FlowRow
+							kind="gross"
 							label={t("finance.flow.gross", "Cobro bruto")}
 							hint={t("finance.flow.grossHint", "Lo que paga el artista en Polar.")}
 							amountUsd={totals.grossUsd}
 							amountCrc={totals.grossCrc}
 						/>
 						<FlowRow
+							kind="fee"
 							label={t("finance.flow.fee", "Comisión de tarjeta Polar")}
 							hint={t("finance.flow.feeHint", "4% + $0.40 por transacción, configurable.")}
 							amountUsd={totals.feeUsd}
@@ -612,12 +707,14 @@ export default function PlatformFinance() {
 							tone="deduction"
 						/>
 						<FlowRow
+							kind="netReceived"
 							label={t("finance.flow.netReceived", "Neto recibido")}
 							amountUsd={totals.netReceivedUsd}
 							amountCrc={totals.netReceivedCrc}
 							strong
 						/>
 						<FlowRow
+							kind="referral"
 							label={t("finance.flow.referral", "Comisión de referido")}
 							hint={t("finance.flow.referralHint", "Solo si el cobro vino de un afiliado.")}
 							amountUsd={totals.referralUsd}
@@ -625,12 +722,14 @@ export default function PlatformFinance() {
 							tone="deduction"
 						/>
 						<FlowRow
+							kind="maintenance"
 							label={t("finance.flow.maintenance", "Infraestructura")}
 							amountUsd={totals.maintenanceUsd}
 							amountCrc={totals.maintenanceCrc}
 							tone="deduction"
 						/>
 						<FlowRow
+							kind="distributable"
 							label={t("finance.flow.distributable", "Margen para socios")}
 							amountUsd={totals.distributableUsd}
 							amountCrc={totals.distributableCrc}
@@ -653,6 +752,7 @@ export default function PlatformFinance() {
 						devPercent={devPercent}
 						founderUsd={totals.founderUsd}
 						devUsd={totals.devUsd}
+						distributableUsd={totals.distributableUsd}
 						t={t}
 					/>
 					<div className="flex items-center justify-between border-t border-grayscale-3/70 pt-4 text-[11px] dark:border-white/[0.08]">
@@ -852,11 +952,13 @@ export default function PlatformFinance() {
 					<div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
 						<div className="divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
 							<FlowRow
+								kind="gross"
 								label={t("finance.flow.gross", "Cobro bruto")}
 								amountUsd={simCalculation.grossUsd}
 								amountCrc={simCalculation.grossCrc}
 							/>
 							<FlowRow
+								kind="fee"
 								label={t("finance.flow.fee", "Comisión de tarjeta Polar")}
 								hint={`${simCalculation.feeUsd > 0 ? `${feePercent}% + ${formatUsd(feeFixedUsd)}` : ""}`}
 								amountUsd={simCalculation.feeUsd}
@@ -864,6 +966,7 @@ export default function PlatformFinance() {
 								tone="deduction"
 							/>
 							<FlowRow
+								kind="netReceived"
 								label={t("finance.flow.netReceived", "Neto recibido")}
 								amountUsd={simCalculation.netReceivedUsd}
 								amountCrc={simCalculation.netReceivedCrc}
@@ -872,18 +975,21 @@ export default function PlatformFinance() {
 						</div>
 						<div className="divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
 							<FlowRow
+								kind="referral"
 								label={`${t("finance.flow.referral", "Comisión de referido")} (${simCalculation.referralPercent}%)`}
 								amountUsd={simCalculation.referralUsd}
 								amountCrc={simCalculation.referralCrc}
 								tone="deduction"
 							/>
 							<FlowRow
+								kind="maintenance"
 								label={t("finance.flow.maintenance", "Infraestructura")}
 								amountUsd={simCalculation.maintenanceUsd}
 								amountCrc={simCalculation.maintenanceCrc}
 								tone="deduction"
 							/>
 							<FlowRow
+								kind="distributable"
 								label={t("finance.flow.distributable", "Margen para socios")}
 								amountUsd={simCalculation.distributableUsd}
 								amountCrc={simCalculation.distributableCrc}
@@ -899,6 +1005,7 @@ export default function PlatformFinance() {
 							devPercent={devPercent}
 							founderUsd={simCalculation.founderUsd}
 							devUsd={simCalculation.devUsd}
+							distributableUsd={simCalculation.distributableUsd}
 							t={t}
 						/>
 					</div>
