@@ -123,6 +123,50 @@ export class SupabaseWaitlistRepository implements WaitlistRepository {
       .single();
 
     if (primary.error && isPostgrestSchemaFailure(primary.error.code)) {
+      // Primer reintento: conservar las columnas de pago y quitar solo las que
+      // pueden faltar por migraciones pendientes (meeting_at, referral_code).
+      // Así una cita pagada nunca queda guardada como impaga.
+      const withoutMeeting: Record<string, unknown> = { ...basePayload };
+      delete withoutMeeting.meeting_at;
+      withoutMeeting.note = encodeMeetingInNote(draft.note, draft.meetingAt);
+
+      let meetingFallback = await supabase
+        .from("dj_waitlist")
+        .insert(withoutMeeting)
+        .select(WAITLIST_COLUMNS_WITH_PAYMENT)
+        .single();
+
+      if (
+        meetingFallback.error &&
+        isPostgrestSchemaFailure(meetingFallback.error.code) &&
+        withoutMeeting.referral_code
+      ) {
+        delete withoutMeeting.referral_code;
+        meetingFallback = await supabase
+          .from("dj_waitlist")
+          .insert(withoutMeeting)
+          .select(WAITLIST_COLUMNS_WITH_PAYMENT)
+          .single();
+      }
+
+      if (!meetingFallback.error) {
+        const row = readPostgrestResult(meetingFallback, {
+          operation: "waitlist.insert",
+        });
+        if (!row) throw serviceUnavailable("No se pudo guardar la inscripción");
+        return mapSignup(row as unknown as WaitlistRow);
+      }
+
+      if (!isPostgrestSchemaFailure(meetingFallback.error.code)) {
+        const row = readPostgrestResult(meetingFallback, {
+          operation: "waitlist.insert",
+        });
+        if (!row) throw serviceUnavailable("No se pudo guardar la inscripción");
+        return mapSignup(row as unknown as WaitlistRow);
+      }
+
+      // Segundo reintento: la base tampoco tiene columnas de pago; se codifica
+      // todo en la nota para no perder la información.
       const paymentFallback = {
         paymentStatus: draft.paymentStatus ?? "unpaid",
         paymentAmount: draft.paymentAmount ?? null,
@@ -133,7 +177,7 @@ export class SupabaseWaitlistRepository implements WaitlistRepository {
         paidAt: draft.paidAt ?? null,
       };
 
-      const withoutPaymentCols: Record<string, unknown> = { ...basePayload };
+      const withoutPaymentCols: Record<string, unknown> = { ...withoutMeeting };
       delete withoutPaymentCols.payment_status;
       delete withoutPaymentCols.payment_amount;
       delete withoutPaymentCols.payment_currency;
@@ -141,28 +185,6 @@ export class SupabaseWaitlistRepository implements WaitlistRepository {
       delete withoutPaymentCols.tilopay_transaction_id;
       delete withoutPaymentCols.tilopay_auth_code;
       delete withoutPaymentCols.paid_at;
-      withoutPaymentCols.note = encodePaymentInNote(draft.note, paymentFallback);
-
-      const mid = await supabase
-        .from("dj_waitlist")
-        .insert(withoutPaymentCols)
-        .select(WAITLIST_COLUMNS)
-        .single();
-
-      if (!mid.error) {
-        const row = readPostgrestResult(mid, { operation: "waitlist.insert" });
-        if (!row) throw serviceUnavailable("No se pudo guardar la inscripción");
-        return mapSignup(row as unknown as WaitlistRow);
-      }
-
-      if (!isPostgrestSchemaFailure(mid.error.code)) {
-        const row = readPostgrestResult(mid, { operation: "waitlist.insert" });
-        if (!row) throw serviceUnavailable("No se pudo guardar la inscripción");
-        return mapSignup(row as unknown as WaitlistRow);
-      }
-
-      // Fallback if meeting_at or referral_code column is not yet migrated in DB
-      delete withoutPaymentCols.meeting_at;
       withoutPaymentCols.note = encodePaymentInNote(
         encodeMeetingInNote(draft.note, draft.meetingAt),
         paymentFallback,
