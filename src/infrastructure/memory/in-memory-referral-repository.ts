@@ -17,6 +17,8 @@ import {
   DEFAULT_MONTHLY_PERCENT,
   DEFAULT_MONTHLY_USD,
   DEFAULT_PACKAGE_PRICES,
+  DEFAULT_PROCESSING_FEE_FIXED_USD,
+  DEFAULT_PROCESSING_FEE_PERCENT,
   type Affiliate,
   type AffiliateSummary,
   type ReferralCommissionSettings,
@@ -39,6 +41,8 @@ export class InMemoryReferralRepository implements ReferralRepository {
     founderPercent: 50,
     maintenanceMonthlyCostUsd: 0,
     maintenancePercent: 0,
+    processingFeePercent: DEFAULT_PROCESSING_FEE_PERCENT,
+    processingFeeFixedUsd: DEFAULT_PROCESSING_FEE_FIXED_USD,
     model: "percentage",
     percentages: { ...DEFAULT_COMMISSION_PERCENTAGES },
     packagePrices: { ...DEFAULT_PACKAGE_PRICES },
@@ -270,6 +274,8 @@ export class InMemoryReferralRepository implements ReferralRepository {
       founderPercent: input.founderPercent ?? this.settings.founderPercent ?? 50,
       maintenanceMonthlyCostUsd: input.maintenanceMonthlyCostUsd ?? this.settings.maintenanceMonthlyCostUsd ?? 0,
       maintenancePercent: input.maintenancePercent ?? this.settings.maintenancePercent ?? 0,
+      processingFeePercent: input.processingFeePercent ?? this.settings.processingFeePercent ?? DEFAULT_PROCESSING_FEE_PERCENT,
+      processingFeeFixedUsd: input.processingFeeFixedUsd ?? this.settings.processingFeeFixedUsd ?? DEFAULT_PROCESSING_FEE_FIXED_USD,
       percentages: {
         ...this.settings.percentages,
         ...(input.percentages ?? {}),
@@ -297,6 +303,16 @@ export class InMemoryReferralRepository implements ReferralRepository {
       affiliate,
     });
 
+    const amountUsd = input.amountUsd ?? calc.amountUsd;
+    const amountCrc =
+      input.amountCrc ?? Math.round(amountUsd * (this.settings.exchangeRateCrc || 515));
+    const commissionPercentage =
+      input.commissionPercentage ?? calc.commissionPercentage;
+    const commissionAmountUsd =
+      input.commissionAmountUsd ?? calc.commissionAmountUsd;
+    const commissionAmountCrc =
+      input.commissionAmountCrc ?? calc.commissionAmountCrc;
+
     const conv: ReferralConversion = {
       id: crypto.randomUUID(),
       affiliateId: input.affiliateId,
@@ -307,14 +323,14 @@ export class InMemoryReferralRepository implements ReferralRepository {
       djWaitlistId: input.djWaitlistId ?? null,
       tenantId: input.tenantId ?? null,
       chargeType: calc.chargeType,
-      amountUsd: input.amountUsd ?? calc.amountUsd,
-      amountCrc: input.amountCrc ?? calc.amountCrc,
-      commissionPercentage: input.commissionPercentage ?? calc.commissionPercentage,
-      commissionAmountUsd: input.commissionAmountUsd ?? calc.commissionAmountUsd,
-      commissionAmountCrc: input.commissionAmountCrc ?? calc.commissionAmountCrc,
+      amountUsd,
+      amountCrc,
+      commissionPercentage,
+      commissionAmountUsd,
+      commissionAmountCrc,
       packageId: calc.chargeType,
-      packagePrice: calc.amountCrc,
-      commissionAmount: calc.commissionAmountCrc,
+      packagePrice: amountCrc,
+      commissionAmount: commissionAmountCrc,
       currency: "USD",
       status: "approved",
       payoutId: null,

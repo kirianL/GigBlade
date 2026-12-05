@@ -59,6 +59,8 @@ export type ReferralCommissionSettings = {
   founderPercent?: number; // % para el socio fundador / dueño del proyecto (ej. 50%)
   maintenanceMonthlyCostUsd?: number; // Gastos de mantenimiento fijo (Plan Hobby = $0)
   maintenancePercent?: number; // % reserva de mantenimiento (ej. 0%)
+  processingFeePercent?: number; // % de la comisión de tarjeta de Polar (ej. 4%)
+  processingFeeFixedUsd?: number; // monto fijo por transacción de la comisión de Polar (ej. 0.40)
   model?: "percentage" | "fixed";
   percentages: CommissionPercentages;
   packagePrices: PackagePrices;
@@ -125,6 +127,8 @@ export const DEFAULT_INITIAL_SETUP_USD = 100;
 export const DEFAULT_INITIAL_SETUP_PERCENT = 20;
 export const DEFAULT_MONTHLY_USD = 30;
 export const DEFAULT_MONTHLY_PERCENT = 15;
+export const DEFAULT_PROCESSING_FEE_PERCENT = 4;
+export const DEFAULT_PROCESSING_FEE_FIXED_USD = 0.4;
 
 export const DEFAULT_REFERRAL_SETTINGS: ReferralCommissionSettings = {
   currency: "USD",
@@ -133,6 +137,8 @@ export const DEFAULT_REFERRAL_SETTINGS: ReferralCommissionSettings = {
   initialSetupPercent: DEFAULT_INITIAL_SETUP_PERCENT,
   monthlyPriceUsd: DEFAULT_MONTHLY_USD,
   monthlyPercent: DEFAULT_MONTHLY_PERCENT,
+  processingFeePercent: DEFAULT_PROCESSING_FEE_PERCENT,
+  processingFeeFixedUsd: DEFAULT_PROCESSING_FEE_FIXED_USD,
   model: "percentage",
   percentages: {
     initial_setup: DEFAULT_INITIAL_SETUP_PERCENT,
@@ -434,5 +440,107 @@ export function calculateRevenueSplit({
     founderPercent,
     founderAmountUsd: founderShareUsd,
     founderAmountCrc: founderShareCrc,
+  };
+}
+
+/**
+ * Cascada completa con la comisión de tarjeta de Polar.
+ *
+ * Orden: cobro bruto -> comisión de Polar -> neto recibido -> comisión de
+ * referido -> mantenimiento -> margen repartible entre socios. La comisión de
+ * referido se calcula sobre el bruto (así la registra el webhook), por eso el
+ * margen se acota a cero si la suma de deducciones supera lo recibido.
+ */
+export type NetRevenueSplit = RevenueSplit & {
+  processingFeePercent: number;
+  processingFeeFixedUsd: number;
+  processingFeeUsd: number;
+  processingFeeCrc: number;
+  netReceivedUsd: number;
+  netReceivedCrc: number;
+};
+
+export function calculateNetRevenueSplit({
+  chargeType = "initial_setup",
+  hasReferral = true,
+  settings,
+  affiliate,
+}: {
+  chargeType?: ConversionChargeType;
+  hasReferral?: boolean;
+  settings: ReferralCommissionSettings;
+  affiliate?: Affiliate | null;
+}): NetRevenueSplit {
+  const base = calculateRevenueSplit({
+    chargeType,
+    hasReferral,
+    settings,
+    affiliate,
+  });
+  const exchangeRate = settings.exchangeRateCrc || DEFAULT_EXCHANGE_RATE_CRC;
+  const processingFeePercent =
+    settings.processingFeePercent ?? DEFAULT_PROCESSING_FEE_PERCENT;
+  const processingFeeFixedUsd =
+    settings.processingFeeFixedUsd ?? DEFAULT_PROCESSING_FEE_FIXED_USD;
+
+  const processingFeeUsd = Math.min(
+    base.grossAmountUsd,
+    Number(
+      (
+        (base.grossAmountUsd * processingFeePercent) / 100 +
+        processingFeeFixedUsd
+      ).toFixed(2),
+    ),
+  );
+  const processingFeeCrc = Math.round(processingFeeUsd * exchangeRate);
+  const netReceivedUsd = Math.max(
+    0,
+    Number((base.grossAmountUsd - processingFeeUsd).toFixed(2)),
+  );
+  const netReceivedCrc = Math.max(0, base.grossAmountCrc - processingFeeCrc);
+
+  const distributableUsd = Math.max(
+    0,
+    Number(
+      (
+        netReceivedUsd -
+        base.referralAmountUsd -
+        base.maintenanceCostUsd
+      ).toFixed(2),
+    ),
+  );
+  const distributableCrc = Math.max(
+    0,
+    netReceivedCrc - base.referralAmountCrc - base.maintenanceCostCrc,
+  );
+
+  const developerPercent = base.developerPercent;
+  const founderPercent = base.founderPercent;
+  const totalTeamPercent = developerPercent + founderPercent || 100;
+  const developerAmountUsd = Number(
+    ((distributableUsd * developerPercent) / totalTeamPercent).toFixed(2),
+  );
+  const developerAmountCrc = Math.round(
+    (distributableCrc * developerPercent) / totalTeamPercent,
+  );
+  const founderAmountUsd = Number(
+    (distributableUsd - developerAmountUsd).toFixed(2),
+  );
+  const founderAmountCrc = distributableCrc - developerAmountCrc;
+
+  return {
+    ...base,
+    processingFeePercent,
+    processingFeeFixedUsd,
+    processingFeeUsd,
+    processingFeeCrc,
+    netReceivedUsd,
+    netReceivedCrc,
+    netDistributableUsd: distributableUsd,
+    netDistributableCrc: distributableCrc,
+    developerAmountUsd,
+    developerAmountCrc,
+    founderAmountUsd,
+    founderAmountCrc,
   };
 }

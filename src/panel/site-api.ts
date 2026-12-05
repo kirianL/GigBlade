@@ -872,6 +872,8 @@ export type PlatformReferralSettings = {
 	founderPercent?: number;
 	maintenanceMonthlyCostUsd?: number;
 	maintenancePercent?: number;
+	processingFeePercent?: number;
+	processingFeeFixedUsd?: number;
 	model?: "percentage" | "fixed";
 	percentages: Record<string, number>;
 	packagePrices: Record<string, number>;
@@ -914,7 +916,7 @@ export async function fetchPlatformReferrals(
 		settings: body?.settings ?? {
 			currency: "USD",
 			exchangeRateCrc: 515,
-			initialSetupPriceUsd: 100,
+			initialSetupPriceUsd: 120,
 			initialSetupPercent: 20,
 			monthlyPriceUsd: 30,
 			monthlyPercent: 15,
@@ -922,9 +924,11 @@ export async function fetchPlatformReferrals(
 			founderPercent: 50,
 			maintenanceMonthlyCostUsd: 0,
 			maintenancePercent: 0,
+			processingFeePercent: 4,
+			processingFeeFixedUsd: 0.4,
 			model: "percentage",
-			percentages: { initial_setup: 20, monthly: 15 },
-			packagePrices: { initial_setup: 100, monthly: 30 },
+			percentages: { initial_setup: 20, monthly: 15, polar_fee_percent: 4 },
+			packagePrices: { initial_setup: 120, monthly: 30, polar_fee_fixed_usd: 0.4 },
 			isActive: true,
 			updatedAt: new Date().toISOString(),
 		},
@@ -966,6 +970,8 @@ export async function updatePlatformReferralSettings(input: {
 	founderPercent?: number;
 	maintenanceMonthlyCostUsd?: number;
 	maintenancePercent?: number;
+	processingFeePercent?: number;
+	processingFeeFixedUsd?: number;
 	percentages?: Record<string, number>;
 	packagePrices?: Record<string, number>;
 }): Promise<PlatformReferralSettings> {

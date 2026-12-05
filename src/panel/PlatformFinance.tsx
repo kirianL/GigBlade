@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	Calculator,
-	CheckCircle2,
 	Code2,
 	Crown,
 	DollarSign,
@@ -31,14 +30,15 @@ import {
 } from "@/panel/numeric-input";
 import {
 	EmptyState,
-	MetricCard,
 	PageContainer,
 	PageHeader,
 	PanelButton,
 	PanelModal,
 	SegmentedControl,
-	StatusBadge,
 } from "@/panel/ui";
+
+const DEFAULT_FEE_PERCENT = 4;
+const DEFAULT_FEE_FIXED_USD = 0.4;
 
 function formatUsd(amount: number) {
 	return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -56,6 +56,260 @@ function formatDate(isoString: string, lang = "es") {
 		month: "short",
 		year: "numeric",
 	}).format(date);
+}
+
+type Waterfall = {
+	grossUsd: number;
+	grossCrc: number;
+	feeUsd: number;
+	feeCrc: number;
+	netReceivedUsd: number;
+	netReceivedCrc: number;
+	referralUsd: number;
+	referralCrc: number;
+	maintenanceUsd: number;
+	maintenanceCrc: number;
+	distributableUsd: number;
+	distributableCrc: number;
+	devUsd: number;
+	devCrc: number;
+	founderUsd: number;
+	founderCrc: number;
+};
+
+function computeWaterfall(input: {
+	grossUsd: number;
+	referralUsd: number;
+	maintenanceUsd: number;
+	feePercent: number;
+	feeFixedUsd: number;
+	exchangeRate: number;
+	devPercent: number;
+	founderPercent: number;
+}): Waterfall {
+	const grossUsd = Math.max(0, input.grossUsd);
+	const grossCrc = Math.round(grossUsd * input.exchangeRate);
+	const feeUsd = Math.min(
+		grossUsd,
+		Number(
+			(
+				(grossUsd * input.feePercent) / 100 +
+				input.feeFixedUsd
+			).toFixed(2),
+		),
+	);
+	const feeCrc = Math.round(feeUsd * input.exchangeRate);
+	const netReceivedUsd = Number((grossUsd - feeUsd).toFixed(2));
+	const netReceivedCrc = grossCrc - feeCrc;
+	const referralUsd = Math.min(
+		Math.max(0, input.referralUsd),
+		netReceivedUsd,
+	);
+	const referralCrc = Math.round(referralUsd * input.exchangeRate);
+	const maintenanceUsd = Math.min(
+		Math.max(0, input.maintenanceUsd),
+		Math.max(0, netReceivedUsd - referralUsd),
+	);
+	const maintenanceCrc = Math.round(maintenanceUsd * input.exchangeRate);
+	const distributableUsd = Math.max(
+		0,
+		Number((netReceivedUsd - referralUsd - maintenanceUsd).toFixed(2)),
+	);
+	const distributableCrc = Math.max(
+		0,
+		netReceivedCrc - referralCrc - maintenanceCrc,
+	);
+	const team = input.devPercent + input.founderPercent || 100;
+	const devUsd = Number(
+		((distributableUsd * input.devPercent) / team).toFixed(2),
+	);
+	const devCrc = Math.round((distributableCrc * input.devPercent) / team);
+	const founderUsd = Number((distributableUsd - devUsd).toFixed(2));
+	const founderCrc = distributableCrc - devCrc;
+
+	return {
+		grossUsd,
+		grossCrc,
+		feeUsd,
+		feeCrc,
+		netReceivedUsd,
+		netReceivedCrc,
+		referralUsd,
+		referralCrc,
+		maintenanceUsd,
+		maintenanceCrc,
+		distributableUsd,
+		distributableCrc,
+		devUsd,
+		devCrc,
+		founderUsd,
+		founderCrc,
+	};
+}
+
+function sumWaterfalls(rows: Waterfall[]): Waterfall {
+	return rows.reduce<Waterfall>(
+		(acc, row) => ({
+			grossUsd: acc.grossUsd + row.grossUsd,
+			grossCrc: acc.grossCrc + row.grossCrc,
+			feeUsd: acc.feeUsd + row.feeUsd,
+			feeCrc: acc.feeCrc + row.feeCrc,
+			netReceivedUsd: acc.netReceivedUsd + row.netReceivedUsd,
+			netReceivedCrc: acc.netReceivedCrc + row.netReceivedCrc,
+			referralUsd: acc.referralUsd + row.referralUsd,
+			referralCrc: acc.referralCrc + row.referralCrc,
+			maintenanceUsd: acc.maintenanceUsd + row.maintenanceUsd,
+			maintenanceCrc: acc.maintenanceCrc + row.maintenanceCrc,
+			distributableUsd: acc.distributableUsd + row.distributableUsd,
+			distributableCrc: acc.distributableCrc + row.distributableCrc,
+			devUsd: acc.devUsd + row.devUsd,
+			devCrc: acc.devCrc + row.devCrc,
+			founderUsd: acc.founderUsd + row.founderUsd,
+			founderCrc: acc.founderCrc + row.founderCrc,
+		}),
+		{
+			grossUsd: 0,
+			grossCrc: 0,
+			feeUsd: 0,
+			feeCrc: 0,
+			netReceivedUsd: 0,
+			netReceivedCrc: 0,
+			referralUsd: 0,
+			referralCrc: 0,
+			maintenanceUsd: 0,
+			maintenanceCrc: 0,
+			distributableUsd: 0,
+			distributableCrc: 0,
+			devUsd: 0,
+			devCrc: 0,
+			founderUsd: 0,
+			founderCrc: 0,
+		},
+	);
+}
+
+const FALLBACK_SETTINGS: PlatformReferralSettings = {
+	currency: "USD",
+	exchangeRateCrc: 515,
+	initialSetupPriceUsd: 120,
+	initialSetupPercent: 20,
+	monthlyPriceUsd: 30,
+	monthlyPercent: 15,
+	developerPercent: 50,
+	founderPercent: 50,
+	maintenanceMonthlyCostUsd: 0,
+	maintenancePercent: 0,
+	processingFeePercent: DEFAULT_FEE_PERCENT,
+	processingFeeFixedUsd: DEFAULT_FEE_FIXED_USD,
+	percentages: { initial_setup: 20, monthly: 15, polar_fee_percent: 4 },
+	packagePrices: { initial_setup: 120, monthly: 30, polar_fee_fixed_usd: 0.4 },
+	isActive: true,
+	updatedAt: new Date().toISOString(),
+};
+
+function FlowRow({
+	label,
+	hint,
+	amountUsd,
+	amountCrc,
+	tone = "neutral",
+	strong = false,
+}: {
+	label: string;
+	hint?: string;
+	amountUsd: number;
+	amountCrc: number;
+	tone?: "neutral" | "deduction" | "result";
+	strong?: boolean;
+}) {
+	const sign = tone === "deduction" ? "-" : "";
+	const toneClass =
+		tone === "deduction"
+			? "text-grayscale-10"
+			: tone === "result"
+				? "text-grayscale-12"
+				: "text-grayscale-12";
+	return (
+		<div className="flex items-baseline justify-between gap-4 py-3">
+			<div className="min-w-0">
+				<p
+					className={`text-[13px] ${
+						strong ? "font-semibold text-grayscale-12" : "font-medium text-grayscale-11"
+					}`}
+				>
+					{label}
+				</p>
+				{hint ? (
+					<p className="mt-0.5 text-[11px] leading-relaxed text-grayscale-8">
+						{hint}
+					</p>
+				) : null}
+			</div>
+			<div className="shrink-0 text-right">
+				<p
+					className={`font-mono text-[13px] tabular-nums ${toneClass} ${
+						strong ? "font-semibold" : "font-medium"
+					}`}
+				>
+					{sign}
+					{formatUsd(amountUsd)}
+				</p>
+				<p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-grayscale-8">
+					{sign}
+					{formatCrc(amountCrc)}
+				</p>
+			</div>
+		</div>
+	);
+}
+
+function SplitBar({
+	founderPercent,
+	devPercent,
+	founderUsd,
+	devUsd,
+	t,
+}: {
+	founderPercent: number;
+	devPercent: number;
+	founderUsd: number;
+	devUsd: number;
+	t: (key: string, fallback?: string) => string;
+}) {
+	return (
+		<div className="space-y-3">
+			<div className="flex h-2 w-full overflow-hidden rounded-full bg-grayscale-3">
+				<div
+					style={{ width: `${founderPercent}%` }}
+					className="bg-grayscale-12 transition-[width] duration-300 ease-[var(--ease-out-soft)]"
+				/>
+				<div
+					style={{ width: `${devPercent}%` }}
+					className="bg-grayscale-7 transition-[width] duration-300 ease-[var(--ease-out-soft)]"
+				/>
+			</div>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<div className="flex items-center justify-between gap-3 border-l-2 border-grayscale-12 pl-3">
+					<span className="flex items-center gap-1.5 text-[12px] font-medium text-grayscale-11">
+						<Crown size={13} className="text-grayscale-10" />
+						{t("finance.founderPartner", "Socio fundador")} ({founderPercent}%)
+					</span>
+					<span className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
+						{formatUsd(founderUsd)}
+					</span>
+				</div>
+				<div className="flex items-center justify-between gap-3 border-l-2 border-grayscale-6 pl-3">
+					<span className="flex items-center gap-1.5 text-[12px] font-medium text-grayscale-11">
+						<Code2 size={13} className="text-grayscale-10" />
+						{t("finance.developer", "Desarrollador")} ({devPercent}%)
+					</span>
+					<span className="font-mono text-[13px] font-semibold tabular-nums text-grayscale-12">
+						{formatUsd(devUsd)}
+					</span>
+				</div>
+			</div>
+		</div>
+	);
 }
 
 export default function PlatformFinance() {
@@ -97,188 +351,153 @@ export default function PlatformFinance() {
 		);
 	}, [query.isError, t]);
 
-	const { conversions, settings } = query.data ?? {
-		affiliates: [],
-		conversions: [],
-		settings: {
-			currency: "USD",
-			exchangeRateCrc: 515,
-			initialSetupPriceUsd: 100,
-			initialSetupPercent: 20,
-			monthlyPriceUsd: 30,
-			monthlyPercent: 15,
-			developerPercent: 50,
-			founderPercent: 50,
-			maintenanceMonthlyCostUsd: 0,
-			maintenancePercent: 0,
-			percentages: { initial_setup: 20, monthly: 15 },
-			packagePrices: { initial_setup: 100, monthly: 30 },
-			isActive: true,
-			updatedAt: new Date().toISOString(),
-		},
-		payouts: [],
-	};
+	const conversions = useMemo(
+		() => query.data?.conversions ?? [],
+		[query.data?.conversions],
+	);
+	const settings = query.data?.settings ?? FALLBACK_SETTINGS;
 
 	const exchangeRate = settings.exchangeRateCrc || 515;
-	const setupPriceUsd = settings.initialSetupPriceUsd ?? 100;
+	const setupPriceUsd = settings.initialSetupPriceUsd ?? 120;
 	const monthlyPriceUsd = settings.monthlyPriceUsd ?? 30;
 	const devPercent = settings.developerPercent ?? 50;
 	const founderPercent = settings.founderPercent ?? 50;
 	const maintenanceMonthlyCostUsd = settings.maintenanceMonthlyCostUsd ?? 0;
 	const maintenancePercent = settings.maintenancePercent ?? 0;
+	const feePercent = settings.processingFeePercent ?? DEFAULT_FEE_PERCENT;
+	const feeFixedUsd =
+		settings.processingFeeFixedUsd ?? DEFAULT_FEE_FIXED_USD;
 
-	const financeTotals = useMemo(() => {
-		let totalGrossBilledUsd = 0;
-		let totalGrossBilledCrc = 0;
-		let totalAffiliateCommissionsUsd = 0;
-		let totalAffiliateCommissionsCrc = 0;
-		let totalMaintenanceUsd = 0;
-		let totalMaintenanceCrc = 0;
-		let totalDeveloperUsd = 0;
-		let totalDeveloperCrc = 0;
-		let totalFounderUsd = 0;
-		let totalFounderCrc = 0;
+	const totalConversionGross = useMemo(
+		() =>
+			conversions.reduce((acc, conv) => {
+				const gross =
+					conv.amountUsd ??
+					(conv.amountCrc ? conv.amountCrc / exchangeRate : setupPriceUsd);
+				return acc + gross;
+			}, 0),
+		[conversions, exchangeRate, setupPriceUsd],
+	);
 
-		const teamTotalPercent = devPercent + founderPercent || 100;
-
-		for (const conv of conversions) {
+	const ledger = useMemo(() => {
+		return conversions.map((conv) => {
 			const grossUsd =
-				conv.amountUsd ?? (conv.amountCrc ? conv.amountCrc / exchangeRate : 100);
-			const grossCrc = conv.amountCrc ?? Math.round(grossUsd * exchangeRate);
-			const affiliateUsd =
+				conv.amountUsd ??
+				(conv.amountCrc ? conv.amountCrc / exchangeRate : setupPriceUsd);
+			const referralUsd =
 				conv.commissionAmountUsd ??
-				(conv.commissionAmountCrc ? conv.commissionAmountCrc / exchangeRate : 0);
-			const affiliateCrc =
-				conv.commissionAmountCrc ?? Math.round(affiliateUsd * exchangeRate);
-
-			const maintUsd =
-				maintenanceMonthlyCostUsd > 0
-					? Math.min(Math.max(0, grossUsd - affiliateUsd), maintenanceMonthlyCostUsd)
-					: (grossUsd * maintenancePercent) / 100;
-			const maintCrc = Math.round(maintUsd * exchangeRate);
-
-			const netDistributableUsd = Math.max(0, grossUsd - affiliateUsd - maintUsd);
-			const netDistributableCrc = Math.max(0, grossCrc - affiliateCrc - maintCrc);
-
-			const devUsd = (netDistributableUsd * devPercent) / teamTotalPercent;
-			const devCrc = Math.round(
-				(netDistributableCrc * devPercent) / teamTotalPercent,
-			);
-			const founderUsd = netDistributableUsd - devUsd;
-			const founderCrc = netDistributableCrc - devCrc;
-
-			totalGrossBilledUsd += grossUsd;
-			totalGrossBilledCrc += grossCrc;
-			totalAffiliateCommissionsUsd += affiliateUsd;
-			totalAffiliateCommissionsCrc += affiliateCrc;
-			totalMaintenanceUsd += maintUsd;
-			totalMaintenanceCrc += maintCrc;
-			totalDeveloperUsd += devUsd;
-			totalDeveloperCrc += devCrc;
-			totalFounderUsd += founderUsd;
-			totalFounderCrc += founderCrc;
-		}
-
-		return {
-			totalGrossBilledUsd,
-			totalGrossBilledCrc,
-			totalAffiliateCommissionsUsd,
-			totalAffiliateCommissionsCrc,
-			totalMaintenanceUsd,
-			totalMaintenanceCrc,
-			totalDeveloperUsd,
-			totalDeveloperCrc,
-			totalFounderUsd,
-			totalFounderCrc,
-		};
+				(conv.commissionAmountCrc
+					? conv.commissionAmountCrc / exchangeRate
+					: 0);
+			const maintenanceUsd =
+				maintenancePercent > 0
+					? (grossUsd * maintenancePercent) / 100
+					: maintenanceMonthlyCostUsd > 0 && totalConversionGross > 0
+						? maintenanceMonthlyCostUsd * (grossUsd / totalConversionGross)
+						: 0;
+			const waterfall = computeWaterfall({
+				grossUsd,
+				referralUsd,
+				maintenanceUsd,
+				feePercent,
+				feeFixedUsd,
+				exchangeRate,
+				devPercent,
+				founderPercent,
+			});
+			return {
+				...waterfall,
+				id: conv.id,
+				name: conv.djName,
+				email: conv.djEmail,
+				chargeType: conv.chargeType,
+				commissionPercentage: conv.commissionPercentage,
+				affiliateName: conv.affiliateName,
+				affiliateCode: conv.affiliateCode,
+				date: conv.createdAt,
+			};
+		});
 	}, [
 		conversions,
 		exchangeRate,
+		setupPriceUsd,
+		maintenancePercent,
+		maintenanceMonthlyCostUsd,
+		totalConversionGross,
+		feePercent,
+		feeFixedUsd,
 		devPercent,
 		founderPercent,
-		maintenanceMonthlyCostUsd,
-		maintenancePercent,
 	]);
+
+	const totals = useMemo(() => sumWaterfalls(ledger), [ledger]);
 
 	const simCalculation = useMemo(() => {
 		const isMonthly = activeSimChargeType === "monthly";
-		const grossUsd = isMonthly
-			? settings.monthlyPriceUsd || 30
-			: settings.initialSetupPriceUsd || 100;
-		const grossCrc = Math.round(grossUsd * exchangeRate);
-
-		let affiliatePercent = 0;
-		let affiliateUsd = 0;
-		if (activeSimChannel === "referral") {
-			affiliatePercent = isMonthly
-				? (settings.monthlyPercent ?? 15)
-				: (settings.initialSetupPercent ?? 20);
-			affiliateUsd = (grossUsd * affiliatePercent) / 100;
-		}
-		const affiliateCrc = Math.round(affiliateUsd * exchangeRate);
-
+		const grossUsd = isMonthly ? monthlyPriceUsd : setupPriceUsd;
+		const referralPercent =
+			activeSimChannel === "referral"
+				? isMonthly
+					? (settings.monthlyPercent ?? 15)
+					: (settings.initialSetupPercent ?? 20)
+				: 0;
+		const referralUsd = (grossUsd * referralPercent) / 100;
 		const effectiveMaintenanceUsd =
 			customSimMaintenanceRaw !== null
 				? parseNumericField(customSimMaintenanceRaw, 0)
-				: maintenanceMonthlyCostUsd;
-		const maintUsd =
-			effectiveMaintenanceUsd > 0
-				? Math.min(Math.max(0, grossUsd - affiliateUsd), effectiveMaintenanceUsd)
-				: (grossUsd * maintenancePercent) / 100;
-		const maintCrc = Math.round(maintUsd * exchangeRate);
-
-		const netDistributableUsd = Math.max(0, grossUsd - affiliateUsd - maintUsd);
-		const netDistributableCrc = Math.max(0, grossCrc - affiliateCrc - maintCrc);
-		const teamTotalPercent = devPercent + founderPercent || 100;
-		const devUsd = (netDistributableUsd * devPercent) / teamTotalPercent;
-		const devCrc = Math.round(
-			(netDistributableCrc * devPercent) / teamTotalPercent,
-		);
-		const founderUsd = netDistributableUsd - devUsd;
-		const founderCrc = netDistributableCrc - devCrc;
-
-		return {
+				: maintenanceMonthlyCostUsd > 0
+					? maintenanceMonthlyCostUsd
+					: (grossUsd * maintenancePercent) / 100;
+		const waterfall = computeWaterfall({
 			grossUsd,
-			grossCrc,
-			affiliatePercent,
-			affiliateUsd,
-			affiliateCrc,
-			maintUsd,
-			maintCrc,
-			netDistributableUsd,
-			netDistributableCrc,
+			referralUsd,
+			maintenanceUsd: effectiveMaintenanceUsd,
+			feePercent,
+			feeFixedUsd,
+			exchangeRate,
 			devPercent,
-			devUsd,
-			devCrc,
 			founderPercent,
-			founderUsd,
-			founderCrc,
+		});
+		return {
+			...waterfall,
+			referralPercent,
 			effectiveMaintenanceUsd,
+			isMonthly,
 		};
 	}, [
 		activeSimChargeType,
 		activeSimChannel,
+		monthlyPriceUsd,
+		setupPriceUsd,
 		settings,
+		customSimMaintenanceRaw,
+		maintenanceMonthlyCostUsd,
+		maintenancePercent,
+		feePercent,
+		feeFixedUsd,
 		exchangeRate,
 		devPercent,
 		founderPercent,
-		maintenanceMonthlyCostUsd,
-		maintenancePercent,
-		customSimMaintenanceRaw,
 	]);
+
+	const feeShare =
+		totals.grossUsd > 0 ? (totals.feeUsd / totals.grossUsd) * 100 : 0;
 
 	return (
 		<PageContainer wide>
 			<PageHeader
 				title={t("finance.title", "Finanzas y reparto")}
-				subtitle="Distribución en tiempo real de ingresos, comisiones de afiliados, infraestructura y reparto entre socios"
+				subtitle={t(
+					"finance.subtitle",
+					"Distribución de ingresos en tiempo real: comisión de Polar, referidos, infraestructura y reparto entre socios.",
+				)}
 			>
 				<Link
 					href="/referidos"
-					className="inline-flex h-9 items-center gap-1.5 px-3.5 border border-grayscale-4 bg-grayscale-1 hover:bg-grayscale-2 text-grayscale-11 hover:text-grayscale-12 dark:bg-grayscale-2 dark:hover:bg-grayscale-3 text-[12.5px] font-medium rounded-md shadow-[0_1px_2px_rgba(28,22,16,0.04)] transition-colors"
+					className="inline-flex h-9 items-center gap-1.5 rounded-md border border-grayscale-4 bg-grayscale-1 px-3.5 text-[12.5px] font-medium text-grayscale-11 shadow-[0_1px_2px_rgba(28,22,16,0.04)] transition-colors hover:bg-grayscale-2 hover:text-grayscale-12 dark:bg-grayscale-2 dark:hover:bg-grayscale-3"
 				>
 					<Share2 size={13} />
-					<span>Afiliados</span>
+					<span>{t("finance.viewAffiliates", "Afiliados")}</span>
 				</Link>
 				<PanelButton
 					variant="secondary"
@@ -289,227 +508,278 @@ export default function PlatformFinance() {
 						size={13}
 						className={query.isFetching ? "animate-spin" : ""}
 					/>
-					<span>Actualizar</span>
+					<span>{t("finance.refresh", "Actualizar")}</span>
 				</PanelButton>
 				<PanelButton
 					variant="primary"
 					onClick={() => setSettingsModalOpen(true)}
 				>
 					<Settings size={13} />
-					<span>Configurar reparto</span>
+					<span>{t("finance.configSplit", "Configurar reparto")}</span>
 				</PanelButton>
 			</PageHeader>
 
-			{/* 4 Metric Cards */}
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-				<MetricCard
-					label="Facturado bruto"
-					value={formatUsd(financeTotals.totalGrossBilledUsd)}
-					valueClassName="text-2xl sm:text-3xl"
-					footer={
-						<span>
-							≈ {formatCrc(financeTotals.totalGrossBilledCrc)} •{" "}
-							{conversions.length} cobros
-						</span>
-					}
-				/>
-				<MetricCard
-					label="Comisiones afiliados"
-					value={formatUsd(financeTotals.totalAffiliateCommissionsUsd)}
-					valueClassName="text-2xl sm:text-3xl text-purple-600"
-					footer={
-						<>
-							<span className="inline-block w-2 h-2 rounded-full bg-purple-500" />
-							<span>≈ {formatCrc(financeTotals.totalAffiliateCommissionsCrc)}</span>
-						</>
-					}
-				/>
-				<MetricCard
-					label={`Socio fundador (${founderPercent}%)`}
-					value={formatUsd(financeTotals.totalFounderUsd)}
-					valueClassName="text-2xl sm:text-3xl text-amber-600"
-					footer={
-						<>
-							<span className="inline-block w-2 h-2 rounded-full bg-amber-500" />
-							<span>≈ {formatCrc(financeTotals.totalFounderCrc)}</span>
-						</>
-					}
-				/>
-				<MetricCard
-					label={`Desarrollador (${devPercent}%)`}
-					value={formatUsd(financeTotals.totalDeveloperUsd)}
-					valueClassName="text-2xl sm:text-3xl text-sky-600"
-					footer={
-						<>
-							<span className="inline-block w-2 h-2 rounded-full bg-sky-500" />
-							<span>≈ {formatCrc(financeTotals.totalDeveloperCrc)}</span>
-						</>
-					}
-				/>
-			</div>
+			{/* Resumen editorial */}
+			<section className="card overflow-hidden">
+				<div className="grid grid-cols-1 divide-y divide-grayscale-3/70 md:grid-cols-[1.15fr_1fr] md:divide-x md:divide-y-0 dark:divide-white/[0.08]">
+					<div className="p-5 sm:p-6">
+						<p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-grayscale-8">
+							{t("finance.netReceived", "Neto recibido de Polar")}
+						</p>
+						<p className="mt-3 font-mono text-[30px] font-semibold leading-none tracking-tight tabular-nums text-grayscale-12 sm:text-[36px]">
+							{formatUsd(totals.netReceivedUsd)}
+						</p>
+						<p className="mt-2 font-mono text-[12px] tabular-nums text-grayscale-9">
+							≈ {formatCrc(totals.netReceivedCrc)}
+						</p>
+						<p className="mt-4 max-w-sm text-[12px] leading-relaxed text-grayscale-9">
+							{t("finance.netReceivedHint", "Bruto cobrado menos la comisión de tarjeta de Polar. Sobre esto se pagan referidos e infraestructura, y el resto se reparte entre socios.")}
+						</p>
+					</div>
+					<div className="grid grid-cols-2 gap-x-5 gap-y-5 p-5 sm:p-6">
+						<div>
+							<p className="text-[11px] font-medium text-grayscale-8">
+								{t("finance.grossBilled", "Facturado bruto")}
+							</p>
+							<p className="mt-1.5 font-mono text-[16px] font-semibold tabular-nums text-grayscale-12">
+								{formatUsd(totals.grossUsd)}
+							</p>
+						</div>
+						<div>
+							<p className="text-[11px] font-medium text-grayscale-8">
+								{t("finance.polarFee", "Comisión Polar")}
+							</p>
+							<p className="mt-1.5 font-mono text-[16px] font-semibold tabular-nums text-grayscale-12">
+								-{formatUsd(totals.feeUsd)}
+							</p>
+							<p className="mt-0.5 font-mono text-[10px] tabular-nums text-grayscale-8">
+								{feeShare.toFixed(1)}% {t("finance.ofGross", "del bruto")}
+							</p>
+						</div>
+						<div>
+							<p className="text-[11px] font-medium text-grayscale-8">
+								{t("finance.affiliateCommissions", "Comisiones a afiliados")}
+							</p>
+							<p className="mt-1.5 font-mono text-[16px] font-semibold tabular-nums text-grayscale-12">
+								-{formatUsd(totals.referralUsd)}
+							</p>
+						</div>
+						<div>
+							<p className="text-[11px] font-medium text-grayscale-8">
+								{t("finance.maintenanceCost", "Mantenimiento")}
+							</p>
+							<p className="mt-1.5 font-mono text-[16px] font-semibold tabular-nums text-grayscale-12">
+								-{formatUsd(totals.maintenanceUsd)}
+							</p>
+						</div>
+						<div className="col-span-2 border-t border-grayscale-3/70 pt-4 dark:border-white/[0.08]">
+							<div className="flex items-baseline justify-between gap-3">
+								<p className="text-[11px] font-medium text-grayscale-8">
+									{t("finance.netMargin", "Margen repartible")}
+								</p>
+								<p className="font-mono text-[16px] font-semibold tabular-nums text-grayscale-12">
+									{formatUsd(totals.distributableUsd)}
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 
-			{/* Infrastructure banner */}
-			<div className="card p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-				<div className="space-y-1">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="text-sm font-semibold text-grayscale-12">
-							Infraestructura cloud y tipo de cambio
-						</span>
-						<StatusBadge tone="emerald">ACTIVA</StatusBadge>
-						<span className="text-[11px] font-mono font-semibold text-grayscale-10 px-2 py-0.5 bg-grayscale-2 rounded-md">
-							T.C. ₡{exchangeRate} / $1 USD
+			{/* Cascada + reparto */}
+			<section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
+				<div className="card p-5 sm:p-6">
+					<div className="flex items-baseline justify-between gap-3">
+						<h2 className="text-[13.5px] font-semibold text-grayscale-12">
+							{t("finance.waterfallTitle", "Cascada de un cobro")}
+						</h2>
+						<span className="font-mono text-[10.5px] text-grayscale-8">
+							{feePercent}% + {formatUsd(feeFixedUsd)}
 						</span>
 					</div>
-					<p className="text-xs text-grayscale-9">
-						Reserva mensual de infraestructura configurada:{" "}
-						<strong className="text-grayscale-12">
-							{formatUsd(maintenanceMonthlyCostUsd)} / mes
-						</strong>{" "}
-						(≈ {formatCrc(maintenanceMonthlyCostUsd * exchangeRate)})
-					</p>
+					<div className="mt-3 divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
+						<FlowRow
+							label={t("finance.flow.gross", "Cobro bruto")}
+							hint={t("finance.flow.grossHint", "Lo que paga el artista en Polar.")}
+							amountUsd={totals.grossUsd}
+							amountCrc={totals.grossCrc}
+						/>
+						<FlowRow
+							label={t("finance.flow.fee", "Comisión de tarjeta Polar")}
+							hint={t("finance.flow.feeHint", "4% + $0.40 por transacción, configurable.")}
+							amountUsd={totals.feeUsd}
+							amountCrc={totals.feeCrc}
+							tone="deduction"
+						/>
+						<FlowRow
+							label={t("finance.flow.netReceived", "Neto recibido")}
+							amountUsd={totals.netReceivedUsd}
+							amountCrc={totals.netReceivedCrc}
+							strong
+						/>
+						<FlowRow
+							label={t("finance.flow.referral", "Comisión de referido")}
+							hint={t("finance.flow.referralHint", "Solo si el cobro vino de un afiliado.")}
+							amountUsd={totals.referralUsd}
+							amountCrc={totals.referralCrc}
+							tone="deduction"
+						/>
+						<FlowRow
+							label={t("finance.flow.maintenance", "Infraestructura")}
+							amountUsd={totals.maintenanceUsd}
+							amountCrc={totals.maintenanceCrc}
+							tone="deduction"
+						/>
+						<FlowRow
+							label={t("finance.flow.distributable", "Margen para socios")}
+							amountUsd={totals.distributableUsd}
+							amountCrc={totals.distributableCrc}
+							tone="result"
+							strong
+						/>
+					</div>
 				</div>
-				<PanelButton
-					variant="secondary"
-					size="sm"
-					onClick={() => setSettingsModalOpen(true)}
-				>
-					<Settings size={13} />
-					<span>Ajustar reglas</span>
-				</PanelButton>
-			</div>
+				<div className="card flex flex-col justify-between gap-5 p-5 sm:p-6">
+					<div>
+						<h2 className="text-[13.5px] font-semibold text-grayscale-12">
+							{t("finance.partnerSplitTitle", "Reparto entre socios")}
+						</h2>
+						<p className="mt-1 text-[12px] leading-relaxed text-grayscale-9">
+							{t("finance.partnerSplitHint", "El margen repartible se divide según el porcentaje configurado.")}
+						</p>
+					</div>
+					<SplitBar
+						founderPercent={founderPercent}
+						devPercent={devPercent}
+						founderUsd={totals.founderUsd}
+						devUsd={totals.devUsd}
+						t={t}
+					/>
+					<div className="flex items-center justify-between border-t border-grayscale-3/70 pt-4 text-[11px] dark:border-white/[0.08]">
+						<span className="text-grayscale-8">
+							{t("finance.exchangeRate", "Tipo de cambio")}
+						</span>
+						<span className="font-mono tabular-nums text-grayscale-10">
+							₡{exchangeRate} / $1
+						</span>
+					</div>
+				</div>
+			</section>
 
-			{/* Segmented Control Tabs */}
 			<SegmentedControl
 				value={activeTab}
 				onChange={setActiveTab}
 				options={[
-					{ value: "desglose", label: "Desglose en tiempo real", count: conversions.length },
-					{ value: "simulador", label: "Simulador de cascada" },
-					{ value: "infraestructura", label: "Infraestructura y costos" },
+					{
+						value: "desglose",
+						label: t("finance.tabs.ledger", "Desglose en tiempo real"),
+						count: conversions.length,
+					},
+					{
+						value: "simulador",
+						label: t("finance.tabs.simulator", "Simulador"),
+					},
+					{
+						value: "infraestructura",
+						label: t("finance.tabs.infrastructure", "Infraestructura"),
+					},
 				]}
 			/>
 
-			{/* TAB 1: DESGLOSE */}
 			{activeTab === "desglose" ? (
 				conversions.length === 0 ? (
 					<EmptyState
 						icon={<DollarSign size={22} />}
-						title="Aún no hay cobros registrados"
-						description="Cuando los artistas completen el registro mediante enlaces de afiliados o directo, verás el reparto exacto aquí."
+						title={t("finance.emptyLedger", "Aún no hay cobros registrados")}
+						description={t(
+							"finance.emptyLedgerDesc",
+							"Cuando los artistas completen el registro mediante enlaces de afiliados o directo, verás el reparto exacto aquí.",
+						)}
 					/>
 				) : (
 					<div className="card overflow-hidden">
-						<div className="p-6 border-b border-grayscale-3/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+						<div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-grayscale-3/70 p-5 sm:p-6 dark:border-white/[0.08]">
 							<div>
-								<h2 className="text-sm font-semibold text-grayscale-12">
-									Conversiones y reparto acumulado
+								<h2 className="text-[13.5px] font-semibold text-grayscale-12">
+									{t("finance.ledgerTitle", "Conversiones y reparto")}
 								</h2>
-								<p className="text-xs text-grayscale-9 mt-0.5">
-									Cada cobro con deducción de afiliado y distribución entre socios
+								<p className="mt-1 text-[12px] text-grayscale-9">
+									{t("finance.ledgerSubtitle", "Cada cobro con su comisión de Polar, referido e infraestructura.")}
 								</p>
 							</div>
-							<span className="text-xs font-medium text-grayscale-8">
-								{conversions.length} transacciones
+							<span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-grayscale-8">
+								{conversions.length} {t("finance.registeredTransactions", "transacciones")}
 							</span>
 						</div>
 						<div className="overflow-x-auto">
-							<table className="w-full text-left text-xs">
-								<thead className="bg-grayscale-2/70 border-b border-grayscale-3/70 dark:border-white/[0.08] text-[11px] uppercase tracking-wider text-grayscale-8 font-semibold">
+							<table className="w-full min-w-[920px] text-left text-[12px]">
+								<thead className="border-b border-grayscale-3/70 text-[10px] uppercase tracking-[0.08em] text-grayscale-8 dark:border-white/[0.08]">
 									<tr>
-										<th className="py-3.5 px-5">Artista / Cliente</th>
-										<th className="py-3.5 px-3">Tipo</th>
-										<th className="py-3.5 px-3">Bruto</th>
-										<th className="py-3.5 px-3">Afiliado</th>
-										<th className="py-3.5 px-3">Infra</th>
-										<th className="py-3.5 px-3">Fundador ({founderPercent}%)</th>
-										<th className="py-3.5 px-3">Dev ({devPercent}%)</th>
-										<th className="py-3.5 px-5 text-right">Fecha</th>
+										<th className="px-5 py-3 font-medium">{t("finance.th.client", "Artista")}</th>
+										<th className="px-3 py-3 font-medium">{t("finance.th.chargeType", "Tipo")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.grossCharge", "Bruto")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.polarFee", "Fee Polar")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.netReceived", "Neto")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.affiliateCommission", "Referido")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.maintenance", "Infra")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.founder", "Fundador")}</th>
+										<th className="px-3 py-3 text-right font-medium">{t("finance.th.developer", "Dev")}</th>
+										<th className="px-5 py-3 text-right font-medium">{t("finance.th.date", "Fecha")}</th>
 									</tr>
 								</thead>
 								<tbody className="divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
-									{conversions.map((conv) => {
-										const grossUsd =
-											conv.amountUsd ??
-											(conv.amountCrc ? conv.amountCrc / exchangeRate : 100);
-										const grossCrc =
-											conv.amountCrc ?? Math.round(grossUsd * exchangeRate);
-										const affiliateUsd =
-											conv.commissionAmountUsd ??
-											(conv.commissionAmountCrc
-												? conv.commissionAmountCrc / exchangeRate
-												: 0);
-										const maintUsd =
-											maintenanceMonthlyCostUsd > 0
-												? Math.min(
-														Math.max(0, grossUsd - affiliateUsd),
-														maintenanceMonthlyCostUsd,
-													)
-												: (grossUsd * maintenancePercent) / 100;
-										const netUsd = Math.max(0, grossUsd - affiliateUsd - maintUsd);
-										const teamTotal = devPercent + founderPercent || 100;
-										const devUsd = (netUsd * devPercent) / teamTotal;
-										const founderUsd = netUsd - devUsd;
-
-										return (
-											<tr
-												key={conv.id}
-												className="hover:bg-grayscale-2/50 transition-colors"
-											>
-												<td className="py-3.5 px-5">
-													<div className="font-semibold text-grayscale-12">
-														{conv.djName}
+									{ledger.map((row) => (
+										<tr key={row.id} className="transition-colors hover:bg-grayscale-2/50">
+											<td className="px-5 py-3.5">
+												<p className="font-medium text-grayscale-12">{row.name}</p>
+												<p className="mt-0.5 text-[10.5px] text-grayscale-8">{row.email}</p>
+											</td>
+											<td className="px-3 py-3.5">
+												<span className="font-mono text-[10px] uppercase tracking-[0.06em] text-grayscale-9">
+													{row.chargeType === "monthly"
+														? t("finance.monthly", "Mensualidad")
+														: t("finance.setup", "Setup inicial")}
+												</span>
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums text-grayscale-12">
+												{formatUsd(row.grossUsd)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums text-grayscale-9">
+												-{formatUsd(row.feeUsd)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono font-medium tabular-nums text-grayscale-12">
+												{formatUsd(row.netReceivedUsd)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums">
+												{row.referralUsd > 0 ? (
+													<div>
+														<p className="text-grayscale-11">
+															-{formatUsd(row.referralUsd)} ({row.commissionPercentage}%)
+														</p>
+														<p className="mt-0.5 text-[10px] text-grayscale-8">
+															{row.affiliateName} ({row.affiliateCode})
+														</p>
 													</div>
-													<div className="text-[11px] text-grayscale-9">
-														{conv.djEmail}
-													</div>
-												</td>
-												<td className="py-3.5 px-3">
-													<StatusBadge
-														tone={
-															conv.chargeType === "monthly" ? "sky" : "purple"
-														}
-														dot={false}
-													>
-														{conv.chargeType === "monthly"
-															? "MENSUALIDAD"
-															: "SETUP INICIAL"}
-													</StatusBadge>
-												</td>
-												<td className="py-3.5 px-3 font-semibold text-grayscale-12 tabular-nums">
-													<div>{formatUsd(grossUsd)}</div>
-													<div className="text-[10px] text-grayscale-8">
-														{formatCrc(grossCrc)}
-													</div>
-												</td>
-												<td className="py-3.5 px-3 tabular-nums">
-													{affiliateUsd > 0 ? (
-														<div>
-															<div className="font-semibold text-purple-11">
-																-{formatUsd(affiliateUsd)} ({conv.commissionPercentage}%)
-															</div>
-															<div className="text-[10px] text-grayscale-8">
-																{conv.affiliateName} ({conv.affiliateCode})
-															</div>
-														</div>
-													) : (
-														<span className="text-grayscale-8">Directo ($0)</span>
-													)}
-												</td>
-												<td className="py-3.5 px-3 font-medium text-grayscale-11 tabular-nums">
-													{formatUsd(maintUsd)}
-												</td>
-												<td className="py-3.5 px-3 font-semibold text-amber-700 tabular-nums">
-													{formatUsd(founderUsd)}
-												</td>
-												<td className="py-3.5 px-3 font-semibold text-sky-700 tabular-nums">
-													{formatUsd(devUsd)}
-												</td>
-												<td className="py-3.5 px-5 text-right text-grayscale-8 font-mono text-[11px]">
-													{formatDate(conv.createdAt, language)}
-												</td>
-											</tr>
-										);
-									})}
+												) : (
+													<span className="text-grayscale-8">
+														{t("finance.direct", "Directo ($0)")}
+													</span>
+												)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums text-grayscale-9">
+												-{formatUsd(row.maintenanceUsd)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums text-grayscale-11">
+												{formatUsd(row.founderUsd)}
+											</td>
+											<td className="px-3 py-3.5 text-right font-mono tabular-nums text-grayscale-11">
+												{formatUsd(row.devUsd)}
+											</td>
+											<td className="px-5 py-3.5 text-right font-mono text-[10.5px] tabular-nums text-grayscale-8">
+												{formatDate(row.date, language)}
+											</td>
+										</tr>
+									))}
 								</tbody>
 							</table>
 						</div>
@@ -517,20 +787,18 @@ export default function PlatformFinance() {
 				)
 			) : null}
 
-			{/* TAB 2: SIMULADOR */}
 			{activeTab === "simulador" ? (
-				<div className="card p-7 shadow-xs space-y-6">
-					<div className="flex flex-col gap-4 pb-5 border-b border-grayscale-3/70 dark:border-white/[0.08]">
+				<div className="card space-y-6 p-5 sm:p-7">
+					<div className="space-y-4 border-b border-grayscale-3/70 pb-5 dark:border-white/[0.08]">
 						<div>
-							<h2 className="text-sm font-semibold text-grayscale-12 flex items-center gap-2">
-								<Calculator size={15} className="text-grayscale-9" />
-								<span>Simulador de cascada de ingresos</span>
+							<h2 className="flex items-center gap-2 text-[13.5px] font-semibold text-grayscale-12">
+								<Calculator size={14} className="text-grayscale-9" />
+								<span>{t("finance.simulatorTitle", "Simulador de cascada")}</span>
 							</h2>
-							<p className="text-xs text-grayscale-9 mt-1">
-								Visualizá cómo se distribuye cada dólar y colón en cada cobro.
+							<p className="mt-1 text-[12px] text-grayscale-9">
+								{t("finance.simulatorSubtitle", "Visualizá cómo se reparte cada cobro antes y después de la comisión de Polar.")}
 							</p>
 						</div>
-
 						<div className="flex flex-wrap items-center gap-3">
 							<SegmentedControl
 								value={activeSimChargeType}
@@ -538,11 +806,11 @@ export default function PlatformFinance() {
 								options={[
 									{
 										value: "initial_setup",
-										label: `Setup inicial (${formatUsd(setupPriceUsd)})`,
+										label: `${t("finance.setupCharge", "Setup inicial")} (${formatUsd(setupPriceUsd)})`,
 									},
 									{
 										value: "monthly",
-										label: `Mensualidad (${formatUsd(monthlyPriceUsd)})`,
+										label: `${t("finance.monthlyCharge", "Mensualidad")} (${formatUsd(monthlyPriceUsd)})`,
 									},
 								]}
 							/>
@@ -550,13 +818,15 @@ export default function PlatformFinance() {
 								value={activeSimChannel}
 								onChange={setActiveSimChannel}
 								options={[
-									{ value: "referral", label: "Con referido" },
-									{ value: "direct", label: "Artista directo (100%)" },
+									{ value: "referral", label: t("finance.withReferral", "Con referido") },
+									{ value: "direct", label: t("finance.directDj", "Artista directo") },
 								]}
 							/>
-							<div className="inline-flex items-center gap-2 px-3 py-1.5 bg-grayscale-2 border border-grayscale-4 rounded-xl text-xs">
-								<Wrench size={12} className="text-emerald-600" />
-								<span className="text-grayscale-10 font-medium">Infra $:</span>
+							<div className="inline-flex items-center gap-2 rounded-md border border-grayscale-4 bg-grayscale-1 px-3 py-1.5 text-[12px] dark:bg-grayscale-2">
+								<Wrench size={12} className="text-grayscale-9" />
+								<span className="font-medium text-grayscale-10">
+									{t("finance.maintenanceCost", "Infra")} $
+								</span>
 								<NumericInput
 									mode="decimal"
 									value={
@@ -564,185 +834,149 @@ export default function PlatformFinance() {
 										String(simCalculation.effectiveMaintenanceUsd)
 									}
 									onValueChange={setCustomSimMaintenanceRaw}
-									className="w-16 px-2 py-0.5 text-xs font-semibold bg-grayscale-1 border border-grayscale-4 dark:bg-[#1b1b1a] dark:border-white/[0.1] rounded-lg"
+									className="w-16 rounded-md border border-grayscale-4 bg-grayscale-1 px-2 py-0.5 text-[12px] font-semibold dark:border-white/[0.1] dark:bg-[#1b1b1a]"
 								/>
 								{customSimMaintenanceRaw !== null ? (
 									<button
 										type="button"
 										onClick={() => setCustomSimMaintenanceRaw(null)}
-										className="text-[11px] text-grayscale-9 hover:text-grayscale-12 underline cursor-pointer"
+										className="cursor-pointer text-[11px] text-grayscale-9 underline hover:text-grayscale-12"
 									>
-										Reset
+										{t("finance.reset", "Reset")}
 									</button>
 								) : null}
 							</div>
 						</div>
 					</div>
 
-					{/* 4 Steps */}
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-						<div className="p-4 surface-soft space-y-1">
-							<span className="text-[11px] font-semibold text-grayscale-8 uppercase tracking-wider">
-								1. Cobro al artista
-							</span>
-							<p className="text-2xl font-bold text-grayscale-12 tabular-nums">
-								{formatUsd(simCalculation.grossUsd)}
-							</p>
-							<p className="text-[11px] text-grayscale-9">
-								≈ {formatCrc(simCalculation.grossCrc)}
-							</p>
+					<div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+						<div className="divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
+							<FlowRow
+								label={t("finance.flow.gross", "Cobro bruto")}
+								amountUsd={simCalculation.grossUsd}
+								amountCrc={simCalculation.grossCrc}
+							/>
+							<FlowRow
+								label={t("finance.flow.fee", "Comisión de tarjeta Polar")}
+								hint={`${simCalculation.feeUsd > 0 ? `${feePercent}% + ${formatUsd(feeFixedUsd)}` : ""}`}
+								amountUsd={simCalculation.feeUsd}
+								amountCrc={simCalculation.feeCrc}
+								tone="deduction"
+							/>
+							<FlowRow
+								label={t("finance.flow.netReceived", "Neto recibido")}
+								amountUsd={simCalculation.netReceivedUsd}
+								amountCrc={simCalculation.netReceivedCrc}
+								strong
+							/>
 						</div>
-
-						<div className="p-4 bg-purple-3/50 border border-purple-6/50 rounded-xl space-y-1">
-							<span className="text-[11px] font-semibold text-purple-11 uppercase tracking-wider">
-								2. Referido (-{simCalculation.affiliatePercent}%)
-							</span>
-							<p className="text-2xl font-bold text-purple-11 tabular-nums">
-								{simCalculation.affiliateUsd > 0
-									? `-${formatUsd(simCalculation.affiliateUsd)}`
-									: "$0.00"}
-							</p>
-							<p className="text-[11px] text-purple-900/70">
-								≈ -{formatCrc(simCalculation.affiliateCrc)}
-							</p>
-						</div>
-
-						<div className="p-4 bg-green-3/50 border border-green-6/50 rounded-xl space-y-1">
-							<span className="text-[11px] font-semibold text-green-11 uppercase tracking-wider">
-								3. Infraestructura
-							</span>
-							<p className="text-2xl font-bold text-green-11 tabular-nums">
-								{simCalculation.maintUsd > 0
-									? `-${formatUsd(simCalculation.maintUsd)}`
-									: "$0.00"}
-							</p>
-							<p className="text-[11px] text-emerald-900/70">
-								≈ -{formatCrc(simCalculation.maintCrc)}
-							</p>
-						</div>
-
-						<div className="p-4 bg-grayscale-12 text-grayscale-1 rounded-xl space-y-1">
-							<span className="text-[11px] font-semibold text-grayscale-1/70 uppercase tracking-wider">
-								4. Margen neto
-							</span>
-							<p className="text-2xl font-bold tabular-nums">
-								{formatUsd(simCalculation.netDistributableUsd)}
-							</p>
-							<p className="text-[11px] text-grayscale-1/75">
-								≈ {formatCrc(simCalculation.netDistributableCrc)}
-							</p>
+						<div className="divide-y divide-grayscale-3/70 dark:divide-white/[0.07]">
+							<FlowRow
+								label={`${t("finance.flow.referral", "Comisión de referido")} (${simCalculation.referralPercent}%)`}
+								amountUsd={simCalculation.referralUsd}
+								amountCrc={simCalculation.referralCrc}
+								tone="deduction"
+							/>
+							<FlowRow
+								label={t("finance.flow.maintenance", "Infraestructura")}
+								amountUsd={simCalculation.maintenanceUsd}
+								amountCrc={simCalculation.maintenanceCrc}
+								tone="deduction"
+							/>
+							<FlowRow
+								label={t("finance.flow.distributable", "Margen para socios")}
+								amountUsd={simCalculation.distributableUsd}
+								amountCrc={simCalculation.distributableCrc}
+								tone="result"
+								strong
+							/>
 						</div>
 					</div>
 
-					{/* Partner split bar */}
-					<div className="p-5 surface-soft space-y-4">
-						<div className="flex items-center justify-between text-xs">
-							<span className="font-semibold text-grayscale-12">
-								Reparto neto resultante entre socios
-							</span>
-							<span className="font-mono text-grayscale-9">
-								{formatUsd(simCalculation.netDistributableUsd)}
-							</span>
-						</div>
-
-						<div className="h-4 w-full bg-grayscale-3 rounded-full overflow-hidden flex p-0.5 gap-1">
-							<div
-								style={{ width: `${founderPercent}%` }}
-								className="bg-amber-400 rounded-full transition-[width] duration-200 ease-[var(--ease-out-soft)]"
-							/>
-							<div
-								style={{ width: `${devPercent}%` }}
-								className="bg-sky-400 rounded-full transition-[width] duration-200 ease-[var(--ease-out-soft)]"
-							/>
-						</div>
-
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-							<div className="p-3.5 bg-amber-3/50 border border-amber-6/50 rounded-xl flex items-center justify-between">
-								<div className="flex items-center gap-2 text-xs font-semibold text-amber-12">
-									<Crown size={14} className="text-amber-600" />
-									<span>Socio fundador ({founderPercent}%)</span>
-								</div>
-								<div className="text-right tabular-nums">
-									<div className="text-sm font-bold text-amber-12">
-										{formatUsd(simCalculation.founderUsd)}
-									</div>
-									<div className="text-[10px] text-amber-11">
-										≈ {formatCrc(simCalculation.founderCrc)}
-									</div>
-								</div>
-							</div>
-
-							<div className="p-3.5 bg-blue-3/50 border border-blue-6/50 rounded-xl flex items-center justify-between">
-								<div className="flex items-center gap-2 text-xs font-semibold text-blue-12">
-									<Code2 size={14} className="text-sky-600" />
-									<span>Desarrollador ({devPercent}%)</span>
-								</div>
-								<div className="text-right tabular-nums">
-									<div className="text-sm font-bold text-blue-12">
-										{formatUsd(simCalculation.devUsd)}
-									</div>
-									<div className="text-[10px] text-blue-11">
-										≈ {formatCrc(simCalculation.devCrc)}
-									</div>
-								</div>
-							</div>
-						</div>
+					<div className="space-y-4 border-t border-grayscale-3/70 pt-5 dark:border-white/[0.08]">
+						<SplitBar
+							founderPercent={founderPercent}
+							devPercent={devPercent}
+							founderUsd={simCalculation.founderUsd}
+							devUsd={simCalculation.devUsd}
+							t={t}
+						/>
 					</div>
 				</div>
 			) : null}
 
-			{/* TAB 3: INFRAESTRUCTURA */}
 			{activeTab === "infraestructura" ? (
-				<div className="card p-7 shadow-xs space-y-5">
-					<div>
-						<h2 className="text-sm font-semibold text-grayscale-12 flex items-center gap-2">
-							<Server size={15} className="text-emerald-600" />
-							<span>Servicios cloud de alta disponibilidad</span>
-						</h2>
-						<p className="text-xs text-grayscale-9 mt-1">
-							Arquitectura serverless unificada sobre Next.js, Supabase y Cloudflare.
-						</p>
+				<div className="card space-y-5 p-5 sm:p-7">
+					<div className="flex flex-wrap items-end justify-between gap-3">
+						<div>
+							<h2 className="flex items-center gap-2 text-[13.5px] font-semibold text-grayscale-12">
+								<Server size={14} className="text-grayscale-9" />
+								<span>{t("finance.infraServicesTitle", "Servicios cloud")}</span>
+							</h2>
+							<p className="mt-1 text-[12px] text-grayscale-9">
+								{t("finance.infraServicesDesc", "Infraestructura serverless de GigBlades: Next.js, Supabase y Cloudflare.")}
+							</p>
+						</div>
+						<div className="text-right">
+							<p className="text-[11px] text-grayscale-8">
+								{t("finance.fixedMaintenance", "Infra mensual")}
+							</p>
+							<p className="mt-1 font-mono text-[18px] font-semibold tabular-nums text-grayscale-12">
+								{formatUsd(maintenanceMonthlyCostUsd)}
+								<span className="ml-1 text-[11px] font-normal text-grayscale-8">
+									/ {t("finance.perMonth", "mes")}
+								</span>
+							</p>
+							<p className="mt-0.5 font-mono text-[10.5px] tabular-nums text-grayscale-8">
+								≈ {formatCrc(maintenanceMonthlyCostUsd * exchangeRate)}
+							</p>
+						</div>
 					</div>
-
-					<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+					<div className="grid grid-cols-1 divide-y divide-grayscale-3/70 border-t border-grayscale-3/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.08]">
 						{[
 							{
 								name: "Vercel",
-								tag: "Next.js & Edge",
-								desc: "Despliegue unificado para landing, panel y todos los sitios de artista multitenant.",
+								tag: "Next.js",
+								desc: t("finance.infraVercelDesc", "Alojamiento del panel y APIs con CDN global."),
 							},
 							{
 								name: "Supabase",
 								tag: "PostgreSQL",
-								desc: "Base de datos relacional con RLS, autenticación y almacenamiento de fotos.",
+								desc: t("finance.infraSupabaseDesc", "Base de datos, autenticación y almacenamiento."),
 							},
 							{
 								name: "Cloudflare",
-								tag: "DNS & WAF",
-								desc: "Seguridad perimetral, Turnstile, analítica de visitas y gestión de DNS.",
+								tag: "DNS",
+								desc: t("finance.infraCloudflareDesc", "DNS, seguridad perimetral y analítica de visitas."),
 							},
 						].map((svc) => (
-							<div
-								key={svc.name}
-								className="p-4 surface-soft space-y-2"
-							>
-								<div className="flex items-center justify-between">
-									<span className="text-xs font-semibold text-grayscale-12">
+							<div key={svc.name} className="space-y-2 py-5 sm:px-5 sm:py-0">
+								<div className="flex items-baseline justify-between gap-2">
+									<span className="text-[12.5px] font-semibold text-grayscale-12">
 										{svc.name}
 									</span>
-									<StatusBadge tone="emerald" dot={false}>
+									<span className="font-mono text-[10px] uppercase tracking-[0.06em] text-grayscale-8">
 										{svc.tag}
-									</StatusBadge>
+									</span>
 								</div>
-								<p className="text-xs text-grayscale-10 leading-relaxed">
+								<p className="text-[12px] leading-relaxed text-grayscale-9">
 									{svc.desc}
 								</p>
-								<div className="flex items-center gap-1.5 text-[11px] font-medium text-green-11 pt-1">
-									<CheckCircle2 size={12} />
-									<span>Producción activa</span>
-								</div>
 							</div>
 						))}
+					</div>
+					<div className="flex flex-wrap items-center justify-between gap-3 border-t border-grayscale-3/70 pt-5 dark:border-white/[0.08]">
+						<p className="max-w-xl text-[12px] leading-relaxed text-grayscale-9">
+							{t("finance.infraScaleDesc", "La reserva mensual de infraestructura se descuenta antes de repartir el margen entre socios.")}
+						</p>
+						<PanelButton
+							variant="secondary"
+							size="sm"
+							onClick={() => setSettingsModalOpen(true)}
+						>
+							<Settings size={13} />
+							<span>{t("finance.configRules", "Ajustar reglas")}</span>
+						</PanelButton>
 					</div>
 				</div>
 			) : null}
@@ -785,6 +1019,7 @@ function FinanceSettingsModalInner({
 	currentSettings: PlatformReferralSettings;
 	onSaved: () => void;
 }) {
+	const { t } = useLanguage();
 	const [devPercentRaw, setDevPercentRaw] = useState(
 		String(currentSettings.developerPercent ?? 50),
 	);
@@ -796,6 +1031,12 @@ function FinanceSettingsModalInner({
 	const [exchangeRateCrcRaw, setExchangeRateCrcRaw] = useState(
 		String(currentSettings.exchangeRateCrc ?? 515),
 	);
+	const [feePercentRaw, setFeePercentRaw] = useState(
+		String(currentSettings.processingFeePercent ?? DEFAULT_FEE_PERCENT),
+	);
+	const [feeFixedRaw, setFeeFixedRaw] = useState(
+		String(currentSettings.processingFeeFixedUsd ?? DEFAULT_FEE_FIXED_USD),
+	);
 	const [saving, setSaving] = useState(false);
 
 	const devPercent = parseNumericField(devPercentRaw, 0);
@@ -805,6 +1046,8 @@ function FinanceSettingsModalInner({
 		0,
 	);
 	const exchangeRateCrc = parseNumericField(exchangeRateCrcRaw, 0);
+	const feePercent = parseNumericField(feePercentRaw, DEFAULT_FEE_PERCENT);
+	const feeFixed = parseNumericField(feeFixedRaw, DEFAULT_FEE_FIXED_USD);
 	const totalPartnerPercent = devPercent + founderPercent;
 	const isValidSum = totalPartnerPercent === 100;
 
@@ -812,7 +1055,7 @@ function FinanceSettingsModalInner({
 		e.preventDefault();
 		if (!isValidSum) {
 			toast.error(
-				`La suma de socios debe ser 100% (actualmente ${totalPartnerPercent}%).`,
+				t("finance.splitMustBe100", "La suma de socios debe ser 100%."),
 			);
 			return;
 		}
@@ -824,12 +1067,18 @@ function FinanceSettingsModalInner({
 				maintenanceMonthlyCostUsd,
 				maintenancePercent: currentSettings.maintenancePercent ?? 0,
 				exchangeRateCrc,
+				processingFeePercent: feePercent,
+				processingFeeFixedUsd: feeFixed,
 			});
-			toast.success("Reglas de reparto financiero actualizadas.");
+			toast.success(
+				t("finance.saved", "Reglas de reparto actualizadas."),
+			);
 			onSaved();
 		} catch (err) {
 			toast.error(
-				err instanceof Error ? err.message : "Error al guardar configuración.",
+				err instanceof Error
+					? err.message
+					: t("finance.saveError", "Error al guardar configuración."),
 			);
 		} finally {
 			setSaving(false);
@@ -840,14 +1089,17 @@ function FinanceSettingsModalInner({
 		<PanelModal
 			open={open}
 			onClose={onClose}
-			title="Configurar reparto financiero"
-			description="Definí cómo se divide el margen neto entre desarrollador y socio fundador, más la reserva de infraestructura."
+			title={t("finance.modalTitle", "Configurar reparto financiero")}
+			description={t(
+				"finance.modalDesc",
+				"Definí cómo se divide el margen neto, la reserva de infraestructura y la comisión de Polar.",
+			)}
 		>
 			<form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<div>
-						<label className="block text-xs font-semibold text-grayscale-11 mb-1.5">
-							Desarrollador (%)
+						<label className="mb-1.5 block text-[12px] font-semibold text-grayscale-11">
+							{t("finance.developer", "Desarrollador")} (%)
 						</label>
 						<FieldNumericInput
 							mode="int"
@@ -864,8 +1116,8 @@ function FinanceSettingsModalInner({
 						/>
 					</div>
 					<div>
-						<label className="block text-xs font-semibold text-grayscale-11 mb-1.5">
-							Socio fundador (%)
+						<label className="mb-1.5 block text-[12px] font-semibold text-grayscale-11">
+							{t("finance.founderPartner", "Socio fundador")} (%)
 						</label>
 						<FieldNumericInput
 							mode="int"
@@ -884,20 +1136,23 @@ function FinanceSettingsModalInner({
 				</div>
 
 				<div
-					className={`text-xs px-3 py-2 rounded-lg border ${
+					className={`rounded-md border px-3 py-2 text-[12px] ${
 						isValidSum
-							? "bg-green-3/70 border-green-6/70 text-green-11"
-							: "bg-red-3/60 border-red-6/60 text-red-11"
+							? "border-grayscale-4 bg-grayscale-2 text-grayscale-11"
+							: "border-red-6/60 bg-red-3/60 text-red-11"
 					}`}
 				>
-					Suma total socios: <strong>{totalPartnerPercent}%</strong>{" "}
-					{isValidSum ? "✓ Equilibrado" : "— Debe sumar exactamente 100%"}
+					{t("finance.totalPartners", "Suma total socios")}:{" "}
+					<strong>{totalPartnerPercent}%</strong>{" "}
+					{isValidSum
+						? t("finance.balanced", "Equilibrado")
+						: t("finance.mustBe100", "Debe sumar exactamente 100%")}
 				</div>
 
-				<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<div>
-						<label className="block text-xs font-semibold text-grayscale-11 mb-1.5">
-							Infra mensual (USD)
+						<label className="mb-1.5 block text-[12px] font-semibold text-grayscale-11">
+							{t("finance.fixedMaintenance", "Infra mensual")} (USD)
 						</label>
 						<FieldNumericInput
 							mode="decimal"
@@ -907,8 +1162,8 @@ function FinanceSettingsModalInner({
 						/>
 					</div>
 					<div>
-						<label className="block text-xs font-semibold text-grayscale-11 mb-1.5">
-							Tipo de cambio (₡/USD)
+						<label className="mb-1.5 block text-[12px] font-semibold text-grayscale-11">
+							{t("finance.exchangeRate", "Tipo de cambio")} (₡/USD)
 						</label>
 						<FieldNumericInput
 							mode="int"
@@ -919,12 +1174,47 @@ function FinanceSettingsModalInner({
 					</div>
 				</div>
 
-				<div className="pt-3 border-t border-grayscale-3/70 dark:border-white/[0.08] flex justify-end gap-2">
+				<div className="rounded-md border border-grayscale-4 bg-grayscale-2/50 p-3 dark:border-white/[0.08]">
+					<p className="mb-2 text-[12px] font-semibold text-grayscale-11">
+						{t("finance.polarFeeConfig", "Comisión de tarjeta Polar")}
+					</p>
+					<div className="grid grid-cols-2 gap-3">
+						<div>
+							<label className="mb-1 block text-[11px] text-grayscale-9">
+								{t("finance.feePercent", "Porcentaje")} (%)
+							</label>
+							<FieldNumericInput
+								mode="decimal"
+								suffix="%"
+								value={feePercentRaw}
+								onValueChange={setFeePercentRaw}
+							/>
+						</div>
+						<div>
+							<label className="mb-1 block text-[11px] text-grayscale-9">
+								{t("finance.feeFixed", "Fijo por cobro")} (USD)
+							</label>
+							<FieldNumericInput
+								mode="decimal"
+								prefix="$"
+								value={feeFixedRaw}
+								onValueChange={setFeeFixedRaw}
+							/>
+						</div>
+					</div>
+					<p className="mt-2 text-[11px] leading-relaxed text-grayscale-8">
+						{t("finance.polarFeeHelp", "Polar cobra 4% + $0.40 por transacción con tarjeta. Ajustá los valores si tu cuenta usa otra tarifa.")}
+					</p>
+				</div>
+
+				<div className="flex justify-end gap-2 border-t border-grayscale-3/70 pt-3 dark:border-white/[0.08]">
 					<PanelButton variant="ghost" onClick={onClose} disabled={saving}>
-						Cancelar
+						{t("action.cancel", "Cancelar")}
 					</PanelButton>
 					<PanelButton type="submit" disabled={saving || !isValidSum}>
-						{saving ? "Guardando…" : "Guardar distribución"}
+						{saving
+							? t("finance.saving", "Guardando…")
+							: t("finance.saveDistribution", "Guardar distribución")}
 					</PanelButton>
 				</div>
 			</form>

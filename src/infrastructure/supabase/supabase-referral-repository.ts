@@ -267,20 +267,22 @@ export class SupabaseReferralRepository implements ReferralRepository {
         developer: typeof input.developerPercent === "number" ? input.developerPercent : (Number(currentPercentages.developer) || 50),
         founder: typeof input.founderPercent === "number" ? input.founderPercent : (Number(currentPercentages.founder) || 50),
         maintenance_percent: typeof input.maintenancePercent === "number" ? input.maintenancePercent : (Number(currentPercentages.maintenance_percent) || 0),
+        polar_fee_percent: typeof input.processingFeePercent === "number" ? input.processingFeePercent : (Number(currentPercentages.polar_fee_percent) || 4),
       };
 
       const packagePrices = {
         ...currentPackagePrices,
         ...(typeof input.packagePrices === "object" ? input.packagePrices : {}),
-        initial_setup: typeof input.initialSetupPriceUsd === "number" ? input.initialSetupPriceUsd : (Number(current?.initial_setup_price_usd) || 100),
+        initial_setup: typeof input.initialSetupPriceUsd === "number" ? input.initialSetupPriceUsd : (Number(current?.initial_setup_price_usd) || 120),
         monthly: typeof input.monthlyPriceUsd === "number" ? input.monthlyPriceUsd : (Number(current?.monthly_price_usd) || 30),
         maintenance_monthly_cost_usd: typeof input.maintenanceMonthlyCostUsd === "number" ? input.maintenanceMonthlyCostUsd : (Number(currentPackagePrices.maintenance_monthly_cost_usd) || 0),
+        polar_fee_fixed_usd: typeof input.processingFeeFixedUsd === "number" ? input.processingFeeFixedUsd : (Number(currentPackagePrices.polar_fee_fixed_usd) || 0.4),
       };
 
       const payload: Record<string, unknown> = {
         currency: input.currency || current?.currency || "USD",
         exchange_rate_crc: typeof input.exchangeRateCrc === "number" ? input.exchangeRateCrc : (Number(current?.exchange_rate_crc) || 515),
-        initial_setup_price_usd: typeof input.initialSetupPriceUsd === "number" ? input.initialSetupPriceUsd : (Number(current?.initial_setup_price_usd) || 100),
+        initial_setup_price_usd: typeof input.initialSetupPriceUsd === "number" ? input.initialSetupPriceUsd : (Number(current?.initial_setup_price_usd) || 120),
         initial_setup_percent: typeof input.initialSetupPercent === "number" ? input.initialSetupPercent : (Number(current?.initial_setup_percent) || 20),
         monthly_price_usd: typeof input.monthlyPriceUsd === "number" ? input.monthlyPriceUsd : (Number(current?.monthly_price_usd) || 30),
         monthly_percent: typeof input.monthlyPercent === "number" ? input.monthlyPercent : (Number(current?.monthly_percent) || 15),
@@ -345,10 +347,21 @@ export class SupabaseReferralRepository implements ReferralRepository {
         affiliate,
       });
 
-      const packagePrice = input.packagePrice ?? calc.packagePrice;
+      const exchangeRate = settings.exchangeRateCrc || 515;
+      // El monto real de la orden de Polar manda sobre el precio de lista:
+      // descuentos, impuestos o cambios de precio no deben perderse.
+      const amountUsd =
+        typeof input.amountUsd === "number" ? input.amountUsd : calc.amountUsd;
+      const amountCrc =
+        input.amountCrc ?? Math.round(amountUsd * exchangeRate);
       const commissionPercentage =
         input.commissionPercentage ?? calc.commissionPercentage;
-      const commissionAmount = input.commissionAmount ?? calc.commissionAmount;
+      const commissionAmountUsd =
+        input.commissionAmountUsd ?? calc.commissionAmountUsd;
+      const commissionAmountCrc =
+        input.commissionAmountCrc ?? calc.commissionAmountCrc;
+      const packagePrice = input.packagePrice ?? amountCrc;
+      const commissionAmount = input.commissionAmount ?? commissionAmountCrc;
       const currency = input.currency ?? calc.currency;
 
       const { data: row, error } = await supabase
@@ -360,13 +373,13 @@ export class SupabaseReferralRepository implements ReferralRepository {
           dj_waitlist_id: input.djWaitlistId ?? null,
           tenant_id: input.tenantId ?? null,
           charge_type: calc.chargeType,
-          amount_usd: calc.amountUsd,
-          amount_crc: calc.amountCrc,
+          amount_usd: amountUsd,
+          amount_crc: amountCrc,
           package_id: input.packageId ?? calc.chargeType ?? "initial_setup",
           package_price: packagePrice,
           commission_percentage: commissionPercentage,
-          commission_amount_usd: calc.commissionAmountUsd,
-          commission_amount_crc: calc.commissionAmountCrc,
+          commission_amount_usd: commissionAmountUsd,
+          commission_amount_crc: commissionAmountCrc,
           commission_amount: commissionAmount,
           currency,
           status: "approved",
@@ -535,7 +548,7 @@ function mapAffiliate(raw: Record<string, unknown>): Affiliate {
 
 function mapSettings(raw: Record<string, unknown>): ReferralCommissionSettings {
   const exchangeRateCrc = Number(raw.exchange_rate_crc || 515);
-  const initialSetupPriceUsd = Number(raw.initial_setup_price_usd || 100);
+  const initialSetupPriceUsd = Number(raw.initial_setup_price_usd || 120);
   const initialSetupPercent = Number(raw.initial_setup_percent || 20);
   const monthlyPriceUsd = Number(raw.monthly_price_usd || 30);
   const monthlyPercent = Number(raw.monthly_percent || 15);
@@ -554,6 +567,12 @@ function mapSettings(raw: Record<string, unknown>): ReferralCommissionSettings {
   const maintenancePercent = Number(
     raw.maintenance_percent ?? percentages.maintenance_percent ?? percentages.maintenance ?? 0,
   );
+  const processingFeePercent = Number(
+    raw.polar_fee_percent ?? percentages.polar_fee_percent ?? 4,
+  );
+  const processingFeeFixedUsd = Number(
+    raw.polar_fee_fixed_usd ?? packagePrices.polar_fee_fixed_usd ?? 0.4,
+  );
 
   return {
     id: String(raw.id),
@@ -567,6 +586,8 @@ function mapSettings(raw: Record<string, unknown>): ReferralCommissionSettings {
     founderPercent,
     maintenanceMonthlyCostUsd,
     maintenancePercent,
+    processingFeePercent,
+    processingFeeFixedUsd,
     model: raw.model === "fixed" ? "fixed" : "percentage",
     percentages: (raw.percentages as CommissionPercentages) || {
       initial_setup: initialSetupPercent,

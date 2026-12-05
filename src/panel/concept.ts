@@ -40,7 +40,7 @@ export const PLAN = {
 	cadence: "mes",
 	includes: [
 		"Página propia con plantilla para eventos",
-		"Dominio propio (registrado y administrado por GigBlades)",
+		"Dominio propio conectado a tu página (lo compra el artista)",
 		"Hosting, seguridad y performance",
 		"Panel para contenido",
 	],

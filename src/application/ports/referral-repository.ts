@@ -74,6 +74,8 @@ export type UpdateSettingsInput = {
   founderPercent?: number;
   maintenanceMonthlyCostUsd?: number;
   maintenancePercent?: number;
+  processingFeePercent?: number;
+  processingFeeFixedUsd?: number;
   model?: "percentage" | "fixed";
   percentages?: CommissionPercentages;
   packagePrices?: PackagePrices;

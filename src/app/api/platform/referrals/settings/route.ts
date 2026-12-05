@@ -50,6 +50,8 @@ export async function PUT(request: Request) {
       founderPercent?: number;
       maintenanceMonthlyCostUsd?: number;
       maintenancePercent?: number;
+      processingFeePercent?: number;
+      processingFeeFixedUsd?: number;
       model?: "percentage" | "fixed";
       percentages?: CommissionPercentages;
       packagePrices?: PackagePrices;
@@ -72,6 +74,8 @@ export async function PUT(request: Request) {
       founderPercent: typeof body.founderPercent === "number" ? body.founderPercent : (current.founderPercent ?? 50),
       maintenanceMonthlyCostUsd: typeof body.maintenanceMonthlyCostUsd === "number" ? body.maintenanceMonthlyCostUsd : (current.maintenanceMonthlyCostUsd ?? 0),
       maintenancePercent: typeof body.maintenancePercent === "number" ? body.maintenancePercent : (current.maintenancePercent ?? 0),
+      processingFeePercent: typeof body.processingFeePercent === "number" ? body.processingFeePercent : (current.processingFeePercent ?? 4),
+      processingFeeFixedUsd: typeof body.processingFeeFixedUsd === "number" ? body.processingFeeFixedUsd : (current.processingFeeFixedUsd ?? 0.4),
       model: body.model || current.model || "percentage",
       percentages: body.percentages || current.percentages,
       packagePrices: body.packagePrices || current.packagePrices,
