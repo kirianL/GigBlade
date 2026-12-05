@@ -263,7 +263,7 @@ export default function Navbar({
 				aria-hidden="true"
 				onClick={() => setMenuOpen(false)}
 				className={cn(
-					"fixed inset-0 top-[calc(60px+env(safe-area-inset-top))] z-30 bg-[#1b1b18]/18 backdrop-blur-[1px] transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
+					"fixed inset-0 top-[calc(60px+env(safe-area-inset-top))] z-30 bg-[#1b1b18]/18 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
 					menuOpen
 						? "pointer-events-auto opacity-100"
 						: "pointer-events-none opacity-0",
@@ -276,7 +276,7 @@ export default function Navbar({
 					"relative z-40 grid transition-[grid-template-rows] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
 					menuOpen
 						? "pointer-events-auto grid-rows-[1fr] duration-300"
-						: "pointer-events-none grid-rows-[0fr] duration-200",
+						: "pointer-events-none grid-rows-[0fr] duration-[180ms]",
 				)}
 				aria-hidden={!menuOpen}
 				inert={!menuOpen ? true : undefined}
@@ -284,10 +284,8 @@ export default function Navbar({
 				<div className="overflow-hidden">
 					<div
 						className={cn(
-							"origin-top border-b border-[#e7e5e1] bg-[#f9f9f8]/98 px-4 pb-6 shadow-[0_18px_40px_rgba(27,27,24,0.12)] backdrop-blur-md transition-[opacity,filter,transform] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6",
-							menuOpen
-								? "translate-y-0 opacity-100 blur-0 duration-300"
-								: "-translate-y-1 opacity-0 blur-[2px] duration-150",
+							"border-b border-[#e7e5e1] bg-[#f9f9f8]/98 px-4 pb-6 shadow-[0_18px_40px_rgba(27,27,24,0.12)] transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:px-6",
+							menuOpen ? "opacity-100 duration-200" : "opacity-0 duration-150",
 						)}
 					>
 						<nav aria-label={dict.nav.mobileNavLabel} className="flex flex-col pt-2">
@@ -301,13 +299,13 @@ export default function Navbar({
 										onClick={() => setMenuOpen(false)}
 										aria-current={isActive ? "page" : undefined}
 										style={{
-											transitionDelay: menuOpen ? `${40 + index * 30}ms` : "0ms",
+											transitionDelay: menuOpen ? `${index * 20}ms` : "0ms",
 										}}
 										className={cn(
-											"flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-[#1b1b18] transition-[opacity,transform,background-color,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+											"flex min-h-11 items-center rounded-[10px] px-3 text-[15px] font-medium text-[#1b1b18] transition-opacity motion-reduce:transition-none",
 											menuOpen
-												? "translate-y-0 opacity-100"
-												: "translate-y-1 opacity-0",
+												? "opacity-100 duration-200"
+												: "opacity-0 duration-100",
 											isActive
 												? "bg-[#1b1b18]/[0.06]"
 												: "active:bg-[#1b1b18]/[0.04]",
@@ -321,13 +319,13 @@ export default function Navbar({
 
 						<div
 							style={{
-								transitionDelay: menuOpen ? "130ms" : "0ms",
+								transitionDelay: menuOpen ? "60ms" : "0ms",
 							}}
 							className={cn(
-								"mt-4 flex flex-col gap-2.5 border-t border-[#eeeeec] pt-4 transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+								"mt-4 flex flex-col gap-2.5 border-t border-[#eeeeec] pt-4 transition-opacity motion-reduce:transition-none",
 								menuOpen
-									? "translate-y-0 opacity-100"
-									: "translate-y-1 opacity-0",
+									? "opacity-100 duration-200"
+									: "opacity-0 duration-100",
 							)}
 						>
 							<GbButtonLink
